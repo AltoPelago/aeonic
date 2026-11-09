@@ -1,6 +1,6 @@
 {
   "verified_on": "2026-11-09",
-  "publication": "local-only; package and GitHub release not published",
+  "publication": "Source snapshot only. No package or GitHub release.",
   "specification_snapshot_id": "aeonic-operations-specs-v1-snapshot-0.1",
   "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",
   "manifest_sha256": "8e7a42fe340ec2b9c5f4612e8818a9cbce9e3250a5b6d9971e22eed992fc7d69",

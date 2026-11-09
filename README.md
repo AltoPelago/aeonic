@@ -6,8 +6,8 @@ finite numbers, strings, Booleans and symbols, with optional declared symbol
 orders. It returns symbolic outcomes and fail-closed diagnostics.
 
 The semantic authority is `aeonite-org/aeonite-specs`; conformance assets and the
-shared runner are in `aeonite-org/aeonite-cts`. This repository is a local,
-unpublished implementation checkout. Its package is private and its version is
+shared runner are in `aeonite-org/aeonite-cts`. The npm package is
+unpublished and marked private. The development version is
 `0.1.0-dev.0`. Both implementations are locally verified against the frozen
 `aeonic-operations-cts-v1-snapshot-0.1` target. Exact artifact and implementation
 fingerprints are recorded in [conformance/claims.json](conformance/claims.json).
@@ -93,3 +93,18 @@ specification lifecycle or publish this private package.
 
 Tests run against the owning specification and CTS resources.
 Source provenance and the adapted SANSA comparator are recorded in `NOTICE.md`.
+
+## Continuous integration
+
+The comparison workflow runs both implementations, API/ingress tests, shared
+runner regression tests, and the baseline-only configuration on Node 20/Python
+3.9 and Node 24/Python 3.14. Its required snapshot jobs pin the specification
+commit `8322fecd90d941bf1a5eced2d983b8354e0aa1f9` and CTS commit
+`127c6abe047ef74f54d2c966d191c6f744b13f91`; a passing working target cannot
+replace a frozen-snapshot failure. Configure the snapshot jobs as required
+checks when enabling branch protection.
+
+A separate advisory job reads the specification and CTS `main` branches and
+checks both implementations against `.next`. It may fail until the coordinated
+specification and CTS proposals merge. Its results never establish a 0.1 claim.
+The workflow runs on pushes to `main`, pull requests, and manual dispatch.
