@@ -1,0 +1,26 @@
+{
+  "name": "@altopelago/aeonic",
+  "version": "0.1.0-dev.0",
+  "private": true,
+  "description": "Working Aeonic Operations comparison implementation.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "cts": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --cwd .",
+    "cts:python": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'python3 implementations/python/aeonic.py' --without-declared-order-sut 'python3 implementations/python/aeonic.py --without-declared-order' --cwd .",
+    "cts:baseline": "npm run cts -- --capability-set baseline",
+    "cts:next": "npm run cts -- --manifest ../../aeonite-org/aeonite-cts/cts/aeonic-operations/v1/aeonic-operations-cts.v1.next.json"
+  },
+  "aeonic": {
+    "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",
+    "specification_snapshot_id": "aeonic-operations-specs-v1-snapshot-0.1",
+    "claims": "conformance/claims.json"
+  }
+}

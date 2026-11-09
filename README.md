@@ -1,0 +1,95 @@
+# Aeonic Operations
+
+Independent working implementations of the first Aeonic Operations comparison
+contract: JavaScript and standard-library Python. The current surface compares
+finite numbers, strings, Booleans and symbols, with optional declared symbol
+orders. It returns symbolic outcomes and fail-closed diagnostics.
+
+The semantic authority is `aeonite-org/aeonite-specs`; conformance assets and the
+shared runner are in `aeonite-org/aeonite-cts`. This repository is a local,
+unpublished implementation checkout. Its package is private and its version is
+`0.1.0-dev.0`. Both implementations are locally verified against the frozen
+`aeonic-operations-cts-v1-snapshot-0.1` target. Exact artifact and implementation
+fingerprints are recorded in [conformance/claims.json](conformance/claims.json).
+
+## JavaScript API
+
+```js
+import { evaluateComparison } from './src/index.js';
+
+const result = evaluateComparison({
+  operation: 'compare',
+  input: {
+    left: { category: 'finiteNumber', value: '9007199254740992' },
+    right: { category: 'finiteNumber', value: '9007199254740993' },
+  },
+});
+// result.value = { category: 'symbol', value: 'less' }
+```
+
+`equal` returns `equal`/`notEqual` symbols; `compare` returns
+`less`/`equal`/`greater`. Numerical text is exact; native binary floats are not
+silently coerced. String and symbol descriptors remain different domains.
+Boolean ordering is `false < true` without numeric conversion.
+
+`evaluateComparisonText(text, options)` admits exact logical JSON text and
+rejects duplicate keys. `evaluateComparisonStructuredJson(request, options)`
+is the CTS structured-JSON ingress, checking depth before serialization. The
+typed API does not serialize native values just to compare them.
+
+Trusted options include `resourceLimits` and `declaredOrder: false`; application
+comparison overrides belong inside `input.policy`. A valid operation failure
+returns a closed diagnostic object without `value`. Malformed trusted settings
+or fixture bindings raise an API/harness error. This module does not capture
+errors into null values automatically.
+
+Defaults support 4 MiB logical JSON, depth 32, 65,536 numerical characters or
+decoded string/symbol scalars per operand, and declared orders of 1,024 symbols
+with 64 named declarations. Higher explicit limits may be configured. Capacity
+figures remain separate; they do not promise every product of the maxima.
+
+## Python API
+
+`implementations/python/aeonic.py` exposes `evaluate_comparison` and
+`evaluate_comparison_text`. It implements the staged contract independently
+without executing JavaScript. Its numeric comparator uses decimal digit
+sequences and chunked exponent conversion; it does not change Python's global
+integer-string limit. Opaque JSON numbers are preserved without float overflow.
+
+## Verification
+
+Node.js 20+ and Python 3.9+ are required. The shared CTS runner additionally
+needs `jsonschema` with Draft 2020-12 support. From this checkout:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
+. .venv/bin/activate
+npm test
+npm run cts
+npm run cts:python
+npm run cts:baseline
+npm run cts:next
+```
+
+The sibling checkout layout is the workspace convention. Runner arguments
+`--manifest`, `--specs-root`, and `--cwd` support other checkout locations.
+The Python implementation itself requires only the standard library.
+
+The default verification target is the frozen
+`aeonite-cts/cts/aeonic-operations/v1/aeonic-operations-cts.v1.snapshot-0.1.json`.
+It contains 135 operation cases, five ordering-law groups, and 21 generated
+capacity boundaries, separate from older SANSA/value-semantics snapshots.
+Each full implementation run passed 440 SUT invocations and 946 ordering-law
+assertions. A separate baseline-only configuration passed with declared-order
+execution disabled. The reports are retained under `conformance/results/`.
+
+The runner checks exact suite/schema/source digests and rejects artifacts that
+change during execution. Frozen artifacts must not be edited. New work belongs
+in the mutable `.next.json` target, now snapshot 0.2, exercised with `cts:next`.
+Passing that moving target is development evidence and does not change the
+independently verified 0.1 claim. A snapshot does not promote the proposal-stage
+specification lifecycle or publish this private package.
+
+Tests run against the owning specification and CTS resources.
+Source provenance and the adapted SANSA comparator are recorded in `NOTICE.md`.

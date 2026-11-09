@@ -1,0 +1,27 @@
+{
+  "verified_on": "2026-11-09",
+  "publication": "local-only; package and GitHub release not published",
+  "specification_snapshot_id": "aeonic-operations-specs-v1-snapshot-0.1",
+  "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",
+  "manifest_sha256": "8e7a42fe340ec2b9c5f4612e8818a9cbce9e3250a5b6d9971e22eed992fc7d69",
+  "implementations": {
+    "javascript": {
+      "capability_set": "baseline-with-declared-order",
+      "runtime": "v24.16.0",
+      "report": "results/javascript-snapshot-0.1.json"
+    },
+    "python": {
+      "capability_set": "baseline-with-declared-order",
+      "runtime": "Python 3.14.3",
+      "report": "results/python-snapshot-0.1.json"
+    }
+  },
+  "baseline_only_verification": "results/javascript-baseline-only-snapshot-0.1.json",
+  "implementation_files_sha256": {
+    "src/index.js": "12d80981675d2f0225727d31249b4a9111193324f37c3d6a770b7216a96a4ca7",
+    "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "scripts/cts-adapter.mjs": "3da528712afd266a6ad277e1e6b6b5d03dae9a91cf8601da8daa2c094b43bdcb",
+    "implementations/python/aeonic.py": "5a2c5fbd2f8092238ae8323b434f8554a0e0ba60e3011327b7318e8cbc70564d"
+  }
+}
