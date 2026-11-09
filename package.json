@@ -15,7 +15,7 @@
     "test": "node --test test/*.test.js",
     "cts": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --cwd .",
     "cts:python": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'python3 implementations/python/aeonic.py' --without-declared-order-sut 'python3 implementations/python/aeonic.py --without-declared-order' --cwd .",
-    "cts:baseline": "npm run cts -- --capability-set baseline",
+    "cts:baseline": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs --without-declared-order' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --capability-set baseline --cwd .",
     "cts:next": "npm run cts -- --manifest ../../aeonite-org/aeonite-cts/cts/aeonic-operations/v1/aeonic-operations-cts.v1.next.json"
   },
   "aeonic": {
