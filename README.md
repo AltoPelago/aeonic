@@ -45,6 +45,11 @@ returns a closed diagnostic object without `value`. Malformed trusted settings
 or fixture bindings raise an API/harness error. This module does not capture
 errors into null values automatically.
 
+At the CTS binding, `policy.resourceLimits` may be omitted or supplied as an
+object, including `{}`. Explicit `null`, arrays and scalars are harness errors:
+the adapter exits nonzero without writing an operation result. A valid budget
+that is reached remains a normal `resource_limit` operation diagnostic.
+
 Defaults support 4 MiB logical JSON, depth 32, 65,536 numerical characters or
 decoded string/symbol scalars per operand, and declared orders of 1,024 symbols
 with 64 named declarations. Higher explicit limits may be configured. Capacity

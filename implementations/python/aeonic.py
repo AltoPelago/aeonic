@@ -493,6 +493,8 @@ def main():
         raise ValueError("Invalid fixture binding")
     if not isinstance(policy, dict) or not set(policy) <= {"resourceLimits"}:
         raise ValueError("Invalid harness policy")
+    if "resourceLimits" in policy and not isinstance(policy["resourceLimits"], dict):
+        raise ValueError("Harness resourceLimits must be an object when supplied")
     declared_order = "--without-declared-order" not in sys.argv[1:]
     limits = configured(policy.get("resourceLimits"), declared_order)
     try:

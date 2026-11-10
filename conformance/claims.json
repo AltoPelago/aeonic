@@ -21,7 +21,7 @@
     "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
     "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
-    "scripts/cts-adapter.mjs": "3da528712afd266a6ad277e1e6b6b5d03dae9a91cf8601da8daa2c094b43bdcb",
-    "implementations/python/aeonic.py": "00128b22b6bcb4c529bb7af6b5e5622fc2f4293b12879fb2dc4686e9d279bda0"
+    "scripts/cts-adapter.mjs": "8f5e4e28819169959e5a9b88f861ae134cff4b2c0768fc69b31c06e98699583a",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27"
   }
 }

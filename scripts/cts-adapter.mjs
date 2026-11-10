@@ -16,6 +16,9 @@ try {
       !object(input.fixture) || !object(input.policy) || !closed(input.policy, ['resourceLimits'])) {
     throw new Error('Malformed or unknown CTS input envelope');
   }
+  if (Object.hasOwn(input.policy, 'resourceLimits') && !object(input.policy.resourceLimits)) {
+    throw new Error('Harness resourceLimits must be an object when supplied');
+  }
   const fixture = input.fixture;
   const structured = Object.hasOwn(fixture, 'request');
   if (!closed(fixture, ['request', 'requestText']) || structured === Object.hasOwn(fixture, 'requestText')) {
