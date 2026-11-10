@@ -35,7 +35,9 @@ Boolean ordering is `false < true` without numeric conversion.
 `evaluateComparisonText(text, options)` admits exact logical JSON text and
 rejects duplicate keys. `evaluateComparisonStructuredJson(request, options)`
 is the CTS structured-JSON ingress, checking depth before serialization. The
-typed API does not serialize native values just to compare them.
+typed API does not serialize native values just to compare them. Its admission
+reuses completed shared subtrees unless they are reached at a greater depth;
+cycles remain invalid.
 
 Trusted options include `resourceLimits` and `declaredOrder: false`; application
 comparison overrides belong inside `input.policy`. A valid operation failure

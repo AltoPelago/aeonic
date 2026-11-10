@@ -251,16 +251,22 @@ def numeric_compare(left, right):
 
 def object_admission(value, limit):
     stack = [(value, 1, False)]; ancestors = set()
+    checked_depth = {}
     while stack:
         current, depth, leaving = stack.pop()
         if not isinstance(current, (dict, list)):
             continue
         if leaving:
-            ancestors.remove(id(current)); continue
+            ancestors.remove(id(current))
+            # Retain the object too, so cached identities cannot be reused.
+            checked_depth[id(current)] = (current, depth)
+            continue
         if depth > limit:
             stop("resource_limit", 1, None)
         if id(current) in ancestors:
             stop("invalid_operand", 2, None)
+        if checked_depth.get(id(current), (None, 0))[1] >= depth:
+            continue
         ancestors.add(id(current)); stack.append((current, depth, True))
         stack.extend((entry, depth + 1, False) for entry in
                      (current.values() if isinstance(current, dict) else current))
