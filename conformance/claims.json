@@ -1,5 +1,5 @@
 {
-  "verified_on": "2026-11-09",
+  "verified_on": "2026-11-10",
   "publication": "Source snapshot only. No package or GitHub release.",
   "specification_snapshot_id": "aeonic-operations-specs-v1-snapshot-0.1",
   "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",
@@ -18,10 +18,10 @@
   },
   "baseline_only_verification": "results/javascript-baseline-only-snapshot-0.1.json",
   "implementation_files_sha256": {
-    "src/index.js": "12d80981675d2f0225727d31249b4a9111193324f37c3d6a770b7216a96a4ca7",
+    "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
     "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
-    "scripts/cts-adapter.mjs": "3da528712afd266a6ad277e1e6b6b5d03dae9a91cf8601da8daa2c094b43bdcb",
-    "implementations/python/aeonic.py": "5a2c5fbd2f8092238ae8323b434f8554a0e0ba60e3011327b7318e8cbc70564d"
+    "scripts/cts-adapter.mjs": "8f5e4e28819169959e5a9b88f861ae134cff4b2c0768fc69b31c06e98699583a",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27"
   }
 }

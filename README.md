@@ -35,13 +35,20 @@ Boolean ordering is `false < true` without numeric conversion.
 `evaluateComparisonText(text, options)` admits exact logical JSON text and
 rejects duplicate keys. `evaluateComparisonStructuredJson(request, options)`
 is the CTS structured-JSON ingress, checking depth before serialization. The
-typed API does not serialize native values just to compare them.
+typed API does not serialize native values just to compare them. Its admission
+reuses completed shared subtrees unless they are reached at a greater depth;
+cycles remain invalid.
 
 Trusted options include `resourceLimits` and `declaredOrder: false`; application
 comparison overrides belong inside `input.policy`. A valid operation failure
 returns a closed diagnostic object without `value`. Malformed trusted settings
 or fixture bindings raise an API/harness error. This module does not capture
 errors into null values automatically.
+
+At the CTS binding, `policy.resourceLimits` may be omitted or supplied as an
+object, including `{}`. Explicit `null`, arrays and scalars are harness errors:
+the adapter exits nonzero without writing an operation result. A valid budget
+that is reached remains a normal `resource_limit` operation diagnostic.
 
 Defaults support 4 MiB logical JSON, depth 32, 65,536 numerical characters or
 decoded string/symbol scalars per operand, and declared orders of 1,024 symbols
