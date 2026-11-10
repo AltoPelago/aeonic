@@ -1,0 +1,664 @@
+{
+  "status": "failed",
+  "target": "aeonic-operations-cts-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": false,
+  "manifest_sha256": "8e7a42fe340ec2b9c5f4612e8818a9cbce9e3250a5b6d9971e22eed992fc7d69",
+  "specification_schema_sha256": "3234268193e294cb247d2e8327a715b08a4369706eac0a020b1b2593f4ef1353",
+  "specification_source_sha256": "c8f301c0f43f25e0acfd553bf572ccdf1631eaeaa114b9dfa063e4495fb62966",
+  "capability_set": "baseline-with-declared-order",
+  "sut": "node scripts/sansa-comparison-adapter.mjs --cts",
+  "without_declared_order_sut": "node scripts/sansa-comparison-adapter.mjs --cts --without-declared-order",
+  "cwd": ".",
+  "operation_cases": 0,
+  "ordering_groups": 0,
+  "resource_boundaries": 0,
+  "sut_executions": 161,
+  "ordering_assertions": 0,
+  "failures": [
+    {
+      "id": "numeric_family_equal_0_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_0_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_0_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_0_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_0_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_0_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_1_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_1_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_1_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_1_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_1_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_1_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_2_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_2_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_2_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_2_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_equal_2_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_family_compare_2_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_0_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_0_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_0_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_0_3",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_1_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_1_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_1_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_1_3",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_2_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_2_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_2_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_2_3",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_3_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_3_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_3_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "signed_zero_3_3",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "large_integer_distinction",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "large_exponent_without_expansion",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "unequal_numbers",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'notEqual'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'notEqual'}}"
+    },
+    {
+      "id": "string_case_order",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "string_no_normalization",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'notEqual'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'notEqual'}}"
+    },
+    {
+      "id": "unicode_scalar_not_utf16_order",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "boolean_false_before_true",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "boolean_true_after_false",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "boolean_reflexivity",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "symbol_default_codepoint",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "symbol_case_sensitive",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'notEqual'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'notEqual'}}"
+    },
+    {
+      "id": "operation_replaces_context_symbol_mode",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "effective_outer_profile_overrides_unavailable_context_profile",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "unsupported_profile_precedes_bad_number",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "left_invalid_before_right_invalid",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "supported_domain_mismatch",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'mixed_categories'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'mixed_categories'}"
+    },
+    {
+      "id": "symbol_string_stay_distinct",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'mixed_categories'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'mixed_categories'}"
+    },
+    {
+      "id": "boolean_number_stay_distinct",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'mixed_categories'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'mixed_categories'}"
+    },
+    {
+      "id": "native_number_is_not_logical_numeric_text",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "unknown_category_invalid",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "deferred_domain_before_compatibility",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "invalid_right_before_left_domain_support",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "duplicate_inline_declaration_before_bad_operand",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "empty_inline_declaration",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "unsupported_primitive",
+      "failure": "{'outcome': 'value', 'value': True} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': True}"
+    },
+    {
+      "id": "effective_unused_symbol_profile_is_validated",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "admission_limit_before_bad_profile",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "profile_error_before_later_text_limit",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "reached_numeric_text_limit",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "numeric_grammar_rejection_0",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_1",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_2",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_3",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_4",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_5",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_6",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_7",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_8",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_9",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_10",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_11",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_12",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_rejection_13",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "numeric_grammar_acceptance_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_grammar_acceptance_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_grammar_acceptance_2",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_grammar_acceptance_3",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "numeric_grammar_acceptance_4",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "numeric_grammar_acceptance_5",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "empty_string_is_valid",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "symbol_payload_is_not_trimmed",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "boolean_inequality_relation",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'notEqual'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'notEqual'}}"
+    },
+    {
+      "id": "empty_symbol_invalid",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'notEqual'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'notEqual'}}"
+    },
+    {
+      "id": "unpaired_surrogate_invalid_0",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "unpaired_surrogate_invalid_1",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "unpaired_surrogate_invalid_2",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "boolean_text_invalid",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'notEqual'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'notEqual'}}"
+    },
+    {
+      "id": "missing_right_at_envelope",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "unsupported_operation_before_bad_policy",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "invalid_context_before_missing_profile",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "unknown_context_field",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "malformed_overridden_symbol_context_still_invalid",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "duplicate_named_identity",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "invalid_unused_order_before_profile_resolution",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "declaration_forms_are_exclusive",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "unavailable_overridden_string_profile_not_resolved",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "no_deep_merge_for_symbol_override",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "invalid_right_payload_before_pair_compatibility",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'mixed_categories'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'mixed_categories'}"
+    },
+    {
+      "id": "opaque_deferred_payload_is_not_parsed",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'mixed_categories'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'mixed_categories'}"
+    },
+    {
+      "id": "right_unknown_tag_before_left_deferred_domain",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "structural_admission_limit",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "reached_symbol_scalar_limit",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "unicode_budget_counts_scalars",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "numeric_budget_accepts_boundary",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "malformed_logical_json",
+      "failure": "malformed_logical_json: SUT harness failure: Audit adapter failure: Adapter JSON decoding failed; no operation diagnostic was produced\n"
+    },
+    {
+      "id": "non_object_logical_json",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'unsupported_operation'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'unsupported_operation'}"
+    },
+    {
+      "id": "duplicate_logical_json_members",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "request_text_preserves_valid_trailing_whitespace",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "request_text_decodes_symbol_escape_once",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "raw_json_operand_surrogate_is_not_fixture_text_error",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "non_json_nan_constant",
+      "failure": "non_json_nan_constant: SUT harness failure: Audit adapter failure: Adapter JSON decoding failed; no operation diagnostic was produced\n"
+    },
+    {
+      "id": "text_binding_retains_profile_before_operand_precedence",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "inline_declared_temperature",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "named_declared_temperature",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "same_registry_named_speed",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "declared_same_unknown_still_fails",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "domain_specific_symbol_membership",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "missing_named_declaration",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "reference_identifier_case_is_exact",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "named_declaration_version_is_selected",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "string_override_does_not_replace_symbol_selection",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "declaration_budget_before_duplicate_check",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "numeric_equivalence_and_transitivity",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "unicode_scalar_order",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "boolean_order",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "baseline_symbol_order",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "declared_three_rank_order",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "minimum_coefficient_capacity",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "integer_exponent_equivalence_at_capacity",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "minimum_exponent_capacity",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "configured_numeric_limit_exceeded",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'invalid_value_descriptor'}"
+    },
+    {
+      "id": "string_minimum_scalar_capacity_equality",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "string_minimum_scalar_capacity_last_scalar_difference",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "string_minimum_scalar_capacity_scalar_not_utf16_order",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "string_configured_scalar_limit_exceeded",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'greater'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value',\n     'value': {'category': 'symbol', 'value': 'greater'}}"
+    },
+    {
+      "id": "symbol_minimum_scalar_capacity_equality",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "symbol_minimum_scalar_capacity_last_scalar_difference",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "symbol_minimum_scalar_capacity_scalar_not_utf16_order",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "symbol_configured_scalar_limit_exceeded",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "minimum_inline_order_capacity",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "minimum_named_registry_capacity",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "combined_declaration_count_capacities",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "configured_order_count_limit_exceeded",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "configured_registry_count_limit_exceeded",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "logical_json_at_minimum_byte_capacity",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "logical_json_one_byte_beyond_configured_limit",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "container_depth_at_minimum_capacity",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "container_depth_one_beyond_configured_limit",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "unavailable_declared_order_before_operand_validation",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "empty_declaration_before_unavailable_optional_profile",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "overridden_unavailable_declared_order_not_resolved",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "empty_named_declaration",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "misspelled_policy_field_is_not_ignored",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "non_scalar_unknown_configuration_key_has_no_fabricated_pointer",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'less'}}"
+    },
+    {
+      "id": "duplicate_named_identity_with_different_bodies",
+      "failure": "{'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'value', 'value': {'category': 'symbol', 'value': 'equal'}}"
+    },
+    {
+      "id": "declared_membership_is_case_sensitive",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    },
+    {
+      "id": "duplicate_declared_symbol_after_json_escape_decoding",
+      "failure": "{'outcome': 'diagnostic', 'reason': 'not_orderable'} is not valid under any of the given schemas\n\nFailed validating 'oneOf' in schema['properties']['result']:\n    {'oneOf': [{'$ref': '#/$defs/success'}, {'$ref': '#/$defs/diagnostic'}]}\n\nOn instance['result']:\n    {'outcome': 'diagnostic', 'reason': 'not_orderable'}"
+    }
+  ]
+}

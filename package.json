@@ -13,6 +13,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
+    "audit:sansa": "python3 scripts/audit-sansa-comparison.py",
     "cts": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --cwd .",
     "cts:python": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'python3 implementations/python/aeonic.py' --without-declared-order-sut 'python3 implementations/python/aeonic.py --without-declared-order' --cwd .",
     "cts:baseline": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs --without-declared-order' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --capability-set baseline --cwd .",

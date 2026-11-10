@@ -105,6 +105,17 @@ replace a frozen-snapshot failure. Configure the snapshot jobs as required
 checks when enabling branch protection.
 
 A separate advisory job reads the specification and CTS `main` branches and
-checks both implementations against `.next`. It may fail until the coordinated
-specification and CTS proposals merge. Its results never establish a 0.1 claim.
+checks both implementations against `.next`. The coordinated specification and
+CTS changes have merged, and the first post-merge run passed. Its results never
+establish a 0.1 claim.
 The workflow runs on pushes to `main`, pull requests, and manual dispatch.
+
+## SANSA compatibility audit
+
+The [SANSA comparison audit](conformance/audits/sansa-snapshot-0.1/README.md)
+records the unchanged SANSA 0.14.2 descriptor API against frozen snapshot 0.1.
+It separates full contract failure from reusable numerical/string primitives,
+retains native outputs, and recommends an explicit Aeonic consumer boundary.
+Run `npm run audit:sansa` with the shared runner dependencies installed. A
+completed audit is not a passing conformance claim. SANSA source and its
+historical value-semantics profiles remain unchanged.
