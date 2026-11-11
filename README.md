@@ -40,8 +40,8 @@ The owning source/schema and working CTS target live in `aeonite-specs` and
 `aeonite-cts`. With runner dependencies installed, use `npm run cts:arithmetic`
 and `npm run cts:arithmetic:python`. `AEONIC_CTS_ROOT` and `AEONIC_SPECS_ROOT`
 can select separate worktrees; `--manifest` can select an explicit target.
-The working target has 66 operation cases, two chains, 16 generated capacity
-boundaries and one law group: 336 SUT executions and 366 arithmetic assertions
+The working target has 69 operation cases, two chains, 16 generated capacity
+boundaries and one law group: 339 SUT executions and 366 arithmetic assertions
 per passing run. [Working evidence](conformance/arithmetic-working.json) records
 exact fingerprints and verification limits. These are not frozen-snapshot claims.
 
