@@ -1,0 +1,40 @@
+{
+  "verified_on": "2026-11-11",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "specification_commit": "82563724fa9acd8682e3ad5808b37a64fe7710a4",
+  "cts_commit": "459b157d1bdd7bd70ad8f8adcb7902ac61db070e",
+  "manifest_sha256": "319d4bdeb91a72774ca08e7a79ec13a7bb438cd33ccb661a3cff7c02c1c2c19c",
+  "runner_sha256": "86753c59fa1940a7eb65477fd881340a448403f78a97c9138cb9bd93fb7562ee",
+  "implementations": {
+    "javascript": {
+      "runtime": "v24.22.2",
+      "report": "results/arithmetic-javascript-working.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "report": "results/arithmetic-python39-working.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "report": "results/arithmetic-python314-working.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/arithmetic.js": "e862caad9422aa9442182ce5f5600b8a5f9432c4c82986319f06f42048c97492",
+    "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
+    "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "scripts/arithmetic-cts-adapter.mjs": "551f61d763466ae7a416f4d40058c4fce99be843473507ff4ec85265234b0cc8",
+    "scripts/run-arithmetic-cts.py": "a83852f49e0faf3569194145614fb5bd65495e44bad11702f68e9abcab9eb87a",
+    "implementations/python/arithmetic.py": "5eaefee14f152107d7c399b063f14300cea1d5884957e28793c27951aff74473",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27"
+  },
+  "verification_limits": [
+    "Working target only; no frozen arithmetic snapshot or package release.",
+    "Each report passed 336 SUT invocations, 366 arithmetic assertions, 66 operation cases, two chains and 16 generated capacity boundaries.",
+    "Candidate default capacities exercised with adequate companion limits; no Cartesian-product guarantee or machine-time/memory guarantee.",
+    "Node 20 matrix is configured in CI; local Node runtime is reported above."
+  ],
+  "comparison_regression": "Frozen snapshot 0.1 rerun in JavaScript and Python: 440 invocations and 946 ordering assertions each; comparison implementation fingerprints unchanged."
+}

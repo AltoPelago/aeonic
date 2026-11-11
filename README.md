@@ -1,5 +1,52 @@
 # Aeonic Operations
 
+The unpublished arithmetic module is available separately at
+`@altopelago/aeonic/arithmetic` (or `src/arithmetic.js` in this checkout).
+It implements exact finite-Number `add`, `subtract`, `multiply` and explicit
+`materialize`, with direct exact-result chaining and approximation-history
+preservation. It is a mutable working capability, separate from the frozen
+comparison claim below. Division, rounding, quantization, radix and temporal
+arithmetic remain deferred.
+
+```js
+import { evaluateArithmetic } from './src/arithmetic.js';
+const sum = evaluateArithmetic({ operation: 'add', input: {
+  left: { number: { category: 'finiteNumber', value: '0.1' } },
+  right: { number: { category: 'finiteNumber', value: '0.2' } },
+} });
+const output = evaluateArithmetic({ operation: 'materialize', input: {
+  value: sum.value, policy: { family: 'decimal' },
+} });
+// output.value = { number: { category: 'finiteNumber', value: '0.3' },
+//                  history: 'none-declared' }
+```
+
+Successful bundles can feed directly into the next operation. Failed operations
+have no value. Materialization requires `integer`, `decimal` or `exponent`;
+fractional-to-integer requests fail instead of rounding. Calculated zero is
+unsigned; explicit `zeroSign: 'negative'` selects negative-zero output. A history
+marker survives zero/cancellation and materialization; exporting only a bare
+Number discards this separate metadata and must be an application decision.
+Schema validation remains a subsequent consumer/AEOS step.
+
+Python exposes `evaluate_arithmetic` and `evaluate_arithmetic_text` from
+`implementations/python/arithmetic.py`, independently using exact integers and
+chunked text conversion without changing the process integer-string limit.
+JavaScript additionally exposes exact-text and structured-JSON ingress. Both
+guard depth/cycles and shared graphs; structured JavaScript serialization stops
+at the configured byte allowance instead of expanding a complete shared graph.
+
+The owning source/schema and working CTS target live in `aeonite-specs` and
+`aeonite-cts`. With runner dependencies installed, use `npm run cts:arithmetic`
+and `npm run cts:arithmetic:python`. `AEONIC_CTS_ROOT` and `AEONIC_SPECS_ROOT`
+can select separate worktrees; `--manifest` can select an explicit target.
+The working target has 66 operation cases, two chains, 16 generated capacity
+boundaries and one law group: 336 SUT executions and 366 arithmetic assertions
+per passing run. [Working evidence](conformance/arithmetic-working.json) records
+exact fingerprints and verification limits. These are not frozen-snapshot claims.
+
+## Comparison snapshot 0.1
+
 Independent working implementations of the first Aeonic Operations comparison
 contract: JavaScript and standard-library Python. The current surface compares
 finite numbers, strings, Booleans and symbols, with optional declared symbol

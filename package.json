@@ -6,7 +6,8 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./arithmetic": "./src/arithmetic.js"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -17,7 +18,9 @@
     "cts": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --cwd .",
     "cts:python": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'python3 implementations/python/aeonic.py' --without-declared-order-sut 'python3 implementations/python/aeonic.py --without-declared-order' --cwd .",
     "cts:baseline": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs --without-declared-order' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --capability-set baseline --cwd .",
-    "cts:next": "npm run cts -- --manifest ../../aeonite-org/aeonite-cts/cts/aeonic-operations/v1/aeonic-operations-cts.v1.next.json"
+    "cts:next": "npm run cts -- --manifest ../../aeonite-org/aeonite-cts/cts/aeonic-operations/v1/aeonic-operations-cts.v1.next.json",
+    "cts:arithmetic": "python3 scripts/run-arithmetic-cts.py --sut \"node scripts/arithmetic-cts-adapter.mjs\"",
+    "cts:arithmetic:python": "python3 scripts/run-arithmetic-cts.py --sut \"python3 implementations/python/arithmetic.py\""
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

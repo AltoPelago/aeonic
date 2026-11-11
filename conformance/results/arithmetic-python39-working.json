@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "target": "aeonic-arithmetic-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "manifest_sha256": "319d4bdeb91a72774ca08e7a79ec13a7bb438cd33ccb661a3cff7c02c1c2c19c",
+  "specification_source_sha256": "2eaf1d6028da955ab662927d03df160bef4215f3572519fa2e95437ed23beb60",
+  "specification_schema_sha256": "ff166d0be1f1e3741dac5a0ad4bcd47fbae1f46062d5a02705ee6244b37e64b2",
+  "sut": "python3 implementations/python/arithmetic.py",
+  "cwd": ".",
+  "operation_cases": 66,
+  "chains": 2,
+  "resource_boundaries": 16,
+  "law_groups": 1,
+  "sut_executions": 336,
+  "arithmetic_assertions": 366,
+  "failures": []
+}
