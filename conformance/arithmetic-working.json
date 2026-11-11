@@ -3,9 +3,9 @@
   "target_status": "mutable-working",
   "stable_conformance_claim": false,
   "specification_commit": "82563724fa9acd8682e3ad5808b37a64fe7710a4",
-  "cts_commit": "3a2d428a86574cf61a6c9517090521cf7927bb05",
+  "cts_commit": "556c38524660c38e175d334b869044c7f5618f17",
   "manifest_sha256": "0c068527259917b14003ee9b84d5a00eb73397f8f9a6bbcfe054f5d5397b2884",
-  "runner_sha256": "ffcfdef08b6347725aedfd3edab0f7c6b2001ea3aff052815d5970f573d0522f",
+  "runner_sha256": "28355fffcd1108c639902d51aa856ac727cc6439385060559274bc8ea952e3ac",
   "implementations": {
     "javascript": {
       "runtime": "v24.22.2",
@@ -27,7 +27,7 @@
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
     "scripts/arithmetic-cts-adapter.mjs": "f93ab63b102699a4fbeb1b9934ba15bc575bf807b7d66000f850b10e58fe8456",
     "scripts/run-arithmetic-cts.py": "a83852f49e0faf3569194145614fb5bd65495e44bad11702f68e9abcab9eb87a",
-    "implementations/python/arithmetic.py": "287ff5322a8e74e205df2592aa9ef392da6ac8406925a2805954ae1bbd4684ba",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
     "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf"
   },

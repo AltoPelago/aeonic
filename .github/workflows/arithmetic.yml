@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: 3a2d428a86574cf61a6c9517090521cf7927bb05
+          ref: 556c38524660c38e175d334b869044c7f5618f17
           path: aeonite-org/aeonite-cts
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
