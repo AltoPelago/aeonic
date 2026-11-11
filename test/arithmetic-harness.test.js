@@ -44,7 +44,7 @@ for (const [name, executable, args] of [
       const escaped = raw.replace('resourceLimits', 'resource\\u004cimits').replace('policy', 'pol\\u0069cy');
       assert.notEqual(spawnSync(executable, args, { input: escaped, encoding: 'utf8' }).status, 0, token);
     }
-    for (const token of ['100.0', '1e2', '0.001e5', '9007199254740991']) {
+    for (const token of ['100.0', '1e2', '0.001e5', '9007199254740991', '-0.000e999999999999999999999999', '0e-999999999999999999999999']) {
       const input = envelope(); input.policy.resourceLimits = { maxOutputCharacters: 'RAW_TOKEN' };
       const raw = JSON.stringify(input).replace('"RAW_TOKEN"', token);
       assert.equal(spawnSync(executable, args, { input: raw, encoding: 'utf8' }).status, 0, token);

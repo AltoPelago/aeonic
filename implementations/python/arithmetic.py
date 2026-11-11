@@ -29,7 +29,7 @@ def configured(resource_limits):
     for key, value in supplied.items():
         if isinstance(value, RawNumber):
             try:
-                exact = Decimal(value.spelling)
+                exact = Decimal(0) if re.fullmatch(r"-?0(?:\.0+)?(?:[eE][+-]?[0-9]+)?", value.spelling) else Decimal(value.spelling)
                 if not 0 <= exact <= 9007199254740991 or exact != exact.to_integral_value():
                     raise TypeError("Invalid resource limit")
                 value = int(exact)
