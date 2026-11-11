@@ -90,4 +90,4 @@ jobs:
         run: npm run cts:arithmetic:next
       - name: Python mutable arithmetic target
         if: ${{ !cancelled() }}
-        run: npm run cts:arithmetic:python -- --manifest ../../aeonite-org/aeonite-cts/cts/aeonic-arithmetic/v1/aeonic-arithmetic-cts.v1.next.json
+        run: npm run cts:arithmetic:python:next

@@ -19,7 +19,10 @@ test('arithmetic wrapper pins snapshot 0.1 while allowing an explicit target ove
     const defaultRun = run([]);
     assert.equal(defaultRun.status, 0, defaultRun.stderr);
     assert.equal(defaultRun.stdout.trim(), join(folder, 'cts/aeonic-arithmetic/v1/aeonic-arithmetic-cts.v1.snapshot-0.1.json'));
-    const override = run(['--manifest', 'explicit-next.json']);
+    const nextRun = run(['--next']);
+    assert.equal(nextRun.status, 0, nextRun.stderr);
+    assert.equal(nextRun.stdout.trim(), join(folder, 'cts/aeonic-arithmetic/v1/aeonic-arithmetic-cts.v1.next.json'));
+    const override = run(['--next', '--manifest', 'explicit-next.json']);
     assert.equal(override.status, 0, override.stderr);
     assert.equal(override.stdout.trim(), 'explicit-next.json');
   } finally { rmSync(folder, { recursive: true, force: true }); }
