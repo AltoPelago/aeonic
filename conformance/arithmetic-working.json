@@ -1,5 +1,5 @@
 {
-  "verified_on": "2026-11-11",
+  "verified_on": "2026-11-12",
   "target_status": "mutable-working",
   "stable_conformance_claim": false,
   "specification_commit": "82563724fa9acd8682e3ad5808b37a64fe7710a4",
@@ -21,7 +21,7 @@
     }
   },
   "implementation_files_sha256": {
-    "src/arithmetic.js": "65e4cd3cdbe3694a333674321892a3b36cc69782b6e66e357fd2652a78b32e63",
+    "src/arithmetic.js": "50eb73ad527d36c21e4fd8444e4918834b51d2b2db97075d8f9eee4395f2a36f",
     "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
     "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
@@ -35,7 +35,8 @@
     "Working target only; no frozen arithmetic snapshot or package release.",
     "Each report passed 339 SUT invocations, 366 arithmetic assertions, 69 operation cases, two chains and 16 generated capacity boundaries.",
     "Candidate default capacities exercised with adequate companion limits; no Cartesian-product guarantee or machine-time/memory guarantee.",
-    "Node 20 matrix is configured in CI; local Node runtime is reported above."
+    "Node 20 matrix is configured in CI; local Node runtime is reported above.",
+    "2026-11-12: JavaScript arithmetic target rerun after lazy structured admission and incremental numeric counting fixes; 339 invocations and 366 assertions pass. Python implementation and retained reports are unchanged."
   ],
   "comparison_regression": "Frozen snapshot 0.1 rerun in JavaScript and Python: 440 invocations and 946 ordering assertions each; comparison implementation fingerprints unchanged."
 }
