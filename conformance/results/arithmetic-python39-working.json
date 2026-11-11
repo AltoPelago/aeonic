@@ -3,16 +3,25 @@
   "target": "aeonic-arithmetic-cts-v1-snapshot-0.1",
   "target_status": "mutable-working",
   "stable_conformance_claim": false,
-  "manifest_sha256": "319d4bdeb91a72774ca08e7a79ec13a7bb438cd33ccb661a3cff7c02c1c2c19c",
+  "manifest_sha256": "0c068527259917b14003ee9b84d5a00eb73397f8f9a6bbcfe054f5d5397b2884",
   "specification_source_sha256": "2eaf1d6028da955ab662927d03df160bef4215f3572519fa2e95437ed23beb60",
   "specification_schema_sha256": "ff166d0be1f1e3741dac5a0ad4bcd47fbae1f46062d5a02705ee6244b37e64b2",
+  "resource_limits": {
+    "maxRequestBytes": 4194304,
+    "maxRequestDepth": 32,
+    "maxNumericCharacters": 65536,
+    "maxCoefficientDigits": 65536,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 131072,
+    "maxOutputCharacters": 65536
+  },
   "sut": "python3 implementations/python/arithmetic.py",
   "cwd": ".",
-  "operation_cases": 66,
+  "operation_cases": 69,
   "chains": 2,
   "resource_boundaries": 16,
   "law_groups": 1,
-  "sut_executions": 336,
+  "sut_executions": 339,
   "arithmetic_assertions": 366,
   "failures": []
 }

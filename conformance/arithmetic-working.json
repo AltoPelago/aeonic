@@ -3,9 +3,9 @@
   "target_status": "mutable-working",
   "stable_conformance_claim": false,
   "specification_commit": "82563724fa9acd8682e3ad5808b37a64fe7710a4",
-  "cts_commit": "459b157d1bdd7bd70ad8f8adcb7902ac61db070e",
-  "manifest_sha256": "319d4bdeb91a72774ca08e7a79ec13a7bb438cd33ccb661a3cff7c02c1c2c19c",
-  "runner_sha256": "86753c59fa1940a7eb65477fd881340a448403f78a97c9138cb9bd93fb7562ee",
+  "cts_commit": "3a2d428a86574cf61a6c9517090521cf7927bb05",
+  "manifest_sha256": "0c068527259917b14003ee9b84d5a00eb73397f8f9a6bbcfe054f5d5397b2884",
+  "runner_sha256": "ffcfdef08b6347725aedfd3edab0f7c6b2001ea3aff052815d5970f573d0522f",
   "implementations": {
     "javascript": {
       "runtime": "v24.22.2",
@@ -21,18 +21,19 @@
     }
   },
   "implementation_files_sha256": {
-    "src/arithmetic.js": "e862caad9422aa9442182ce5f5600b8a5f9432c4c82986319f06f42048c97492",
+    "src/arithmetic.js": "65e4cd3cdbe3694a333674321892a3b36cc69782b6e66e357fd2652a78b32e63",
     "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
     "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
-    "scripts/arithmetic-cts-adapter.mjs": "551f61d763466ae7a416f4d40058c4fce99be843473507ff4ec85265234b0cc8",
+    "scripts/arithmetic-cts-adapter.mjs": "f93ab63b102699a4fbeb1b9934ba15bc575bf807b7d66000f850b10e58fe8456",
     "scripts/run-arithmetic-cts.py": "a83852f49e0faf3569194145614fb5bd65495e44bad11702f68e9abcab9eb87a",
-    "implementations/python/arithmetic.py": "5eaefee14f152107d7c399b063f14300cea1d5884957e28793c27951aff74473",
-    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27"
+    "implementations/python/arithmetic.py": "287ff5322a8e74e205df2592aa9ef392da6ac8406925a2805954ae1bbd4684ba",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf"
   },
   "verification_limits": [
     "Working target only; no frozen arithmetic snapshot or package release.",
-    "Each report passed 336 SUT invocations, 366 arithmetic assertions, 66 operation cases, two chains and 16 generated capacity boundaries.",
+    "Each report passed 339 SUT invocations, 366 arithmetic assertions, 69 operation cases, two chains and 16 generated capacity boundaries.",
     "Candidate default capacities exercised with adequate companion limits; no Cartesian-product guarantee or machine-time/memory guarantee.",
     "Node 20 matrix is configured in CI; local Node runtime is reported above."
   ],
