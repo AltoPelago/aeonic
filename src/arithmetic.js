@@ -51,8 +51,8 @@ function admission(v, limit) {
     for (const child of Object.values(item)) stack.push([child, depth + 1, false]);
   }
 }
-function structuredText(value, limit) {
-  const pending = [{ value }], pieces = [];
+function structuredText(value, limit, depthLimit) {
+  const pending = [{ value, depth: 1 }], pieces = [], active = new Set();
   let bytes = 0;
   function append(text) {
     bytes += Buffer.byteLength(text, 'utf8');
@@ -62,23 +62,26 @@ function structuredText(value, limit) {
   while (pending.length) {
     const task = pending.pop();
     if (task.frame) {
-      const { item, array, keys, index } = task;
+      const { item, array, keys, index, depth } = task;
       const length = array ? item.length : keys.length;
-      if (index === length) { append(array ? ']' : '}'); continue; }
+      if (index === length) { append(array ? ']' : '}'); active.delete(item); continue; }
       if (index) append(',');
       const key = array ? index : keys[index];
       if (!array) {
         if (key.length > limit) stop('resource_limit', 1, null);
         append(JSON.stringify(key)); append(':');
       }
-      pending.push({ ...task, index: index + 1 }, { value: item[key] });
+      pending.push({ ...task, index: index + 1 }, { value: item[key], depth: depth + 1 });
       continue;
     }
     const item = task.value;
     if (item !== null && typeof item === 'object') {
+      if (task.depth > depthLimit) stop('resource_limit', 1, null);
+      if (active.has(item)) stop('invalid_operand', 2, null);
       const array = Array.isArray(item);
       append(array ? '[' : '{');
-      pending.push({ frame: true, item, array, keys: array ? null : Object.keys(item), index: 0 });
+      active.add(item);
+      pending.push({ frame: true, item, array, keys: array ? null : Object.keys(item), index: 0, depth: task.depth });
     } else {
       if (typeof item === 'string' && item.length > limit) stop('resource_limit', 1, null);
       const encoded = JSON.stringify(item);
@@ -139,8 +142,9 @@ function operand(bundle, p, limits) {
   let count = 0;
   for (const k of fields) {
     if (typeof number[k] !== 'string') stop('invalid_operand', 4, np + '/' + k);
-    count += [...number[k]].length;
-    if (count > limits.maxNumericCharacters) stop('resource_limit', 4, np + '/' + k);
+    for (const character of number[k]) {
+      if (++count > limits.maxNumericCharacters) stop('resource_limit', 4, np + '/' + k);
+    }
     const valid = k === 'value' ? FINITE_NUMBER.test(number[k])
       : k === 'coefficient' ? /^(?:0|-?[1-9](?:[0-9]*[1-9])?)$(?![\s\S])/u.test(number[k])
         : /^(?:0|-?[1-9][0-9]*)$(?![\s\S])/u.test(number[k]);
@@ -244,7 +248,6 @@ export function evaluateArithmeticText(text, options = {}) {
 export function evaluateArithmeticStructuredJson(request, options = {}) {
   const limits = configured(options);
   return guarded(() => {
-    admission(request, limits.maxRequestDepth);
-    return evaluateArithmeticText(structuredText(request, limits.maxRequestBytes), options);
+    return evaluateArithmeticText(structuredText(request, limits.maxRequestBytes, limits.maxRequestDepth), options);
   });
 }

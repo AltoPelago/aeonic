@@ -67,6 +67,49 @@ test('structured array traversal is lazy under a small byte allowance', () => {
     { resourceLimits: { maxRequestBytes: 256 } });
   assert.equal(result.reason, 'resource_limit'); assert.ok(reads < 100);
 });
+test('populated structured arrays stop admission at the byte allowance', () => {
+  for (const size of [1000, 100000]) {
+    let reads = 0;
+    const payload = new Proxy(new Array(size).fill(null), { get(target, key, receiver) {
+      if (typeof key === 'string' && /^[0-9]+$/u.test(key)) reads++;
+      return Reflect.get(target, key, receiver);
+    } });
+    const result = structured(req('add', { number: { category: 'container', payload } }, n('1')),
+      { resourceLimits: { maxRequestBytes: 256 } });
+    assert.deepEqual(result, { outcome: 'diagnostic', reason: 'resource_limit', context: { stage: 1, path: null } });
+    assert.ok(reads < 100, `${size} populated entries required ${reads} reads`);
+  }
+});
+test('structured serialization checks cycles, depth and shared aliases incrementally', () => {
+  const payload = {}; payload.self = payload;
+  assert.equal(structured(req('add', { number: { category: 'container', payload } }, n('1'))).reason, 'invalid_operand');
+  assert.equal(structured(payload, { resourceLimits: { maxRequestDepth: 1 } }).reason, 'resource_limit');
+  const shared = { nested: {} }, request = req('add', { number: { category: 'container', a: shared, b: shared } }, n('1'));
+  assert.deepEqual(structured(request), text(JSON.stringify(request)));
+  const bytes = Buffer.byteLength(JSON.stringify(request));
+  assert.deepEqual(structured(request, { resourceLimits: { maxRequestBytes: bytes } }), text(JSON.stringify(request)));
+  assert.equal(structured(request, { resourceLimits: { maxRequestBytes: bytes - 1 } }).reason, 'resource_limit');
+  let deep = shared;
+  for (let i = 0; i < 29; i++) deep = { child: deep };
+  const aliases = req('add', { number: { category: 'container', shared, deep } }, n('1'));
+  assert.equal(structured(aliases).reason, 'resource_limit');
+});
+test('numeric character admission stops without copying the rejected string', () => {
+  const source = '1'.repeat(100000), original = String.prototype[Symbol.iterator];
+  let reads = 0;
+  try {
+    String.prototype[Symbol.iterator] = function* () {
+      const tracked = this.valueOf() === source;
+      for (const character of original.call(this)) { if (tracked) reads++; yield character; }
+    };
+    const result = evaluate(req('add', n(source), n('1')), { resourceLimits: { maxNumericCharacters: 1 } });
+    assert.deepEqual(result, { outcome: 'diagnostic', reason: 'resource_limit', context: { stage: 4, path: '/input/left/number/value' } });
+    assert.equal(reads, 2);
+  } finally { String.prototype[Symbol.iterator] = original; }
+  const derived = { number: { category: 'exactNumber', coefficient: '12', exponent: '12' }, history: 'none-declared' };
+  assert.equal(evaluate(req('add', derived, n('1')), { resourceLimits: { maxNumericCharacters: 3 } }).context.path, '/input/left/number/exponent');
+  assert.equal(evaluate(req('add', n('😀x'), n('1')), { resourceLimits: { maxNumericCharacters: 1 } }).reason, 'resource_limit');
+});
 test('required derived history precedes unknown bundle fields', () => {
   const left = { number: { category: 'exactNumber', coefficient: '1', exponent: '0' }, extra: 0 };
   assert.equal(evaluate(req('add', left, n('1'))).context.path, '/input/left/history');
