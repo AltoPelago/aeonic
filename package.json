@@ -20,7 +20,8 @@
     "cts:baseline": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs --without-declared-order' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --capability-set baseline --cwd .",
     "cts:next": "npm run cts -- --manifest ../../aeonite-org/aeonite-cts/cts/aeonic-operations/v1/aeonic-operations-cts.v1.next.json",
     "cts:arithmetic": "python3 scripts/run-arithmetic-cts.py --sut \"node scripts/arithmetic-cts-adapter.mjs\"",
-    "cts:arithmetic:python": "python3 scripts/run-arithmetic-cts.py --sut \"python3 implementations/python/arithmetic.py\""
+    "cts:arithmetic:python": "python3 scripts/run-arithmetic-cts.py --sut \"python3 implementations/python/arithmetic.py\"",
+    "cts:arithmetic:next": "npm run cts:arithmetic -- --manifest ../../aeonite-org/aeonite-cts/cts/aeonic-arithmetic/v1/aeonic-arithmetic-cts.v1.next.json"
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

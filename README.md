@@ -36,14 +36,17 @@ JavaScript additionally exposes exact-text and structured-JSON ingress. Both
 guard depth/cycles and shared graphs; structured JavaScript serialization stops
 at the configured byte allowance instead of expanding a complete shared graph.
 
-The owning source/schema and working CTS target live in `aeonite-specs` and
+The owning source/schema and immutable CTS target live in `aeonite-specs` and
 `aeonite-cts`. With runner dependencies installed, use `npm run cts:arithmetic`
 and `npm run cts:arithmetic:python`. `AEONIC_CTS_ROOT` and `AEONIC_SPECS_ROOT`
 can select separate worktrees; `--manifest` can select an explicit target.
 The working target has 69 operation cases, two chains, 16 generated capacity
 boundaries and one law group: 339 SUT executions and 366 arithmetic assertions
-per passing run. [Working evidence](conformance/arithmetic-working.json) records
-exact fingerprints and verification limits. These are not frozen-snapshot claims.
+per passing run. [Arithmetic snapshot evidence](conformance/arithmetic-claims.json)
+records the explicit snapshot configuration, exact fingerprints and verification
+limits. The default arithmetic commands select snapshot 0.1; use
+`npm run cts:arithmetic:next` for mutable development evidence. Comparison and
+arithmetic claims are independent. The package remains unpublished.
 
 ## Comparison snapshot 0.1
 
@@ -173,3 +176,12 @@ retains native outputs, and recommends an explicit Aeonic consumer boundary.
 Run `npm run audit:sansa` with the shared runner dependencies installed. A
 completed audit is not a passing conformance claim. SANSA source and its
 historical value-semantics profiles remain unchanged.
+
+
+Arithmetic CI requires the pinned 0.1 snapshot on Node 20/Python 3.9 and
+Node 24/Python 3.14. A separate advisory job reads the mutable next target;
+passing next cannot replace a frozen snapshot failure. The historical
+`conformance/arithmetic-working.json` and its reports record development
+verification before snapshot adoption; current arithmetic claims belong to
+`conformance/arithmetic-claims.json`. Native graph hardening is separate
+implementation evidence, not established merely by logical JSON CTS success.
