@@ -57,6 +57,16 @@ class ArithmeticTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 evaluate(req(n('1'), n('2')), limits)
 
+    def test_required_history_before_unknown_fields(self):
+        a = dict(number=dict(category='exactNumber', coefficient='1', exponent='0'), extra=0)
+        self.assertEqual(evaluate(req(a, n('1')))['context']['path'], '/input/left/history')
+
+    def test_configuration_shapes_before_values(self):
+        a = req(n('1'), n('2')); a['input'].update(context=dict(profile=0), policy=None)
+        self.assertEqual(evaluate(a)['context']['path'], '/input/policy')
+        a = dict(operation='materialize', input=dict(value=n('1'), context=dict(profile=0), policy={}))
+        self.assertEqual(evaluate(a)['context']['path'], '/input/policy/family')
+
 
 if __name__ == '__main__':
     unittest.main()

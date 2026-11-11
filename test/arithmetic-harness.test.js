@@ -35,4 +35,26 @@ for (const [name, executable, args] of [
     const good = envelope(); good.vendorExtension = { format: 1 };
     assert.equal(run(good).status, 0);
   });
+  test(`${name} arithmetic adapter validates exact JSON limit tokens`, () => {
+    for (const token of ['-1e-400', '1e-400', '9007199254740990.5', '0.99999999999999999999']) {
+      const input = envelope(); input.policy.resourceLimits = { maxOutputCharacters: 'RAW_TOKEN' };
+      const raw = JSON.stringify(input).replace('"RAW_TOKEN"', token);
+      const result = spawnSync(executable, args, { input: raw, encoding: 'utf8' });
+      assert.notEqual(result.status, 0, token); assert.equal(result.stdout, '');
+      const escaped = raw.replace('resourceLimits', 'resource\\u004cimits').replace('policy', 'pol\\u0069cy');
+      assert.notEqual(spawnSync(executable, args, { input: escaped, encoding: 'utf8' }).status, 0, token);
+    }
+    for (const token of ['100.0', '1e2', '0.001e5', '9007199254740991']) {
+      const input = envelope(); input.policy.resourceLimits = { maxOutputCharacters: 'RAW_TOKEN' };
+      const raw = JSON.stringify(input).replace('"RAW_TOKEN"', token);
+      assert.equal(spawnSync(executable, args, { input: raw, encoding: 'utf8' }).status, 0, token);
+    }
+  });
+  test(`${name} arithmetic adapter guards deep structured input before serialization`, () => {
+    const request = '{"operation":"add","input":{"left":{"number":{"category":"container","payload":' + '['.repeat(2000) + '0' + ']'.repeat(2000) + '}},"right":{}}}';
+    const input = '{"lane":"aeonic-arithmetic","case_id":"deep","fixture":{"request":' + request + '},"policy":{}}';
+    const result = spawnSync(executable, args, { input, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).result.reason, 'resource_limit');
+  });
 }

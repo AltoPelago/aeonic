@@ -94,6 +94,10 @@ def selection(data, materialize):
         if materialize and key == "policy":
             required(value, ["family"], path, "invalid_policy", 3)
         closed(value, {"profile", "family", "zeroSign"} if materialize and key == "policy" else {"profile"}, path)
+    for key in ["context", "policy"]:
+        if key not in data:
+            continue
+        value = data[key]; path = "/input/" + key
         if "profile" in value and not identifier(value["profile"]):
             stop("invalid_policy", 3, path + "/profile")
         if materialize and key == "policy":
@@ -121,9 +125,9 @@ def operand(bundle, path, limits):
     category = number.get("category")
     if not isinstance(category, str) or category not in {"finiteNumber", "exactNumber"} | DEFERRED:
         stop("invalid_operand", 4, at + "/category")
-    closed(bundle, {"number", "history"}, path, "invalid_operand", 4)
     if category == "exactNumber":
         required(bundle, ["history"], path, "invalid_operand", 4)
+    closed(bundle, {"number", "history"}, path, "invalid_operand", 4)
     history = bundle.get("history", HISTORY[0])
     if history not in HISTORY:
         stop("invalid_operand", 4, path + "/history")

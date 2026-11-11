@@ -52,7 +52,7 @@ function admission(v, limit) {
   }
 }
 function structuredText(value, limit) {
-  const pending = [[false, value]], pieces = [];
+  const pending = [{ value }], pieces = [];
   let bytes = 0;
   function append(text) {
     bytes += Buffer.byteLength(text, 'utf8');
@@ -60,20 +60,25 @@ function structuredText(value, limit) {
     pieces.push(text);
   }
   while (pending.length) {
-    const [literal, item] = pending.pop();
-    if (literal) { append(item); continue; }
-    if (item !== null && typeof item === 'object') {
-      const array = Array.isArray(item), entries = array ? [...item.entries()] : Object.entries(item);
-      append(array ? '[' : '{'); pending.push([true, array ? ']' : '}']);
-      for (let i = entries.length - 1; i >= 0; i--) {
-        const [key, child] = entries[i];
-        pending.push([false, child]);
-        if (!array) {
-          if (key.length > limit) stop('resource_limit', 1, null);
-          pending.push([true, ':'], [true, JSON.stringify(key)]);
-        }
-        if (i) pending.push([true, ',']);
+    const task = pending.pop();
+    if (task.frame) {
+      const { item, array, keys, index } = task;
+      const length = array ? item.length : keys.length;
+      if (index === length) { append(array ? ']' : '}'); continue; }
+      if (index) append(',');
+      const key = array ? index : keys[index];
+      if (!array) {
+        if (key.length > limit) stop('resource_limit', 1, null);
+        append(JSON.stringify(key)); append(':');
       }
+      pending.push({ ...task, index: index + 1 }, { value: item[key] });
+      continue;
+    }
+    const item = task.value;
+    if (item !== null && typeof item === 'object') {
+      const array = Array.isArray(item);
+      append(array ? '[' : '{');
+      pending.push({ frame: true, item, array, keys: array ? null : Object.keys(item), index: 0 });
     } else {
       if (typeof item === 'string' && item.length > limit) stop('resource_limit', 1, null);
       const encoded = JSON.stringify(item);
@@ -93,6 +98,10 @@ function selection(input, materialize) {
     if (!record(v)) stop('invalid_policy', 3, p);
     if (key === 'policy' && materialize) required(v, ['family'], p, 'invalid_policy', 3);
     closed(v, key === 'policy' && materialize ? ['profile', 'family', 'zeroSign'] : ['profile'], p, 'invalid_policy', 3);
+  }
+  for (const key of ['context', 'policy']) {
+    if (!Object.hasOwn(input, key)) continue;
+    const v = input[key], p = '/input/' + key;
     if (Object.hasOwn(v, 'profile') && !identifier(v.profile)) stop('invalid_policy', 3, p + '/profile');
     if (key === 'policy' && materialize) {
       if (!['integer', 'decimal', 'exponent'].includes(v.family)) stop('invalid_policy', 3, p + '/family');
@@ -119,8 +128,8 @@ function operand(bundle, p, limits) {
   const number = bundle.number, np = p + '/number';
   if (!record(number)) stop('invalid_operand', 4, np);
   if (!['finiteNumber', 'exactNumber'].includes(number.category) && !DEFERRED.has(number.category)) stop('invalid_operand', 4, np + '/category');
-  closed(bundle, ['number', 'history'], p, 'invalid_operand', 4);
   if (number.category === 'exactNumber') required(bundle, ['history'], p, 'invalid_operand', 4);
+  closed(bundle, ['number', 'history'], p, 'invalid_operand', 4);
   const history = Object.hasOwn(bundle, 'history') ? bundle.history : HISTORY[0];
   if (!HISTORY.includes(history)) stop('invalid_operand', 4, p + '/history');
   if (DEFERRED.has(number.category)) return { deferred: true, history };

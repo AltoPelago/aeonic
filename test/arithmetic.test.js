@@ -57,6 +57,26 @@ test('structured ingress stops shared-graph expansion at the byte budget', () =>
   assert.equal(result.reason, 'resource_limit'); assert.equal(result.context.stage, 1);
   assert.ok(reads < 500, 'serialization must stop before expanding the entire graph');
 });
+test('structured array traversal is lazy under a small byte allowance', () => {
+  let reads = 0;
+  const payload = new Proxy(new Array(100000), { get(target, key, receiver) {
+    if (typeof key === 'string' && /^[0-9]+$/u.test(key)) { reads++; return null; }
+    return Reflect.get(target, key, receiver);
+  } });
+  const result = structured(req('add', { number: { category: 'container', payload } }, n('1')),
+    { resourceLimits: { maxRequestBytes: 256 } });
+  assert.equal(result.reason, 'resource_limit'); assert.ok(reads < 100);
+});
+test('required derived history precedes unknown bundle fields', () => {
+  const left = { number: { category: 'exactNumber', coefficient: '1', exponent: '0' }, extra: 0 };
+  assert.equal(evaluate(req('add', left, n('1'))).context.path, '/input/left/history');
+});
+test('all policy shapes precede configuration field values', () => {
+  const a = req('add', n('1'), n('2')); a.input.context = { profile: 0 }; a.input.policy = null;
+  assert.equal(evaluate(a).context.path, '/input/policy');
+  const b = { operation: 'materialize', input: { value: n('1'), context: { profile: 0 }, policy: {} } };
+  assert.equal(evaluate(b).context.path, '/input/policy/family');
+});
 test('trusted settings reject null, booleans and misspellings', () => {
   for (const resourceLimits of [null, [], 1, { maxCoefficientDigits: true }, { maxCoeffDigits: 10 }]) {
     assert.throws(() => evaluate(req('add', n('1'), n('2')), { resourceLimits }), TypeError);

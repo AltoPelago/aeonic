@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { evaluateArithmeticStructuredJson, evaluateArithmeticText } from '../src/arithmetic.js';
-import { parseStrictJson } from '../src/json.js';
+import { parseArithmeticEnvelope } from '../src/arithmetic-binding.js';
 
 const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const scalar = (v) => typeof v === 'string' && !/[\uD800-\uDFFF]/u.test(v);
@@ -9,7 +9,7 @@ try {
   if (process.argv.length !== 2) throw new Error('Unknown adapter argument');
   const chunks = [];
   for await (const chunk of process.stdin) chunks.push(chunk);
-  const input = parseStrictJson(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+  const input = parseArithmeticEnvelope(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
   if (!object(input) || !['lane', 'case_id', 'fixture', 'policy'].every((k) => Object.hasOwn(input, k)) ||
       input.lane !== 'aeonic-arithmetic' || !scalar(input.case_id) || !input.case_id.length ||
       !object(input.fixture) || !object(input.policy) || !closed(input.policy, ['resourceLimits'])) throw new Error('Malformed CTS envelope');
