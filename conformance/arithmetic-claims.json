@@ -1,0 +1,53 @@
+{
+  "verified_on": "2026-11-12",
+  "publication": "Local immutable snapshot adoption; no package or GitHub release",
+  "specification_snapshot_id": "aeonic-arithmetic-specs-v1-snapshot-0.1",
+  "cts_snapshot_id": "aeonic-arithmetic-cts-v1-snapshot-0.1",
+  "specification_commit": "eb2cca31346f3bf3bcf69b0e845774f557fbe74b",
+  "cts_commit": "29196b7fd678abfaef5a00856e30e4357ef5c265",
+  "manifest_sha256": "85dd20323744cae7ecae9ebcef5999af68570e6ab719393b55e66cda26bc7dbf",
+  "runner_sha256": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+  "boundary_recipes_sha256": "f4cf4af9b683d3370e2cd8b2b18385f460b1ec3b221c1fd82f3c4697ec8e9e1c",
+  "capability": "Aeonic.Operations.Arithmetic.Exact",
+  "profile": "aeonic.operations.arithmetic.exact.v1",
+  "test_resource_limits": {
+    "maxRequestBytes": 4194304,
+    "maxRequestDepth": 32,
+    "maxNumericCharacters": 65536,
+    "maxCoefficientDigits": 65536,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 131072,
+    "maxOutputCharacters": 65536
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "v24.22.2",
+      "report": "results/arithmetic-javascript-snapshot-0.1.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "report": "results/arithmetic-python39-snapshot-0.1.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "report": "results/arithmetic-python314-snapshot-0.1.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/arithmetic.js": "50eb73ad527d36c21e4fd8444e4918834b51d2b2db97075d8f9eee4395f2a36f",
+    "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
+    "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "scripts/arithmetic-cts-adapter.mjs": "f93ab63b102699a4fbeb1b9934ba15bc575bf807b7d66000f850b10e58fe8456",
+    "scripts/run-arithmetic-cts.py": "84ec93d4d1d17dd59dd72da7a77df9ae144916aa61397e3c5521b6a8e3b0c4f3",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf"
+  },
+  "verification_limits": [
+    "The resource map is the explicit CTS baseline. Individually selected boundary companion limits are also part of the pinned manifest/recipe target; no Cartesian capacity or machine-time/memory guarantee follows.",
+    "Logical JSON semantic conformance is separate from native graph hardening and optional work budgets.",
+    "Each implementation must support add, subtract, multiply and explicit materialization; no per-operation semantic opt-outs.",
+    "Historical working reports remain development evidence; future next-target results cannot replace snapshot 0.1 results."
+  ]
+}
