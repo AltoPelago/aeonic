@@ -1,0 +1,94 @@
+{
+  "verified_on": "2026-11-13",
+  "target": "aeonic-rational-arithmetic-cts-v1-snapshot-0.2",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "profile": "aeonic.operations.arithmetic.rational.v1",
+  "specification_commit": "8187e2c1e545b8fd3ca65749fc2e7917275bae55",
+  "cts_commit": "2a3e85aeb11eabe08ffdd91ac6fa3adf6ef06b18",
+  "artifact_sha256": {
+    "manifest_sha256": "c03cb9b6271fc9bf5d3f97d63d02babf6c46576788cdf73f49ff8ac15f457105",
+    "runner_sha256": "7e7715d1501564f91bb1fdcfcc851fc460ab8bcb6832b4e8508705d322b3b305",
+    "specification_source_sha256": "c0c90723eaa8ce90c2215d16ebbce93d06c518a6569165c52bee1cddc4fdd978",
+    "specification_schema_sha256": "992c3bbd0d43440f8a32a5035b30feae22616bd2b7a10f69ec671e1aa0363560",
+    "shared_runner_sha256": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 16384,
+    "maxRequestDepth": 32,
+    "maxNumericCharacters": 1024,
+    "maxCoefficientDigits": 512,
+    "maxDenominatorDigits": 512,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096,
+    "maxOutputCharacters": 1024
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "v24.22.2",
+      "report": "results/rational-javascript-working.json",
+      "capacity_report": "results/rational-javascript-capacity.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "report": "results/rational-python39-working.json",
+      "capacity_report": "results/rational-python39-capacity.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "report": "results/rational-python314-working.json",
+      "capacity_report": "results/rational-python314-capacity.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/rational-arithmetic.js": "b8a306eb1031f23a98efe1f8eec03083f13410572e65367e0984b8063774df41",
+    "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
+    "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "scripts/rational-arithmetic-cts-adapter.mjs": "65d38e26869f0b82af461f7ddc6ce1d70807e137549931fb6af297bb4ea2034a",
+    "scripts/run-rational-arithmetic-cts.py": "184374c4fafa49b38c27d0f0dcdcb700125f6a6a8621ed14c1cff2011caedd37",
+    "scripts/calibrate-rational-capacity.py": "e17c5b28f9dda814576d5811922df0639f7318546070baf62af0dfc74468ab1e",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4"
+  },
+  "regression": {
+    "finite-js": {
+      "status": "passed",
+      "target": "aeonic-arithmetic-cts-v1-snapshot-0.1",
+      "sut_executions": 339,
+      "arithmetic_assertions": 366
+    },
+    "comparison-js": {
+      "status": "passed",
+      "target": "aeonic-operations-cts-v1-snapshot-0.1",
+      "sut_executions": 440,
+      "ordering_assertions": 946
+    },
+    "finite-py": {
+      "status": "passed",
+      "target": "aeonic-arithmetic-cts-v1-snapshot-0.1",
+      "sut_executions": 339,
+      "arithmetic_assertions": 366
+    },
+    "comparison-py": {
+      "status": "passed",
+      "target": "aeonic-operations-cts-v1-snapshot-0.1",
+      "sut_executions": 440,
+      "ordering_assertions": 946
+    }
+  },
+  "verification_limits": [
+    "Mutable working target only; no frozen rational snapshot, package release or AEON fraction literal.",
+    "Each semantic report passed 514 SUT executions and 606 assertions: 351 explicit cases, three chains and one law group.",
+    "Each capacity report passed 17 independent boundary probes. Workspace probes raise companion coefficient and numeric-character limits; capacities do not promise their Cartesian product or machine-time/memory bounds.",
+    "Structured ingress tests cover cycles and shared graphs. JavaScript Object.keys enumeration and application accessors/proxies/container subclasses are outside a native-object sandbox guarantee. STDIO envelope parsing is outside logical request limits.",
+    "Node 20 is configured in CI; local Node verification used the runtime recorded above. Python tests use actual 3.9.6 and 3.14.3 runtimes.",
+    "Report SUT executable paths and cwd are normalized for portability; numerical results, fingerprints, selected limits and counts are retained.",
+    "JavaScript structured STDIO preserves original JSON numeric tokens before logical byte/depth admission; overflow/underflow, opaque payload and exact-byte regressions fail before the binding correction and pass after it.",
+    "Python rational STDIO retains every JSON numeric token, including integer -0. The207-byte/206-byte boundary,100/200 repeated negative zeros and deep transport controls fail before/pass after the correction; Python3.9/3.14 shared CTS514/606 and17 capacity checks each rerun successfully. Frozen consumers retain their original decoder."
+  ]
+}

@@ -4,8 +4,12 @@ The unpublished arithmetic module is available separately at
 `@altopelago/aeonic/arithmetic` (or `src/arithmetic.js` in this checkout).
 It implements exact finite-Number `add`, `subtract`, `multiply` and explicit
 `materialize`, with direct exact-result chaining and approximation-history
-preservation. It is a mutable working capability, separate from the frozen
-comparison claim below. Division, rounding, quantization, radix and temporal
+preservation. Its frozen snapshot claim is independent of comparison.
+
+A separate, explicitly selected [rational arithmetic working profile](docs/rational-arithmetic.md)
+adds exact division, rational chaining and seven quantization modes through
+`@altopelago/aeonic/rational-arithmetic`. Its mutable CTS evidence does not change
+either frozen snapshot or the finite arithmetic default. Radix and temporal
 arithmetic remain deferred.
 
 ```js
