@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.js",
     "./arithmetic": "./src/arithmetic.js",
-    "./rational-arithmetic": "./src/rational-arithmetic.js"
+    "./rational-arithmetic": "./src/rational-arithmetic.js",
+    "./convenience": "./src/convenience.js"
   },
   "engines": {
     "node": ">=20.0.0"

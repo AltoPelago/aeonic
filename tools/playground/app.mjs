@@ -1,8 +1,8 @@
-import { LANES, ROUNDING_MODES, UNARY, composerRequestText, fieldsForOperand, reusableValue, stableJson, displayNumber } from './model.mjs';
+import { LANES, ROUNDING_MODES, UNARY, composerRequestText, composerOutputPolicyText, fieldsForOperand, reusableValue, stableJson, displayNumber } from './model.mjs';
 import { EXAMPLES } from './examples.mjs';
 
 const $ = id => document.getElementById(id);
-const state = { lane: 'comparison', mode: 'compose', jsonDirty: false, serial: 0, running: false, controller: null, value: null, runs: [] };
+const state = { lane: 'comparison', mode: 'compose', jsonDirty: false, outputDirty: false, serial: 0, running: false, controller: null, value: null, runs: [] };
 const categories = { finiteNumber: 'Number', string: 'String', boolean: 'Boolean', symbol: 'Symbol', exactNumber: 'Derived decimal', exactRational: 'Derived rational' };
 const operands = {};
 for (const key of ['left', 'right']) {
@@ -28,10 +28,13 @@ function setOperand(key, fields) {
 function formFields() {
   return { operation: $('operation').value, left: operandFields('left'), right: operandFields('right'),
     symbolMode: $('symbol-mode').value, order: $('symbol-order').value, incrementCoefficient: $('increment-coefficient').value,
-    incrementExponent: $('increment-exponent').value, rounding: $('rounding').value, family: $('family').value, zeroSign: $('zero-sign').value };
+    incrementExponent: $('increment-exponent').value, rounding: $('rounding').value, family: $('family').value, zeroSign: $('zero-sign').value,
+    outputQuantize: $('output-quantize').checked };
 }
 function composedText() { return composerRequestText(state.lane, formFields()); }
 function requestText() { return state.mode === 'json' ? $('request-json').value : composedText(); }
+function combined() { return state.lane !== 'comparison' && $('result-mode').value === 'materialized'; }
+function outputText() { return state.mode === 'json' ? $('output-policy-json').value : composerOutputPolicyText(formFields()); }
 function updateForm() {
   const unary = UNARY.has($('operation').value);
   $('right-operand').hidden = unary;
@@ -48,10 +51,15 @@ function updateForm() {
   }
   $('symbol-options').hidden = state.lane !== 'comparison';
   $('order-field').hidden = $('symbol-mode').value !== 'declared-order';
-  $('quantize-options').hidden = $('operation').value !== 'quantize';
-  $('materialize-options').hidden = $('operation').value !== 'materialize';
+  $('result-mode-field').hidden = state.lane === 'comparison';
+  $('output-quantize-field').hidden = !combined() || state.lane !== 'rational' || state.mode !== 'compose';
+  $('quantize-options').hidden = $('operation').value !== 'quantize' && !(combined() && $('output-quantize').checked);
+  $('materialize-options').hidden = $('operation').value !== 'materialize' && !combined();
+  $('generated-output-policy').hidden = !combined(); $('output-policy-editor').hidden = !combined();
   try { $('generated-request').textContent = composedText(); }
   catch (error) { $('generated-request').textContent = error.message; }
+  try { $('output-policy-preview').textContent = composerOutputPolicyText(formFields()); }
+  catch (error) { $('output-policy-preview').textContent = error.message; }
   $('composer-form').hidden = state.mode !== 'compose'; $('json-input').hidden = state.mode !== 'json';
   $('compose-mode').setAttribute('aria-pressed', String(state.mode === 'compose'));
   $('json-mode').setAttribute('aria-pressed', String(state.mode === 'json'));
@@ -81,6 +89,10 @@ function chooseMode(mode) {
     try { $('request-json').value = composedText(); }
     catch (error) { $('run-state').textContent = error.message; return; }
   }
+  if (mode === 'json' && !state.outputDirty) {
+    try { $('output-policy-json').value = composerOutputPolicyText(formFields()); }
+    catch (error) { $('run-state').textContent = error.message; return; }
+  }
   state.mode = mode; edited();
 }
 function reuse(key, operation) {
@@ -92,7 +104,8 @@ function reuse(key, operation) {
   operands[key].querySelector('[name=category]').focus();
 }
 function loadExample(example) {
-  state.controller?.abort(); state.serial++; state.lane = example.lane; state.mode = 'compose'; state.jsonDirty = false;
+  state.controller?.abort(); state.serial++; state.lane = example.lane; state.mode = 'compose'; state.jsonDirty = false; state.outputDirty = false;
+  $('result-mode').value = example.output ? 'materialized' : 'exact'; $('output-quantize').checked = Boolean(example.output?.quantize);
   clearResults();
   for (const button of document.querySelectorAll('[data-lane]')) button.setAttribute('aria-pressed', String(button.dataset.lane === state.lane));
   $('lane-status').textContent = LANES[state.lane].status; $('lane-status').dataset.working = String(state.lane === 'rational');
@@ -110,8 +123,9 @@ function loadExample(example) {
   if (input.right) setOperand('right', fieldsForOperand(input.right, state.lane === 'comparison'));
   $('symbol-mode').value = policy.symbols?.mode ?? 'string-profile';
   $('symbol-order').value = policy.symbols?.declaration?.order.map(value => value.value).join('\n') ?? 'low\nmedium\nhigh';
-  $('increment-coefficient').value = policy.increment?.coefficient ?? '1'; $('increment-exponent').value = policy.increment?.exponent ?? '-2';
-  $('rounding').value = policy.rounding ?? 'half-even'; $('family').value = policy.family ?? 'decimal'; $('zero-sign').value = policy.zeroSign ?? 'positive';
+  const rounding = example.output?.quantize ?? policy;
+  $('increment-coefficient').value = rounding.increment?.coefficient ?? '1'; $('increment-exponent').value = rounding.increment?.exponent ?? '-2';
+  $('rounding').value = rounding.rounding ?? 'half-even'; $('family').value = example.output?.family ?? policy.family ?? 'decimal'; $('zero-sign').value = example.output?.zeroSign ?? policy.zeroSign ?? 'positive';
   $('example-description').textContent = example.description;
   $('example-list').replaceChildren(...EXAMPLES.filter(item => item.lane === state.lane).map(item => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'example-button'; button.textContent = item.title;
@@ -119,7 +133,7 @@ function loadExample(example) {
     const operation = document.createElement('span'); operation.textContent = item.request.operation; button.append(operation);
     button.addEventListener('click', () => loadExample(item)); return button;
   }));
-  setBusy(false); $('request-json').value = composedText(); $('run-state').textContent = 'Ready';
+  setBusy(false); $('request-json').value = composedText(); $('output-policy-json').value = composerOutputPolicyText(formFields()); $('run-state').textContent = 'Ready';
 }
 
 function element(tag, text, className) {
@@ -140,37 +154,46 @@ function renderRun(run) {
   const result = run.result; box.dataset.outcome = result.outcome;
   if (result.outcome === 'diagnostic') {
     box.append(element('p', result.reason, 'result-value'), element('p', 'Diagnostic · no value produced', 'result-kind'),
-      facts([['Validation stage', String(result.context.stage)], ['Path', result.context.path ?? 'Operation root / no specific path']]));
+      facts([...(result.step ? [['Failed step', result.step]] : []), ['Validation stage', String(result.context.stage)], ['Path', result.context.path ?? 'Operation root / no specific path']]));
   } else {
     const number = state.lane === 'comparison' ? result.value : result.value.number, display = displayNumber(number);
     box.append(element('p', display.length > 300 ? display.slice(0, 300) + '…' : display, 'result-value'),
       element('p', { symbol: 'Symbolic comparison outcome', finiteNumber: 'Materialized AEON Number', exactNumber: 'Exact derived decimal', exactRational: 'Exact derived rational · no fraction literal introduced' }[number.category], 'result-kind'));
     const rows = [];
     if (result.metadata?.evaluation) rows.push(['Current operation', result.metadata.evaluation]);
+    for (const step of result.metadata?.steps ?? []) rows.push([step.step, step.metadata.evaluation]);
     if (result.value.history) rows.push(['Approximation history', result.value.history]);
     if (rows.length) box.append(facts(rows));
-    const policy = document.createElement('details'); policy.append(element('summary', 'Effective policy'), element('pre', JSON.stringify(result.metadata?.effectivePolicy, null, 2))); box.append(policy);
+    const policy = document.createElement('details'); policy.append(element('summary', result.metadata?.steps ? 'Step policies & evaluation' : 'Effective policy'),
+      element('pre', JSON.stringify(result.metadata?.steps ?? result.metadata?.effectivePolicy, null, 2))); box.append(policy);
   }
   return box;
 }
 async function run() {
   state.controller?.abort(); const serial = ++state.serial;
-  let text;
+  let text, outputPolicyText;
   try {
     text = requestText();
     if (text.length > 262144 || new TextEncoder().encode(text).length > 262144) throw new RangeError('Playground logical request exceeds 256 KiB.');
+    if (combined()) {
+      outputPolicyText = outputText();
+      if (outputPolicyText.length > 16384 || new TextEncoder().encode(outputPolicyText).length > 16384) throw new RangeError('Playground output policy exceeds 16 KiB.');
+      if (new TextEncoder().encode(text).length + new TextEncoder().encode(outputPolicyText).length > 262144) throw new RangeError('Playground logical request exceeds 256 KiB.');
+    }
   } catch (error) { clearResults(error.message); setBusy(false); $('run-state').textContent = 'Playground input limit'; return; }
   state.controller = new AbortController(); clearResults('Running the selected implementation…'); setBusy(true); $('run-state').textContent = 'Running…';
   try {
     const response = await fetch('/api/evaluate', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: state.controller.signal,
-      body: JSON.stringify({ lane: state.lane, runtime: $('runtime').value, requestText: text }) });
+      body: JSON.stringify({ lane: state.lane, runtime: $('runtime').value, requestText: text,
+        ...(outputPolicyText === undefined ? {} : { outputPolicyText }) }) });
     const data = await response.json();
     if (serial !== state.serial) return;
     if (!response.ok) throw new Error(data.error || 'Playground request failed.');
     state.runs = data.runs; state.value = reusableValue(data.runs, state.lane);
     $('results').replaceChildren(...data.runs.map(renderRun));
     $('response-json').textContent = JSON.stringify(data, null, 2); $('raw-result').hidden = false;
-    $('executed-request-json').textContent = text; $('executed-request').hidden = false;
+    $('executed-request-json').textContent = outputPolicyText === undefined ? text
+      : JSON.stringify({ requestText: text, outputPolicyText }, null, 2); $('executed-request').hidden = false;
     $('result-state').textContent = data.runs.some(item => item.status !== 'completed') ? 'An implementation did not complete.' : 'Completed · values and diagnostics come directly from the API.';
     if (data.runs.length === 2) {
       const complete = data.runs.every(item => item.status === 'completed');
@@ -192,15 +215,19 @@ async function copy(text) {
 $('composer-form').addEventListener('submit', event => { event.preventDefault(); void run(); });
 $('composer-form').addEventListener('input', edited);
 $('request-json').addEventListener('input', () => { state.jsonDirty = true; edited(); });
+$('output-policy-json').addEventListener('input', () => { state.outputDirty = true; edited(); });
+$('result-mode').addEventListener('input', edited); $('output-quantize').addEventListener('input', edited);
 $('compose-mode').addEventListener('click', () => chooseMode('compose')); $('json-mode').addEventListener('click', () => chooseMode('json'));
 $('run').addEventListener('click', run); $('cancel').addEventListener('click', () => state.controller?.abort());
 $('runtime').addEventListener('change', () => { edited(); clearResults('Implementation changed. Run the operation again.'); updateForm(); });
 $('materialize-result').addEventListener('click', () => reuse('left', 'materialize')); $('quantize-result').addEventListener('click', () => reuse('left', 'quantize'));
 $('copy-request').addEventListener('click', () => copy(requestText())); $('copy-result').addEventListener('click', () => copy($('response-json').textContent));
+$('copy-output-policy').addEventListener('click', () => copy(outputText()));
 for (const button of document.querySelectorAll('[data-lane]')) button.addEventListener('click', () => loadExample(EXAMPLES.find(example => example.lane === button.dataset.lane)));
 document.addEventListener('keydown', event => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); if (!state.running) void run(); } });
 loadExample(EXAMPLES[0]);
 for (const control of document.querySelectorAll('textarea,input')) control.maxLength = 262144;
+$('output-policy-json').maxLength = 16384;
 fetch('/api/info').then(async response => {
   if (!response.ok) throw new Error();
   const info = await response.json();

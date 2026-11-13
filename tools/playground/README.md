@@ -30,6 +30,17 @@ A preliminary composer budget bounds symbol-order preparation; encoded requests
 are checked before preview or transport. Browser text controls also cap input
 length independently of the UTF-8 request allowance.
 
+Arithmetic **Result mode** can also select **Calculate and materialize · one call**.
+Choose an explicit output family/sign. Rational mode can explicitly select
+quantization before output using the displayed increment/mode. The actual
+[convenience API](../../docs/convenience.md) runs in the selected implementation;
+results show each step's evaluation and policy, or the failing step with no value.
+The one-call examples demonstrate exact sums and explicitly rounded thirds.
+In JSON mode, output-policy text is a separate draft/editor with a 16 KiB/depth 8
+allowance; request plus output policy share the 256 KiB host budget. The comparison
+capability does not admit this setting. The four-second execution allowance
+covers the whole convenience call; operation limits still apply per step.
+
 Successful arithmetic results can be explicitly reused on either side, or sent
 directly to quantization/materialization. Reuse preserves the actual returned
 bundle and history. After editing, the previous result is marked stale; it can

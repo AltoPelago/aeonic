@@ -15,6 +15,21 @@ export function descriptor(fields) {
     ? fields.value === 'true' ? true : fields.value === 'false' ? false : fields.value : fields.value };
 }
 export function bundle(fields) { return { number: descriptor(fields), history: fields.history }; }
+export function outputPolicy(fields) {
+  return { family: fields.family, zeroSign: fields.zeroSign, ...(fields.outputQuantize ? {
+    quantize: { increment: { category: 'exactNumber', coefficient: fields.incrementCoefficient,
+      exponent: fields.incrementExponent }, rounding: fields.rounding },
+  } : {}) };
+}
+export function composerOutputPolicyText(fields, maxBytes = 16384) {
+  const values = [fields.family, fields.zeroSign, ...(fields.outputQuantize
+    ? [fields.incrementCoefficient, fields.incrementExponent, fields.rounding] : [])];
+  const reject = () => { throw new RangeError('Playground output policy exceeds its text allowance.'); };
+  if (values.reduce((sum, value) => sum + value.length, 0) > maxBytes) reject();
+  const text = JSON.stringify(outputPolicy(fields), null, 2);
+  if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) reject();
+  return text;
+}
 export function buildRequest(lane, fields) {
   const operation = fields.operation;
   const input = { context: { profile: LANES[lane].profile } };

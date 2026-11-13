@@ -45,6 +45,10 @@
           </div>
         </div>
         <p id="example-description" class="description"></p>
+        <div id="result-mode-field" hidden>
+          <label for="result-mode">Result mode <select id="result-mode"><option value="exact">Exact result · separate materialization</option><option value="materialized">Calculate and materialize · one call</option></select></label>
+          <label id="output-quantize-field" class="checkbox-label" hidden><input id="output-quantize" type="checkbox"> Quantize before Number output (explicit rounding)</label>
+        </div>
         <form id="composer-form">
           <label class="operation-field" for="operation">Operation <select id="operation"></select></label>
           <div class="operands"><div id="left-operand"></div><div id="right-operand"></div></div>
@@ -65,14 +69,17 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
           <fieldset id="materialize-options" hidden><legend>Number representation</legend>
             <div class="field-grid"><label for="family">Output family <select id="family"><option value="integer">Integer</option><option value="decimal" selected>Decimal</option><option value="exponent">Exponent</option></select></label>
               <label for="zero-sign">Zero sign <select id="zero-sign"><option value="positive">Positive</option><option value="negative">Negative</option></select></label></div>
-            <small>Output must preserve the exact value. Rounding is a separate operation.</small>
+            <small>Materialization preserves its input value. Quantization runs only when explicitly selected.</small>
           </fieldset>
           <details class="request-preview"><summary>Generated request</summary><pre id="generated-request"></pre></details>
+          <details id="generated-output-policy" hidden><summary>Combined API output policy</summary><pre id="output-policy-preview"></pre></details>
         </form>
         <div id="json-input" hidden>
           <p class="hint">This text goes directly to the selected API. Duplicate keys and malformed requests remain visible to its validator. This draft is separate from the composer.</p>
           <label class="sr-only" for="request-json">Logical request JSON</label><textarea id="request-json" class="code-editor" rows="21" spellcheck="false"></textarea>
           <button type="button" id="copy-request" class="text-button">Copy request</button>
+          <div id="output-policy-editor" hidden><label for="output-policy-json">Combined API output policy JSON</label><textarea id="output-policy-json" class="code-editor policy-editor" rows="7" spellcheck="false"></textarea>
+            <button type="button" id="copy-output-policy" class="text-button">Copy output policy</button></div>
         </div>
         <div class="run-bar"><button id="run" type="button" class="primary">Run operation <kbd>⌘/Ctrl ↵</kbd></button><button id="cancel" type="button" hidden>Cancel</button><span id="run-state" role="status" aria-live="polite">Ready</span></div>
         <p class="profile-label">Capability profile <code id="profile"></code></p>

@@ -27,10 +27,10 @@ export function pythonStatus(executable) {
   });
 }
 
-export function evaluateJavaScript(lane, requestText, { signal, timeoutMs = PLAYGROUND_LIMITS.timeoutMs } = {}) {
+export function evaluateJavaScript(lane, requestText, { signal, outputPolicyText, timeoutMs = PLAYGROUND_LIMITS.timeoutMs } = {}) {
   return new Promise(resolve => {
     const worker = new Worker(new URL('./playground-worker.mjs', import.meta.url), {
-      workerData: { lane, requestText }, resourceLimits: { maxOldGenerationSizeMb: 128, stackSizeMb: 4 },
+      workerData: { lane, requestText, outputPolicyText }, resourceLimits: { maxOldGenerationSizeMb: 128, stackSizeMb: 4 },
     });
     let settled = false;
     const finish = value => {
@@ -54,9 +54,10 @@ export function evaluateJavaScript(lane, requestText, { signal, timeoutMs = PLAY
   });
 }
 
-export function evaluatePython(lane, requestText, executable, { signal, timeoutMs = PLAYGROUND_LIMITS.timeoutMs } = {}) {
+export function evaluatePython(lane, requestText, executable, { signal, outputPolicyText, timeoutMs = PLAYGROUND_LIMITS.timeoutMs } = {}) {
   return new Promise(resolve => {
-    const [module, laneId] = adapters[lane];
+    const [normalModule, laneId] = adapters[lane];
+    const module = outputPolicyText === undefined ? normalModule : 'convenience.py';
     // A fresh, unwritten cache prefix also bypasses existing .pyc files when a
     // source edit has the same size and second-resolution mtime as its predecessor.
     const child = spawn(executable, ['-B', '-X', `pycache_prefix=${join(tmpdir(), 'aeonic-playground-cache', randomUUID())}`,
@@ -93,6 +94,8 @@ export function evaluatePython(lane, requestText, executable, { signal, timeoutM
         finish({ status: 'completed', result: envelope.result });
       } catch (error) { finish({ status: 'error', error: error.message.slice(0, 512) }); }
     });
-    child.stdin.end(JSON.stringify({ lane: laneId, case_id: 'playground', fixture: { requestText }, policy: {} }));
+    child.stdin.end(JSON.stringify(outputPolicyText === undefined
+      ? { lane: laneId, case_id: 'playground', fixture: { requestText }, policy: {} }
+      : { capability: lane, requestText, outputPolicyText }));
   });
 }

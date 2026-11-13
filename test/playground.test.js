@@ -7,7 +7,8 @@ import { request as httpRequest } from 'node:http';
 import { createPlaygroundServer } from '../scripts/playground.mjs';
 import { evaluateJavaScript, evaluatePython, PLAYGROUND_LIMITS, pythonStatus } from '../scripts/playground-evaluator.mjs';
 import { EXAMPLES } from '../tools/playground/examples.mjs';
-import { reusableValue, buildRequest, composerRequestText, fieldsForOperand, stableJson } from '../tools/playground/model.mjs';
+import { reusableValue, buildRequest, composerRequestText, composerOutputPolicyText, fieldsForOperand, stableJson } from '../tools/playground/model.mjs';
+import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
@@ -18,12 +19,17 @@ test('all playground examples execute real JavaScript and Python APIs consistent
   assert.equal((await pythonStatus(python)).available, true);
   for (const example of EXAMPLES) {
     const text = JSON.stringify(example.request);
-    const js = await evaluateJavaScript(example.lane, text), py = await evaluatePython(example.lane, text, python);
+    const options = example.output ? { outputPolicyText: JSON.stringify(example.output) } : {};
+    const js = await evaluateJavaScript(example.lane, text, options), py = await evaluatePython(example.lane, text, python, options);
     assert.equal(js.status, 'completed', example.id + ': ' + js.error); assert.equal(py.status, 'completed', example.id + ': ' + py.error);
     assert.equal(stableJson(js.result), stableJson(py.result), example.id);
     if (expectedDiagnostics[example.id]) {
       assert.equal(js.result.reason, expectedDiagnostics[example.id]); assert.ok(!Object.hasOwn(js.result, 'value'));
     } else assert.equal(js.result.outcome, 'value', example.id);
+    if (example.output) {
+      assert.equal(js.result.value.number.value, example.id === 'combined-sum' ? '0.3' : '0.33');
+      assert.equal(js.result.metadata.steps.at(-1).step, 'materialization');
+    }
   }
 });
 
@@ -75,6 +81,16 @@ test('pre-cancelled executions return playground errors without values', async (
   for (const pending of [evaluateJavaScript('rational', JSON.stringify(third.request), { signal: controller.signal }),
     evaluatePython('rational', JSON.stringify(third.request), python, { signal: controller.signal })]) {
     const result = await pending; assert.equal(result.status, 'error'); assert.match(result.error, /cancelled/u); assert.equal(result.result, undefined);
+  }
+});
+
+test('combined policy preparation bounds escaping and rejects standalone wrapper injection', () => {
+  assert.deepEqual(parseOutputPolicyText('{"family":"decimal"}'), { family: 'decimal' });
+  for (const text of ['{"family":"decimal"}} , "extra": {"request":{}}', '{"family":"decimal"} {}', '{"family":"decimal","family":"integer"}', '{"family":"\ud800"}']) {
+    assert.throws(() => parseOutputPolicyText(text));
+  }
+  for (const family of ['\u0000'.repeat(300), '😀'.repeat(300)]) {
+    assert.throws(() => composerOutputPolicyText({ family, zeroSign: 'positive', outputQuantize: false }, 1024), RangeError);
   }
 });
 
@@ -146,6 +162,36 @@ test('Python unavailability leaves JavaScript usable without a silent fallback',
   assert.equal((await post(base, body)).status, 503);
   const js = await post(base, { ...body, runtime: 'javascript' }); assert.equal(js.status, 200);
   assert.equal((await js.json()).runs[0].result.outcome, 'value');
+});
+
+test('combined HTTP execution preserves stages and rejects malformed/oversized output configuration', async t => {
+  const base = await serverFor(t, { python });
+  const body = { lane: 'rational', runtime: 'both', requestText: JSON.stringify(third.request), outputPolicyText: '{"family":"decimal"}' };
+  const response = await post(base, body); assert.equal(response.status, 200);
+  for (const run of (await response.json()).runs) {
+    assert.equal(run.result.reason, 'unrepresentable_result'); assert.equal(run.result.step, 'materialization');
+    assert.equal(Object.hasOwn(run.result, 'value'), false);
+  }
+  const rounded = await post(base, { ...body, outputPolicyText: JSON.stringify(EXAMPLES.find(x => x.id === 'combined-third').output) });
+  for (const run of (await rounded.json()).runs) {
+    assert.equal(run.result.value.number.value, '0.33'); assert.equal(run.result.value.history, 'approximation-declared');
+    assert.deepEqual(run.result.metadata.steps.map(s => s.metadata.evaluation), ['exact-for-operands', 'rounded-for-operands', 'exact-for-operands']);
+  }
+  assert.equal((await post(base, { ...body, lane: 'comparison' })).status, 400);
+  assert.equal((await post(base, { ...body, outputPolicyText: null })).status, 400);
+  assert.equal((await post(base, { ...body, outputPolicyText: ' '.repeat(16385) })).status, 413);
+  assert.equal((await post(base, { ...body, outputPolicyText: '['.repeat(9) + '0' + ']'.repeat(9) })).status, 413);
+  assert.equal((await post(base, { ...body, requestText: ' '.repeat(PLAYGROUND_LIMITS.maxRequestBytes - 1) })).status, 413);
+  const invalid = await post(base, { ...body, outputPolicyText: '{"family":"integer","family":"decimal"}' });
+  for (const run of (await invalid.json()).runs) { assert.equal(run.status, 'error'); assert.equal(run.result, undefined); }
+  for (const token of ['1e400', '-0', '1e-400', '1.0000000000000001']) {
+    const outputPolicyText = '{"family":"decimal","quantize":{"increment":{"category":"exactNumber","coefficient":' + token + ',"exponent":"0"},"rounding":"half-even"}}';
+    const numeric = await post(base, { ...body, outputPolicyText });
+    const runs = (await numeric.json()).runs;
+    assert.ok(runs.every(run => run.status === 'completed'));
+    assert.equal(stableJson(runs[0].result), stableJson(runs[1].result));
+    assert.equal(runs[0].result.reason, 'invalid_policy'); assert.equal(runs[0].result.step, 'quantization');
+  }
 });
 
 test('slow request bodies occupy bounded slots before evaluator work begins', async t => {

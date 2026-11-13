@@ -1,5 +1,10 @@
 # Aeonic Operations
 
+The [combined convenience API](docs/convenience.md) calculates and materializes
+in one call, with optional explicit rational quantization and per-step metadata.
+Import it from `@altopelago/aeonic/convenience`; separate exact operations and
+their snapshot contracts remain unchanged. It is also available in the playground.
+
 Try the implemented operations in the [local source playground](tools/playground/README.md):
 
 ```sh
