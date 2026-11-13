@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { request as httpRequest } from 'node:http';
+import { createPlaygroundServer } from '../scripts/playground.mjs';
+import { evaluateJavaScript, evaluatePython, PLAYGROUND_LIMITS, pythonStatus } from '../scripts/playground-evaluator.mjs';
+import { EXAMPLES } from '../tools/playground/examples.mjs';
+import { reusableValue, buildRequest, composerRequestText, fieldsForOperand, stableJson } from '../tools/playground/model.mjs';
+
+const python = process.env.PYTHON || 'python3';
+const third = EXAMPLES.find(item => item.id === 'one-third');
+const expectedDiagnostics = { 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
+  'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result' };
+
+test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
+  assert.equal((await pythonStatus(python)).available, true);
+  for (const example of EXAMPLES) {
+    const text = JSON.stringify(example.request);
+    const js = await evaluateJavaScript(example.lane, text), py = await evaluatePython(example.lane, text, python);
+    assert.equal(js.status, 'completed', example.id + ': ' + js.error); assert.equal(py.status, 'completed', example.id + ': ' + py.error);
+    assert.equal(stableJson(js.result), stableJson(py.result), example.id);
+    if (expectedDiagnostics[example.id]) {
+      assert.equal(js.result.reason, expectedDiagnostics[example.id]); assert.ok(!Object.hasOwn(js.result, 'value'));
+    } else assert.equal(js.result.outcome, 'value', example.id);
+  }
+});
+
+test('chaining preserves returned history and refuses failures or differing runtime responses', async () => {
+  const first = await evaluateJavaScript('rational', JSON.stringify(third.request));
+  const value = reusableValue([first], 'rational');
+  assert.deepEqual(value.number, { category: 'exactRational', coefficient: '1', exponent: '0', denominator: '3' });
+  const request = buildRequest('rational', { operation: 'quantize', left: fieldsForOperand(value),
+    incrementCoefficient: '1', incrementExponent: '-2', rounding: 'half-even' });
+  const rounded = await evaluateJavaScript('rational', JSON.stringify(request));
+  assert.equal(rounded.result.value.history, 'approximation-declared');
+  const next = buildRequest('rational', { operation: 'multiply', left: fieldsForOperand(reusableValue([rounded], 'rational')),
+    right: { category: 'finiteNumber', value: '3', history: 'none-declared' } });
+  const product = await evaluateJavaScript('rational', JSON.stringify(next));
+  assert.equal(product.result.value.number.coefficient, '99'); assert.equal(product.result.value.history, 'approximation-declared');
+  assert.equal(product.result.metadata.evaluation, 'exact-for-operands');
+  assert.equal(reusableValue([first], 'finite'), null); assert.equal(reusableValue([first], 'comparison'), null);
+  assert.equal(reusableValue([first, { status: 'error' }], 'rational'), null);
+  assert.equal(reusableValue([{ status: 'completed', result: { outcome: 'diagnostic', reason: 'division_by_zero' } }], 'rational'), null);
+  const changed = structuredClone(first); changed.result.value.history = 'approximation-declared';
+  assert.equal(reusableValue([first, changed], 'rational'), null);
+  value.number.coefficient = '999'; assert.equal(first.result.value.number.coefficient, '1');
+});
+
+test('composer preserves text identities and declared order, including invalid entries for API validation', () => {
+  const r = buildRequest('comparison', { operation: 'compare', left: { category: 'symbol', value: ' low ' },
+    right: { category: 'string', value: 'low' }, symbolMode: 'declared-order', order: ' low \n\nlow' });
+  assert.equal(r.input.left.value, ' low '); assert.equal(r.input.right.category, 'string');
+  assert.deepEqual(r.input.policy.symbols.declaration.order.map(x => x.value), [' low ', '', 'low']);
+});
+
+test('composer guards declaration preparation and escaped/multibyte preview size', () => {
+  const fields = { operation: 'compare', left: { category: 'symbol', value: 'low' }, right: { category: 'symbol', value: 'high' },
+    symbolMode: 'declared-order', order: 'low\nhigh' };
+  assert.doesNotThrow(() => composerRequestText('comparison', fields, 1024));
+  const original = String.prototype.split; let splits = 0;
+  try {
+    String.prototype.split = function(...args) { splits++; return original.apply(this, args); };
+    for (const count of [50, 100]) assert.throws(() => composerRequestText('comparison', { ...fields, order: '\n'.repeat(count) }, 1024), RangeError);
+    assert.equal(splits, 0);
+  } finally { String.prototype.split = original; }
+  for (const value of ['\u0000'.repeat(300), '😀'.repeat(200)]) {
+    assert.throws(() => composerRequestText('comparison', { ...fields, symbolMode: 'string-profile', left: { category: 'string', value } }, 1024), RangeError);
+  }
+});
+
+test('pre-cancelled executions return playground errors without values', async () => {
+  const controller = new AbortController(); controller.abort();
+  for (const pending of [evaluateJavaScript('rational', JSON.stringify(third.request), { signal: controller.signal }),
+    evaluatePython('rational', JSON.stringify(third.request), python, { signal: controller.signal })]) {
+    const result = await pending; assert.equal(result.status, 'error'); assert.match(result.error, /cancelled/u); assert.equal(result.result, undefined);
+  }
+});
+
+test('bounded process transport terminates timeout and oversized-output fixtures', { skip: process.platform === 'win32' || /\s/u.test(process.execPath) }, async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'aeonic-playground-child-')); t.after(() => rmSync(folder, { recursive: true, force: true }));
+  for (const [name, source, pattern] of [
+    ['timeout', 'setInterval(() => {}, 1000);', /timed out/u],
+    ['large', "process.stdout.write('x'.repeat(1048577)); setInterval(() => {}, 1000);", /exceeds/u],
+  ]) {
+    const file = join(folder, name); writeFileSync(file, '#!' + process.execPath + '\n' + source, { mode: 0o700 });
+    const result = await evaluatePython('rational', '{}', file, { timeoutMs: name === 'timeout' ? 150 : 2000 });
+    assert.equal(result.status, 'error'); assert.match(result.error, pattern); assert.equal(result.result, undefined);
+  }
+});
+
+async function serverFor(t, options) {
+  const server = createPlaygroundServer(options);
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
+  return `http://127.0.0.1:${server.address().port}`;
+}
+const post = (base, body, headers = {}) => fetch(base + '/api/evaluate', {
+  method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
+});
+
+test('local server aliases load one asset set and expose only allowlisted files', async t => {
+  const base = await serverFor(t, { python });
+  for (const path of ['/', '/tools/playground/', '/tools/playground/index.html']) {
+    const response = await fetch(base + path), html = await response.text(); assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/u);
+    for (const [, asset] of html.matchAll(/(?:src|href)="(\/tools\/playground\/[^"]+)"/gu)) assert.equal((await fetch(base + asset)).status, 200, asset);
+    assert.equal((await fetch(base + path, { method: 'HEAD' })).status, 200);
+  }
+  for (const path of ['/package.json', '/.git/config', '/src/index.js', '/implementations/python/aeonic.py', '/tools/playground/%2e%2e%2fpackage.json']) {
+    assert.equal((await fetch(base + path)).status, 404, path);
+  }
+  // fetch may replace a caller-supplied Host. Use raw HTTP to exercise the wire boundary.
+  const rejectedHost = await new Promise((resolve, reject) => {
+    const req = httpRequest(base + '/', { headers: { host: 'rebinding.invalid' } }, response => {
+      response.resume(); response.on('end', () => resolve(response.statusCode));
+    }); req.on('error', reject); req.end();
+  });
+  assert.equal(rejectedHost, 403);
+});
+
+test('HTTP ingress separates transport guards from verbatim logical diagnostics', async t => {
+  const base = await serverFor(t, { python });
+  const body = { lane: 'rational', runtime: 'both', requestText: JSON.stringify(third.request) };
+  const ok = await post(base, body); assert.equal(ok.status, 200);
+  const data = await ok.json(); assert.equal(data.runs.length, 2); assert.ok(reusableValue(data.runs, 'rational'));
+  const logical = await post(base, { ...body, requestText: '{"operation":"add","operation":"divide","input":{}}' });
+  for (const run of (await logical.json()).runs) assert.deepEqual(run.result, { outcome: 'diagnostic', reason: 'invalid_operand', context: { stage: 2, path: null } });
+  assert.equal((await post(base, body, { origin: 'https://untrusted.invalid' })).status, 403);
+  assert.equal((await post(base, body, { origin: 'null' })).status, 403);
+  assert.equal((await post(base, body, { 'sec-fetch-site': 'cross-site' })).status, 403);
+  assert.equal((await post(base, body, { 'content-type': 'text/plain' })).status, 415);
+  assert.equal((await post(base, '{"lane":"finite","lane":"rational"}')).status, 400);
+  assert.equal((await post(base, { ...body, requestText: {} })).status, 400);
+  assert.equal((await post(base, { ...body, requestText: ' '.repeat(PLAYGROUND_LIMITS.maxRequestBytes + 1) })).status, 413);
+  assert.equal((await post(base, ' '.repeat(PLAYGROUND_LIMITS.maxTransportBytes + 1))).status, 413);
+  const wrongCapability = await post(base, { ...body, lane: 'finite' });
+  for (const run of (await wrongCapability.json()).runs) assert.equal(run.result.reason, 'unsupported_operation');
+});
+
+test('Python unavailability leaves JavaScript usable without a silent fallback', async t => {
+  const base = await serverFor(t, { python: '/missing-aeonic-python' });
+  const info = await (await fetch(base + '/api/info')).json(); assert.equal(info.python.available, false);
+  const body = { lane: 'rational', runtime: 'python', requestText: JSON.stringify(third.request) };
+  assert.equal((await post(base, body)).status, 503);
+  const js = await post(base, { ...body, runtime: 'javascript' }); assert.equal(js.status, 200);
+  assert.equal((await js.json()).runs[0].result.outcome, 'value');
+});
+
+test('slow request bodies occupy bounded slots before evaluator work begins', async t => {
+  const base = await serverFor(t, { python });
+  const held = [];
+  t.after(() => { for (const req of held) req.destroy(); });
+  for (let index = 0; index < 2; index++) {
+    const req = httpRequest(base + '/api/evaluate', { method: 'POST', headers: { 'content-type': 'application/json' } });
+    req.on('error', () => {}); held.push(req);
+    await new Promise(resolve => { req.once('socket', socket => socket.once('connect', () => { req.write('{'); resolve(); })); });
+  }
+  const response = await post(base, { lane: 'rational', runtime: 'javascript', requestText: JSON.stringify(third.request) });
+  assert.equal(response.status, 429); assert.match((await response.json()).error, /already active/u);
+});

@@ -1,0 +1,210 @@
+import { LANES, ROUNDING_MODES, UNARY, composerRequestText, fieldsForOperand, reusableValue, stableJson, displayNumber } from './model.mjs';
+import { EXAMPLES } from './examples.mjs';
+
+const $ = id => document.getElementById(id);
+const state = { lane: 'comparison', mode: 'compose', jsonDirty: false, serial: 0, running: false, controller: null, value: null, runs: [] };
+const categories = { finiteNumber: 'Number', string: 'String', boolean: 'Boolean', symbol: 'Symbol', exactNumber: 'Derived decimal', exactRational: 'Derived rational' };
+const operands = {};
+for (const key of ['left', 'right']) {
+  const node = $('operand-template').content.cloneNode(true);
+  $(`${key}-operand`).append(node);
+  operands[key] = $(`${key}-operand`).querySelector('fieldset');
+  operands[key].querySelector('.reuse').addEventListener('click', () => reuse(key));
+}
+for (const mode of ROUNDING_MODES) $('rounding').add(new Option(mode, mode));
+
+function operandFields(key) {
+  const box = operands[key], fields = {};
+  for (const element of box.querySelectorAll('[name]')) fields[element.name] = element.value;
+  if (fields.category === 'boolean') fields.value = fields.boolean;
+  return fields;
+}
+function setOperand(key, fields) {
+  for (const element of operands[key].querySelectorAll('[name]')) {
+    if (Object.hasOwn(fields, element.name)) element.value = fields[element.name];
+  }
+  if (fields.category === 'boolean') operands[key].querySelector('[name=boolean]').value = fields.value;
+}
+function formFields() {
+  return { operation: $('operation').value, left: operandFields('left'), right: operandFields('right'),
+    symbolMode: $('symbol-mode').value, order: $('symbol-order').value, incrementCoefficient: $('increment-coefficient').value,
+    incrementExponent: $('increment-exponent').value, rounding: $('rounding').value, family: $('family').value, zeroSign: $('zero-sign').value };
+}
+function composedText() { return composerRequestText(state.lane, formFields()); }
+function requestText() { return state.mode === 'json' ? $('request-json').value : composedText(); }
+function updateForm() {
+  const unary = UNARY.has($('operation').value);
+  $('right-operand').hidden = unary;
+  for (const key of ['left', 'right']) {
+    const box = operands[key], category = box.querySelector('[name=category]').value, derived = category.startsWith('exact');
+    box.querySelector('legend').textContent = key === 'left' ? unary ? 'Value' : 'Left operand' : 'Right operand';
+    box.querySelector('[data-field=value]').hidden = derived || category === 'boolean';
+    box.querySelector('[data-field=boolean]').hidden = category !== 'boolean';
+    box.querySelector('[data-field=derived]').hidden = !derived;
+    box.querySelector('[data-field=denominator]').hidden = category !== 'exactRational';
+    box.querySelector('[data-field=history]').hidden = state.lane === 'comparison';
+    box.querySelector('.reuse').hidden = state.lane === 'comparison';
+    box.querySelector('.reuse').disabled = !state.value || state.running;
+  }
+  $('symbol-options').hidden = state.lane !== 'comparison';
+  $('order-field').hidden = $('symbol-mode').value !== 'declared-order';
+  $('quantize-options').hidden = $('operation').value !== 'quantize';
+  $('materialize-options').hidden = $('operation').value !== 'materialize';
+  try { $('generated-request').textContent = composedText(); }
+  catch (error) { $('generated-request').textContent = error.message; }
+  $('composer-form').hidden = state.mode !== 'compose'; $('json-input').hidden = state.mode !== 'json';
+  $('compose-mode').setAttribute('aria-pressed', String(state.mode === 'compose'));
+  $('json-mode').setAttribute('aria-pressed', String(state.mode === 'json'));
+  $('chain-actions').hidden = !state.value || state.running;
+  $('quantize-result').hidden = state.lane !== 'rational';
+}
+function setBusy(busy) {
+  state.running = busy; $('run').disabled = busy; $('cancel').hidden = !busy;
+  document.querySelector('.result-panel').setAttribute('aria-busy', String(busy)); updateForm();
+}
+function clearResults(message = 'Run an operation to see its value or diagnostic.') {
+  state.value = null; state.runs = [];
+  $('results').replaceChildren(); $('raw-result').hidden = true; $('executed-request').hidden = true;
+  $('agreement').hidden = true; $('result-state').textContent = message; $('result-state').dataset.stale = 'false';
+}
+function edited() {
+  if (state.running) {
+    state.controller?.abort(); state.serial++; setBusy(false);
+    $('result-state').textContent = 'Inputs changed. Run the operation again.';
+  }
+  $('run-state').textContent = 'Ready · inputs changed';
+  if (state.runs.length) { $('result-state').textContent = 'Previous run · inputs have changed.'; $('result-state').dataset.stale = 'true'; }
+  updateForm();
+}
+function chooseMode(mode) {
+  if (mode === 'json' && !state.jsonDirty) {
+    try { $('request-json').value = composedText(); }
+    catch (error) { $('run-state').textContent = error.message; return; }
+  }
+  state.mode = mode; edited();
+}
+function reuse(key, operation) {
+  if (!state.value || state.running) return;
+  const saved = structuredClone(state.value);
+  state.mode = 'compose';
+  if (operation) $('operation').value = operation;
+  setOperand(key, fieldsForOperand(saved)); edited();
+  operands[key].querySelector('[name=category]').focus();
+}
+function loadExample(example) {
+  state.controller?.abort(); state.serial++; state.lane = example.lane; state.mode = 'compose'; state.jsonDirty = false;
+  clearResults();
+  for (const button of document.querySelectorAll('[data-lane]')) button.setAttribute('aria-pressed', String(button.dataset.lane === state.lane));
+  $('lane-status').textContent = LANES[state.lane].status; $('lane-status').dataset.working = String(state.lane === 'rational');
+  $('profile').textContent = LANES[state.lane].profile;
+  $('operation').replaceChildren(...LANES[state.lane].operations.map(value => new Option(value[0].toUpperCase() + value.slice(1), value)));
+  const allowed = state.lane === 'comparison' ? ['finiteNumber', 'string', 'boolean', 'symbol']
+    : state.lane === 'finite' ? ['finiteNumber', 'exactNumber'] : ['finiteNumber', 'exactNumber', 'exactRational'];
+  for (const key of ['left', 'right']) {
+    operands[key].querySelector('[name=category]').replaceChildren(...allowed.map(value => new Option(categories[value], value)));
+    setOperand(key, { category: 'finiteNumber', value: '3', coefficient: '1', exponent: '0', denominator: '3', history: 'none-declared' });
+  }
+  const { operation, input } = example.request, policy = input.policy ?? {};
+  $('operation').value = operation;
+  setOperand('left', fieldsForOperand(UNARY.has(operation) ? input.value : input.left, state.lane === 'comparison'));
+  if (input.right) setOperand('right', fieldsForOperand(input.right, state.lane === 'comparison'));
+  $('symbol-mode').value = policy.symbols?.mode ?? 'string-profile';
+  $('symbol-order').value = policy.symbols?.declaration?.order.map(value => value.value).join('\n') ?? 'low\nmedium\nhigh';
+  $('increment-coefficient').value = policy.increment?.coefficient ?? '1'; $('increment-exponent').value = policy.increment?.exponent ?? '-2';
+  $('rounding').value = policy.rounding ?? 'half-even'; $('family').value = policy.family ?? 'decimal'; $('zero-sign').value = policy.zeroSign ?? 'positive';
+  $('example-description').textContent = example.description;
+  $('example-list').replaceChildren(...EXAMPLES.filter(item => item.lane === state.lane).map(item => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'example-button'; button.textContent = item.title;
+    button.setAttribute('aria-pressed', String(item.id === example.id));
+    const operation = document.createElement('span'); operation.textContent = item.request.operation; button.append(operation);
+    button.addEventListener('click', () => loadExample(item)); return button;
+  }));
+  setBusy(false); $('request-json').value = composedText(); $('run-state').textContent = 'Ready';
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; return node;
+}
+function facts(rows) {
+  const node = document.createElement('dl'); node.className = 'facts';
+  for (const [label, value] of rows) node.append(element('dt', label), element('dd', value));
+  return node;
+}
+function renderRun(run) {
+  const box = document.createElement('article'); box.className = 'run-result';
+  box.append(element('h3', run.runtime === 'python' ? 'Python' : 'JavaScript', 'runtime-name'));
+  if (run.status !== 'completed') {
+    box.dataset.outcome = 'error'; box.append(element('p', run.error, 'result-value'), element('p', 'Playground execution error. No operation value is available.', 'result-kind'));
+    return box;
+  }
+  const result = run.result; box.dataset.outcome = result.outcome;
+  if (result.outcome === 'diagnostic') {
+    box.append(element('p', result.reason, 'result-value'), element('p', 'Diagnostic · no value produced', 'result-kind'),
+      facts([['Validation stage', String(result.context.stage)], ['Path', result.context.path ?? 'Operation root / no specific path']]));
+  } else {
+    const number = state.lane === 'comparison' ? result.value : result.value.number, display = displayNumber(number);
+    box.append(element('p', display.length > 300 ? display.slice(0, 300) + '…' : display, 'result-value'),
+      element('p', { symbol: 'Symbolic comparison outcome', finiteNumber: 'Materialized AEON Number', exactNumber: 'Exact derived decimal', exactRational: 'Exact derived rational · no fraction literal introduced' }[number.category], 'result-kind'));
+    const rows = [];
+    if (result.metadata?.evaluation) rows.push(['Current operation', result.metadata.evaluation]);
+    if (result.value.history) rows.push(['Approximation history', result.value.history]);
+    if (rows.length) box.append(facts(rows));
+    const policy = document.createElement('details'); policy.append(element('summary', 'Effective policy'), element('pre', JSON.stringify(result.metadata?.effectivePolicy, null, 2))); box.append(policy);
+  }
+  return box;
+}
+async function run() {
+  state.controller?.abort(); const serial = ++state.serial;
+  let text;
+  try {
+    text = requestText();
+    if (text.length > 262144 || new TextEncoder().encode(text).length > 262144) throw new RangeError('Playground logical request exceeds 256 KiB.');
+  } catch (error) { clearResults(error.message); setBusy(false); $('run-state').textContent = 'Playground input limit'; return; }
+  state.controller = new AbortController(); clearResults('Running the selected implementation…'); setBusy(true); $('run-state').textContent = 'Running…';
+  try {
+    const response = await fetch('/api/evaluate', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: state.controller.signal,
+      body: JSON.stringify({ lane: state.lane, runtime: $('runtime').value, requestText: text }) });
+    const data = await response.json();
+    if (serial !== state.serial) return;
+    if (!response.ok) throw new Error(data.error || 'Playground request failed.');
+    state.runs = data.runs; state.value = reusableValue(data.runs, state.lane);
+    $('results').replaceChildren(...data.runs.map(renderRun));
+    $('response-json').textContent = JSON.stringify(data, null, 2); $('raw-result').hidden = false;
+    $('executed-request-json').textContent = text; $('executed-request').hidden = false;
+    $('result-state').textContent = data.runs.some(item => item.status !== 'completed') ? 'An implementation did not complete.' : 'Completed · values and diagnostics come directly from the API.';
+    if (data.runs.length === 2) {
+      const complete = data.runs.every(item => item.status === 'completed');
+      const same = complete && stableJson(data.runs[0].result) === stableJson(data.runs[1].result);
+      $('agreement').hidden = false; $('agreement').dataset.match = String(same);
+      $('agreement').textContent = !complete ? 'Run incomplete' : same ? 'Responses match' : 'Responses differ';
+    }
+    $('run-state').textContent = 'Completed';
+  } catch (error) {
+    if (serial !== state.serial) return;
+    clearResults(error.name === 'AbortError' ? 'Run cancelled. No value retained.' : error.message);
+    $('run-state').textContent = error.name === 'AbortError' ? 'Cancelled' : 'Playground error';
+  } finally { if (serial === state.serial) setBusy(false); }
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); $('run-state').textContent = 'Copied'; }
+  catch { $('run-state').textContent = 'Clipboard unavailable. Select and copy the text.'; }
+}
+$('composer-form').addEventListener('submit', event => { event.preventDefault(); void run(); });
+$('composer-form').addEventListener('input', edited);
+$('request-json').addEventListener('input', () => { state.jsonDirty = true; edited(); });
+$('compose-mode').addEventListener('click', () => chooseMode('compose')); $('json-mode').addEventListener('click', () => chooseMode('json'));
+$('run').addEventListener('click', run); $('cancel').addEventListener('click', () => state.controller?.abort());
+$('runtime').addEventListener('change', () => { edited(); clearResults('Implementation changed. Run the operation again.'); updateForm(); });
+$('materialize-result').addEventListener('click', () => reuse('left', 'materialize')); $('quantize-result').addEventListener('click', () => reuse('left', 'quantize'));
+$('copy-request').addEventListener('click', () => copy(requestText())); $('copy-result').addEventListener('click', () => copy($('response-json').textContent));
+for (const button of document.querySelectorAll('[data-lane]')) button.addEventListener('click', () => loadExample(EXAMPLES.find(example => example.lane === button.dataset.lane)));
+document.addEventListener('keydown', event => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); if (!state.running) void run(); } });
+loadExample(EXAMPLES[0]);
+for (const control of document.querySelectorAll('textarea,input')) control.maxLength = 262144;
+fetch('/api/info').then(async response => {
+  if (!response.ok) throw new Error();
+  const info = await response.json();
+  for (const option of $('runtime').options) if (option.value !== 'javascript') option.disabled = !info.python.available;
+  $('runtime-info').textContent = `${info.javascript} · ${info.python.available ? info.python.version : info.python.message}`;
+  $('budget-info').textContent = `Playground: 256 KiB requests · ${info.limits.timeoutMs / 1000}s per implementation · implementation limits unchanged.`;
+}).catch(() => { $('runtime-info').textContent = 'Runtime information unavailable. Try running JavaScript or reload the page.'; });

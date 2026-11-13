@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aeonic Playground</title>
+  <link rel="stylesheet" href="/tools/playground/playground.css">
+  <script type="module" src="/tools/playground/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to playground</a>
+  <header class="site-header">
+    <a class="brand" href="/tools/playground/">Aeonic <span>Playground</span></a>
+    <span class="source-badge"><i aria-hidden="true"></i> Local source</span>
+    <a class="repo-link" href="https://github.com/AltoPelago/aeonic" target="_blank" rel="noopener noreferrer">Repository ↗</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">AEONIC OPERATIONS</p><h1>Exact values. Explicit decisions.</h1>
+        <p>Try a comparison, carry an exact result forward, or choose how to round it.</p></div>
+      <div class="runtime-picker"><label for="runtime">Implementation</label>
+        <select id="runtime"><option value="javascript">JavaScript</option><option value="python" disabled>Python</option><option value="both" disabled>Compare both</option></select>
+        <small id="runtime-info">Checking local runtimes…</small>
+      </div>
+    </section>
+    <nav class="capabilities" aria-label="Operation capability">
+      <div class="lane-buttons" role="group" aria-label="Choose capability">
+        <button type="button" data-lane="comparison" aria-pressed="true">Comparison</button>
+        <button type="button" data-lane="finite" aria-pressed="false">Finite arithmetic</button>
+        <button type="button" data-lane="rational" aria-pressed="false">Rational &amp; rounding</button>
+      </div>
+      <span id="lane-status" class="pill">Snapshot 0.1</span>
+    </nav>
+    <div class="workspace" id="workspace">
+      <aside class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Starting points</h2><p>Load an example, then make it yours.</p>
+        <div id="example-list"></div>
+        <div class="aside-note"><strong>Two stages</strong><p>Calculate an exact value first. Choose an AEON Number representation when you materialize it.</p></div>
+      </aside>
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-heading"><h2 id="input-title">Your operation</h2>
+          <div class="input-modes" role="group" aria-label="Request input mode">
+            <button type="button" id="compose-mode" aria-pressed="true">Composer</button>
+            <button type="button" id="json-mode" aria-pressed="false">Request JSON</button>
+          </div>
+        </div>
+        <p id="example-description" class="description"></p>
+        <form id="composer-form">
+          <label class="operation-field" for="operation">Operation <select id="operation"></select></label>
+          <div class="operands"><div id="left-operand"></div><div id="right-operand"></div></div>
+          <fieldset id="symbol-options" hidden><legend>Symbol ordering</legend>
+            <label for="symbol-mode">Order by <select id="symbol-mode"><option value="string-profile">Unicode scalar order</option><option value="declared-order">Declared order</option></select></label>
+            <label id="order-field" for="symbol-order" hidden>One symbol per line, lowest first
+              <textarea id="symbol-order" rows="4" spellcheck="false">low
+medium
+high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
+            </label>
+          </fieldset>
+          <fieldset id="quantize-options" hidden><legend>Rounding policy</legend>
+            <div class="field-grid"><label for="increment-coefficient">Increment coefficient <input id="increment-coefficient" value="1" spellcheck="false"></label>
+              <label for="increment-exponent">Increment exponent <input id="increment-exponent" value="-2" spellcheck="false"></label></div>
+            <small>Coefficient × 10^exponent. For 0.05, use 5 and −2.</small>
+            <label for="rounding">Rounding mode <select id="rounding"></select></label>
+          </fieldset>
+          <fieldset id="materialize-options" hidden><legend>Number representation</legend>
+            <div class="field-grid"><label for="family">Output family <select id="family"><option value="integer">Integer</option><option value="decimal" selected>Decimal</option><option value="exponent">Exponent</option></select></label>
+              <label for="zero-sign">Zero sign <select id="zero-sign"><option value="positive">Positive</option><option value="negative">Negative</option></select></label></div>
+            <small>Output must preserve the exact value. Rounding is a separate operation.</small>
+          </fieldset>
+          <details class="request-preview"><summary>Generated request</summary><pre id="generated-request"></pre></details>
+        </form>
+        <div id="json-input" hidden>
+          <p class="hint">This text goes directly to the selected API. Duplicate keys and malformed requests remain visible to its validator. This draft is separate from the composer.</p>
+          <label class="sr-only" for="request-json">Logical request JSON</label><textarea id="request-json" class="code-editor" rows="21" spellcheck="false"></textarea>
+          <button type="button" id="copy-request" class="text-button">Copy request</button>
+        </div>
+        <div class="run-bar"><button id="run" type="button" class="primary">Run operation <kbd>⌘/Ctrl ↵</kbd></button><button id="cancel" type="button" hidden>Cancel</button><span id="run-state" role="status" aria-live="polite">Ready</span></div>
+        <p class="profile-label">Capability profile <code id="profile"></code></p>
+      </section>
+      <section class="panel result-panel" aria-labelledby="result-title" aria-busy="false">
+        <div class="panel-heading"><h2 id="result-title">Result</h2><span id="agreement" class="pill" hidden></span></div>
+        <p id="result-state" class="result-state" role="status" aria-live="polite">Run an operation to see its value or diagnostic.</p>
+        <div id="results"></div>
+        <div id="chain-actions" class="chain-actions" hidden>
+          <span>Continue with the returned bundle</span><button type="button" id="materialize-result">Materialize result</button><button type="button" id="quantize-result" hidden>Quantize result</button>
+        </div>
+        <details id="raw-result" hidden><summary>Complete API response</summary><pre id="response-json"></pre><button type="button" id="copy-result" class="text-button">Copy response</button></details>
+        <details id="executed-request" hidden><summary>Request used for this result</summary><pre id="executed-request-json"></pre></details>
+        <div class="result-note"><strong>Diagnostics produce no value.</strong><p>History travels with a successful value bundle. Saving only its Number representation discards that metadata.</p></div>
+      </section>
+    </div>
+    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: mutable working target 0.2.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
+  </main>
+  <template id="operand-template">
+    <fieldset class="operand"><legend></legend>
+      <label>Value type <select name="category"></select></label>
+      <label data-field="value">Value <textarea name="value" rows="2" spellcheck="false"></textarea></label>
+      <label data-field="boolean" hidden>Value <select name="boolean"><option value="false">false</option><option value="true">true</option></select></label>
+      <div class="field-grid" data-field="derived" hidden>
+        <label>Coefficient <input name="coefficient" value="1" spellcheck="false"></label><label>Exponent <input name="exponent" value="0" spellcheck="false"></label>
+      </div>
+      <label data-field="denominator" hidden>Denominator <input name="denominator" value="3" spellcheck="false"></label>
+      <label data-field="history" hidden>Prior approximation <select name="history"><option value="none-declared">None declared</option><option value="approximation-declared">Declared</option></select></label>
+      <button type="button" class="reuse text-button" disabled>Use last result</button>
+    </fieldset>
+  </template>
+</body>
+</html>
