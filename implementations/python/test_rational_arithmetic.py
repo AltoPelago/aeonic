@@ -144,6 +144,36 @@ class RationalArithmeticTests(unittest.TestCase):
             self.assertNotEqual(child.returncode, 0)
             self.assertEqual(child.stdout, "")
 
+    def test_stdio_preserves_signed_zero_and_other_numeric_token_bytes(self):
+        adapter = Path(__file__).with_name("rational_arithmetic.py")
+        def run(logical, limit, text=False):
+            fixture = json.dumps(dict(requestText=logical)) if text else '{"request":' + logical + '}'
+            envelope = ('{"lane":"aeonic-rational-arithmetic","case_id":"tokens","fixture":' + fixture
+                        + ',"policy":{"resourceLimits":{"maxRequestBytes":' + str(limit) + '}}}')
+            child = subprocess.run([sys.executable, str(adapter)], input=envelope, text=True,
+                                   capture_output=True, timeout=10)
+            self.assertEqual(child.returncode, 0, child.stderr)
+            return json.loads(child.stdout)["result"]
+        template = json.dumps(request("add", dict(number=dict(category="container", value="TOKEN")), authored("0")),
+                              separators=(",", ":"))
+        tokens = ["-0", "0", "-0.0", "-0e0", "1e400", "1e-400", "1.0000000000000001",
+                  "[" + ",".join(["-0"]*100) + "]", "[" + ",".join(["-0"]*200) + "]"]
+        for token in tokens:
+            logical = template.replace('"TOKEN"', token)
+            size = len(logical.encode("utf-8"))
+            if token == "-0":
+                self.assertEqual(size, 207)
+            for text in (False, True):
+                with self.subTest(token=token[:24], text=text):
+                    self.assertEqual(run(logical, size-1, text),
+                                     dict(outcome="diagnostic", reason="resource_limit", context=dict(stage=1, path=None)))
+                    self.assertEqual(run(logical, size, text)["reason"], "unsupported_domain")
+        # Iterative envelope admission must still reach logical depth rejection,
+        # even beyond the host JSON decoder's recursive container limit.
+        deep = template.replace('"TOKEN"', "["*1500 + "-0" + "]"*1500)
+        self.assertEqual(run(deep, 16384),
+                         dict(outcome="diagnostic", reason="resource_limit", context=dict(stage=1, path=None)))
+
 
 if __name__ == "__main__":
     unittest.main()

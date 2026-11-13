@@ -10,8 +10,9 @@ import re
 import sys
 from types import MappingProxyType
 
-from aeonic import OperationFailure, RawNumber, closed, identifier, pointer, scalar, stop, strict_json, text_depth
+from aeonic import OperationFailure, RawNumber, closed, identifier, pointer, scalar, stop, text_depth
 from arithmetic import integer, required, spelling
+from rational_json import strict_json
 
 RATIONAL_ARITHMETIC_PROFILE = "aeonic.operations.arithmetic.rational.v1"
 PROFILE = RATIONAL_ARITHMETIC_PROFILE

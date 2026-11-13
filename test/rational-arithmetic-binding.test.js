@@ -20,7 +20,7 @@ function request(token, deferred = false) {
 }
 
 test('structured CTS JSON numbers preserve diagnostics across host overflow and rounding', () => {
-  for (const token of ['1e400', '-1e400', '1e-400', '9'.repeat(400), '1.0000000000000001', '0e999999']) {
+  for (const token of ['-0', '1e400', '-1e400', '1e-400', '9'.repeat(400), '1.0000000000000001', '0e999999']) {
     for (const deferred of [false, true]) {
       const logical = request(token, deferred);
       const result = run(logical);
@@ -36,7 +36,7 @@ test('structured CTS JSON numbers preserve diagnostics across host overflow and 
 });
 
 test('structured CTS logical byte admission counts original JSON numeric tokens', () => {
-  for (const token of ['1e-400', '1.0000000000000001', '[1e400,{"nested":-1e400}]']) {
+  for (const token of ['-0', '1e-400', '1.0000000000000001', '[1e400,{"nested":-1e400}]']) {
     const logical = request(token, true);
     const options = { limits: { maxRequestBytes: Buffer.byteLength(logical) - 1 } };
     assert.deepEqual(run(logical, options), { outcome: 'diagnostic', reason: 'resource_limit', context: { stage: 1, path: null } });
