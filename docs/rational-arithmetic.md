@@ -115,7 +115,9 @@ size and materialized output size are separate. Capacities do not promise their
 Cartesian product or a machine-time/memory bound.
 
 The STDIO adapters admit the shared CTS envelope and then apply logical-request
-limits. Reading/parsing that outer envelope is outside those limits; adapters are
+limits. Structured fixtures retain original JSON numeric token spellings, including
+tokens beyond host floating-point range; they do not become native Infinity or
+lose bytes through host rounding. Reading/parsing that outer envelope is outside those limits; adapters are
 test tools, not an untrusted network transport. Null, Boolean, fractional or
 unknown resource settings are harness errors with nonzero exit and no result.
 

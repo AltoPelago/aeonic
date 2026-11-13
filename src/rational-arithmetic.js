@@ -1,6 +1,7 @@
 import { FINITE_NUMBER } from './exact-number.js';
 import { compareScalars } from './index.js';
 import { exceedsJsonDepth, parseStrictJson } from './json.js';
+import { RationalJsonNumber } from './rational-json.js';
 
 export const RATIONAL_ARITHMETIC_PROFILE = 'aeonic.operations.arithmetic.rational.v1';
 export const RATIONAL_ARITHMETIC_LIMITS = Object.freeze({
@@ -351,7 +352,10 @@ function structuredText(value, limits) {
       continue;
     }
     const item = task.value;
-    if (item !== null && typeof item === 'object') {
+    if (item instanceof RationalJsonNumber) {
+      if (item.text.length > limits.maxRequestBytes) stop('resource_limit', 1, null);
+      append(item.text);
+    } else if (item !== null && typeof item === 'object') {
       if (task.depth > limits.maxRequestDepth) stop('resource_limit', 1, null);
       if (active.has(item)) stop('invalid_operand', 2, null);
       const array = Array.isArray(item);
