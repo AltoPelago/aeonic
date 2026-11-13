@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "target": "aeonic-rational-arithmetic-cts-v1-snapshot-0.2",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "semantic_execution": true,
+  "operation_cases": 351,
+  "chains": 3,
+  "law_groups": 1,
+  "sut_executions": 514,
+  "assertions": 606,
+  "manifest_sha256": "c03cb9b6271fc9bf5d3f97d63d02babf6c46576788cdf73f49ff8ac15f457105",
+  "runner_sha256": "7e7715d1501564f91bb1fdcfcc851fc460ab8bcb6832b4e8508705d322b3b305",
+  "specification_source_sha256": "c0c90723eaa8ce90c2215d16ebbce93d06c518a6569165c52bee1cddc4fdd978",
+  "specification_schema_sha256": "992c3bbd0d43440f8a32a5035b30feae22616bd2b7a10f69ec671e1aa0363560",
+  "shared_runner_sha256": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+  "resource_limits": {
+    "maxRequestBytes": 16384,
+    "maxRequestDepth": 32,
+    "maxNumericCharacters": 1024,
+    "maxCoefficientDigits": 512,
+    "maxDenominatorDigits": 512,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096,
+    "maxOutputCharacters": 1024
+  },
+  "sut": "node scripts/rational-arithmetic-cts-adapter.mjs",
+  "cwd": ".",
+  "failures": []
+}
