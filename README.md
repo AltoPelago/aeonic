@@ -11,8 +11,8 @@ Try the implemented operations in the [local source playground](tools/playground
 npm run playground
 ```
 
-Open **http://127.0.0.1:4176/tools/playground/**. Comparison, finite arithmetic and
-rational/rounding modes include examples, guided operands, exact JSON requests,
+Open **http://127.0.0.1:4176/tools/playground/**. Comparison, finite arithmetic,
+rational/rounding and civil-date modes include examples, guided operands, exact JSON requests,
 diagnostics and direct result reuse. JavaScript runs from this checkout; optional
 Python comparison uses its independent standard-library implementation. No build
 or package installation is required. Snapshot and working targets stay distinct.
@@ -26,8 +26,10 @@ preservation. Its frozen snapshot claim is independent of comparison.
 A separate, explicitly selected [rational arithmetic profile](docs/rational-arithmetic.md)
 adds exact division, rational chaining and seven quantization modes through
 `@altopelago/aeonic/rational-arithmetic`. Its [snapshot 0.2 claim](conformance/rational-claims.json)
-is independent of comparison and finite arithmetic; the finite default is unchanged. Radix and temporal
-arithmetic remain deferred.
+is independent of comparison and finite arithmetic; the finite default is unchanged.
+Radix arithmetic remains deferred. Civil-date arithmetic is available through the
+separate [temporal profile](docs/temporal-civil-date.md); clock, timezone and WTC
+arithmetic remain outside its first scope.
 
 ```js
 import { evaluateArithmetic } from './src/arithmetic.js';
