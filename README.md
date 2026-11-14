@@ -23,10 +23,10 @@ It implements exact finite-Number `add`, `subtract`, `multiply` and explicit
 `materialize`, with direct exact-result chaining and approximation-history
 preservation. Its frozen snapshot claim is independent of comparison.
 
-A separate, explicitly selected [rational arithmetic working profile](docs/rational-arithmetic.md)
+A separate, explicitly selected [rational arithmetic profile](docs/rational-arithmetic.md)
 adds exact division, rational chaining and seven quantization modes through
-`@altopelago/aeonic/rational-arithmetic`. Its mutable CTS evidence does not change
-either frozen snapshot or the finite arithmetic default. Radix and temporal
+`@altopelago/aeonic/rational-arithmetic`. Its [snapshot 0.2 claim](conformance/rational-claims.json)
+is independent of comparison and finite arithmetic; the finite default is unchanged. Radix and temporal
 arithmetic remain deferred.
 
 ```js
@@ -206,3 +206,19 @@ passing next cannot replace a frozen snapshot failure. The historical
 verification before snapshot adoption; current arithmetic claims belong to
 `conformance/arithmetic-claims.json`. Native graph hardening is separate
 implementation evidence, not established merely by logical JSON CTS success.
+
+## Rational arithmetic snapshot 0.2
+
+`npm run cts:rational-arithmetic` and `npm run cts:rational-arithmetic:python`
+select the immutable local six-operation target by default. Its 351 operation
+cases, three chains and law group produce 514 executions and 606 assertions per
+passing run. [Snapshot evidence](conformance/rational-claims.json) pins the exact
+specification/CTS/runner and SUT bytes, explicit test limits and three runtime
+reports. Seventeen default-capacity probes per runtime remain separate evidence.
+
+Required CI pins snapshot dependencies for Node 20/Python 3.9 and Node 24/Python
+3.14. `cts:rational-arithmetic:next` and `cts:rational-arithmetic:python:next`
+select the mutable 0.3 development target; a separate advisory job cannot replace
+snapshot failures. Historical mutable reports remain historical, not current
+conformance. No package release, consumer adoption, profile default or convenience
+API result contract is introduced by snapshot adoption.

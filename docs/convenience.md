@@ -1,7 +1,7 @@
 # Calculate and materialize in one call
 
 The application convenience API composes the existing operations. It is separate
-from their frozen/working result contracts and introduces no default rounding,
+from their frozen operation result contracts and introduces no default rounding,
 profile fallback, schema validation or changed engine semantics.
 
 ```js

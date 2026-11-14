@@ -1,4 +1,4 @@
-name: Rational arithmetic working conformance
+name: Rational arithmetic conformance
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  working:
-    name: Rational working / Node ${{ matrix.node }} / Python ${{ matrix.python }}
+  snapshot:
+    name: Rational snapshot 0.2 / Node ${{ matrix.node }} / Python ${{ matrix.python }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -32,12 +32,12 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: 8187e2c1e545b8fd3ca65749fc2e7917275bae55
+          ref: d4801c7e4814af1ef6e51951c0af3f3d429f04fb
           path: aeonite-org/aeonite-specs
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: 2a3e85aeb11eabe08ffdd91ac6fa3adf6ef06b18
+          ref: 2ee51c88ad944a0f1c0951d5e39b298561c00c35
           path: aeonite-org/aeonite-cts
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -49,11 +49,47 @@ jobs:
         run: python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
       - name: API and ingress regressions
         run: npm test
-      - name: JavaScript rational working target
+      - name: JavaScript frozen rational snapshot
         run: npm run cts:rational-arithmetic -- --report conformance-ci/rational-javascript.json
-      - name: Python rational working target
+      - name: Python frozen rational snapshot
         run: npm run cts:rational-arithmetic:python -- --report conformance-ci/rational-python.json
       - name: JavaScript default capacities
         run: python scripts/calibrate-rational-capacity.py --sut 'node scripts/rational-arithmetic-cts-adapter.mjs'
       - name: Python default capacities
         run: python scripts/calibrate-rational-capacity.py --sut 'python implementations/python/rational_arithmetic.py'
+
+  next-advisory:
+    name: Rational arithmetic next (advisory)
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: altopelago/aeonic
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          path: altopelago/aeonic
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: main
+          path: aeonite-org/aeonite-specs
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: main
+          path: aeonite-org/aeonite-cts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.14'
+      - name: Install shared runner dependencies
+        run: python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
+      - name: JavaScript mutable rational arithmetic target
+        run: npm run cts:rational-arithmetic:next
+      - name: Python mutable rational arithmetic target
+        if: ${{ !cancelled() }}
+        run: npm run cts:rational-arithmetic:python:next

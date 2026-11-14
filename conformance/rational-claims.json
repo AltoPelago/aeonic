@@ -1,0 +1,68 @@
+{
+  "verified_on": "2026-11-14",
+  "publication": "Local immutable snapshot adoption; no package or GitHub release",
+  "specification_snapshot_id": "aeonic-rational-arithmetic-specs-v1-snapshot-0.2",
+  "cts_snapshot_id": "aeonic-rational-arithmetic-cts-v1-snapshot-0.2",
+  "specification_commit": "d4801c7e4814af1ef6e51951c0af3f3d429f04fb",
+  "cts_commit": "2ee51c88ad944a0f1c0951d5e39b298561c00c35",
+  "capability": "Aeonic.Operations.Arithmetic.Rational",
+  "profile": "aeonic.operations.arithmetic.rational.v1",
+  "artifact_sha256": {
+    "manifest_sha256": "1165459e1151e5cca325bc86c7d1e92de97c2b4ec115c02b10a30c59d4bc57a7",
+    "runner_sha256": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "specification_source_sha256": "4ade60b0c75ae6e21356ba92d338b36b66c5993065abfc977e2a4cf4a004d268",
+    "specification_schema_sha256": "02f08ef6e58752b9d0799515c9b42190c795827f72c3f29ef4d15c54bad4fc07",
+    "shared_runner_sha256": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2"
+  },
+  "test_resource_limits": {
+    "maxRequestBytes": 16384,
+    "maxRequestDepth": 32,
+    "maxNumericCharacters": 1024,
+    "maxCoefficientDigits": 512,
+    "maxDenominatorDigits": 512,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096,
+    "maxOutputCharacters": 1024
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "v24.22.2",
+      "report": "results/rational-javascript-snapshot-0.2.json",
+      "capacity_report": "results/rational-javascript-snapshot-0.2-capacity.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "report": "results/rational-python39-snapshot-0.2.json",
+      "capacity_report": "results/rational-python39-snapshot-0.2-capacity.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "report": "results/rational-python314-snapshot-0.2.json",
+      "capacity_report": "results/rational-python314-snapshot-0.2-capacity.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/rational-arithmetic.js": "b8a306eb1031f23a98efe1f8eec03083f13410572e65367e0984b8063774df41",
+    "src/exact-number.js": "e8868ba87e2d541f67daa7db89b337c96d796026739c83833d14e367c6a8eb32",
+    "src/index.js": "0e516ab2bf2edaf6f9c3110377167ef6d76a6a28116cdc79b80538fd522b9c1c",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "scripts/rational-arithmetic-cts-adapter.mjs": "65d38e26869f0b82af461f7ddc6ce1d70807e137549931fb6af297bb4ea2034a",
+    "scripts/run-rational-arithmetic-cts.py": "fe0307670dcd1fa5e23d241c136575af5a722480799c232824739a65691d85ba",
+    "scripts/calibrate-rational-capacity.py": "e17c5b28f9dda814576d5811922df0639f7318546070baf62af0dfc74468ab1e",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4"
+  },
+  "verification_limits": [
+    "Each frozen semantic report passed 514 SUT executions and 606 assertions: 351 operation cases, three chains and one law group. Artifact-only and mutable runs cannot establish this claim.",
+    "Each default-capacity report passed 17 independent probes. Workspace probes raise companion coefficient/numeric limits; selected maxima do not promise their Cartesian product or machine-time/memory bounds.",
+    "Native graph hardening, accessors/proxies/container subclasses and STDIO outer envelope handling remain outside logical JSON snapshot guarantees. Trusted SUT process/harness limits are separate.",
+    "All six operations and authored/derived pairings are required. Explicit rational profile selection, increment/mode and output family remain unchanged; no per-operation opt-outs, defaults or implicit rounding.",
+    "Comparison and finite arithmetic retain their own frozen claims and regressions. Convenience API composition is working application tooling outside the frozen operation result contract.",
+    "Report executable paths and cwd are normalized for portability; actual runtime versions, numerical outcomes, limits, fingerprints and counts are retained. Node 20 is verified by hosted CI rather than local execution.",
+    "Historical rational-working.json and reports retain their original mutable 0.2 target, revisions and implementation fingerprints. They do not replace frozen 0.2 evidence; current mutable next advances to 0.3."
+  ]
+}

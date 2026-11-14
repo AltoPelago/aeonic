@@ -17,7 +17,7 @@ The three modes expose the existing capabilities independently:
   declared symbol orders.
 - **Finite arithmetic, snapshot 0.1:** add/subtract/multiply and exact Number
   materialization, with reusable value/history bundles.
-- **Rational & rounding, working 0.2:** exact rational chaining and division,
+- **Rational & rounding, snapshot 0.2:** exact rational chaining and division,
   all seven explicit rounding modes, positive finite increment grids, separate
   approximation history/current evaluation, and exact materialization.
 
@@ -88,6 +88,7 @@ are playground errors, not fabricated operation diagnostics. Cancel, disconnect
 or timeout terminates the current workers/processes. No user-settable increases
 to trusted engine limits are exposed.
 
-Snapshot 0.1 claims and mutable rational evidence stay unchanged. The playground
+Comparison/finite snapshot 0.1 and rational snapshot 0.2 claims remain separate.
+The convenience API is application composition; the playground
 introduces no expression grammar, AEON fraction literal, package release or
 specification lifecycle promotion.
