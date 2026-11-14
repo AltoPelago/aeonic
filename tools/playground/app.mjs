@@ -1,9 +1,9 @@
-import { LANES, ROUNDING_MODES, UNARY, composerRequestText, composerOutputPolicyText, fieldsForOperand, reusableValue, stableJson, displayNumber } from './model.mjs';
+import { LANES, ROUNDING_MODES, UNARY, composerRequestText, composerOutputPolicyText, fieldsForOperand, reusableValue, stableJson, displayNumber, displayTemporal } from './model.mjs';
 import { EXAMPLES } from './examples.mjs';
 
 const $ = id => document.getElementById(id);
 const state = { lane: 'comparison', mode: 'compose', jsonDirty: false, outputDirty: false, serial: 0, running: false, controller: null, value: null, runs: [] };
-const categories = { finiteNumber: 'Number', string: 'String', boolean: 'Boolean', symbol: 'Symbol', exactNumber: 'Derived decimal', exactRational: 'Derived rational' };
+const categories = { civilDate: 'AEON date', civilDateSet: 'Exact date ranges', finiteNumber: 'Number', string: 'String', boolean: 'Boolean', symbol: 'Symbol', exactNumber: 'Derived decimal', exactRational: 'Derived rational' };
 const operands = {};
 for (const key of ['left', 'right']) {
   const node = $('operand-template').content.cloneNode(true);
@@ -29,32 +29,39 @@ function formFields() {
   return { operation: $('operation').value, left: operandFields('left'), right: operandFields('right'),
     symbolMode: $('symbol-mode').value, order: $('symbol-order').value, incrementCoefficient: $('increment-coefficient').value,
     incrementExponent: $('increment-exponent').value, rounding: $('rounding').value, family: $('family').value, zeroSign: $('zero-sign').value,
-    outputQuantize: $('output-quantize').checked };
+    outputQuantize: $('output-quantize').checked, unit: $('temporal-unit').value, count: $('temporal-count').value, granularity: $('temporal-granularity').value };
 }
 function composedText() { return composerRequestText(state.lane, formFields()); }
 function requestText() { return state.mode === 'json' ? $('request-json').value : composedText(); }
-function combined() { return state.lane !== 'comparison' && $('result-mode').value === 'materialized'; }
+function combined() { return ['finite', 'rational'].includes(state.lane) && $('result-mode').value === 'materialized'; }
 function outputText() { return state.mode === 'json' ? $('output-policy-json').value : composerOutputPolicyText(formFields()); }
 function updateForm() {
-  const unary = UNARY.has($('operation').value);
+  const unary = UNARY.has($('operation').value), temporal = state.lane === 'temporal';
   $('right-operand').hidden = unary;
   for (const key of ['left', 'right']) {
     const box = operands[key], category = box.querySelector('[name=category]').value, derived = category.startsWith('exact');
     box.querySelector('legend').textContent = key === 'left' ? unary ? 'Value' : 'Left operand' : 'Right operand';
-    box.querySelector('[data-field=value]').hidden = derived || category === 'boolean';
+    box.querySelector('[data-field=value]').hidden = derived || category === 'boolean' || category === 'civilDateSet';
     box.querySelector('[data-field=boolean]').hidden = category !== 'boolean';
     box.querySelector('[data-field=derived]').hidden = !derived;
     box.querySelector('[data-field=denominator]').hidden = category !== 'exactRational';
+    box.querySelector('[data-field=ranges]').hidden = category !== 'civilDateSet';
+    box.querySelector('[data-field=origin]').hidden = !temporal;
+    box.querySelector('.history-label').textContent = temporal ? 'Prior clamping' : 'Prior approximation';
     box.querySelector('[data-field=history]').hidden = state.lane === 'comparison';
     box.querySelector('.reuse').hidden = state.lane === 'comparison';
     box.querySelector('.reuse').disabled = !state.value || state.running;
   }
   $('symbol-options').hidden = state.lane !== 'comparison';
   $('order-field').hidden = $('symbol-mode').value !== 'declared-order';
-  $('result-mode-field').hidden = state.lane === 'comparison';
+  $('result-mode-field').hidden = !['finite', 'rational'].includes(state.lane);
   $('output-quantize-field').hidden = !combined() || state.lane !== 'rational' || state.mode !== 'compose';
   $('quantize-options').hidden = $('operation').value !== 'quantize' && !(combined() && $('output-quantize').checked);
-  $('materialize-options').hidden = $('operation').value !== 'materialize' && !combined();
+  $('materialize-options').hidden = temporal || ($('operation').value !== 'materialize' && !combined());
+  $('temporal-options').hidden = !temporal || !unary;
+  $('temporal-unit-field').hidden = $('operation').value !== 'shift';
+  $('temporal-count-field').hidden = !['shift', 'step'].includes($('operation').value);
+  $('temporal-granularity-field').hidden = $('operation').value === 'shift';
   $('generated-output-policy').hidden = !combined(); $('output-policy-editor').hidden = !combined();
   try { $('generated-request').textContent = composedText(); }
   catch (error) { $('generated-request').textContent = error.message; }
@@ -65,6 +72,7 @@ function updateForm() {
   $('json-mode').setAttribute('aria-pressed', String(state.mode === 'json'));
   $('chain-actions').hidden = !state.value || state.running;
   $('quantize-result').hidden = state.lane !== 'rational';
+  $('shift-result').hidden = !temporal; $('step-result').hidden = !temporal;
 }
 function setBusy(busy) {
   state.running = busy; $('run').disabled = busy; $('cancel').hidden = !busy;
@@ -111,16 +119,21 @@ function loadExample(example) {
   $('lane-status').textContent = LANES[state.lane].status; $('lane-status').dataset.working = String(LANES[state.lane].status.startsWith('Working'));
   $('profile').textContent = LANES[state.lane].profile;
   $('operation').replaceChildren(...LANES[state.lane].operations.map(value => new Option(value[0].toUpperCase() + value.slice(1), value)));
-  const allowed = state.lane === 'comparison' ? ['finiteNumber', 'string', 'boolean', 'symbol']
+  const allowed = state.lane === 'temporal' ? ['civilDate', 'civilDateSet'] : state.lane === 'comparison' ? ['finiteNumber', 'string', 'boolean', 'symbol']
     : state.lane === 'finite' ? ['finiteNumber', 'exactNumber'] : ['finiteNumber', 'exactNumber', 'exactRational'];
   for (const key of ['left', 'right']) {
     operands[key].querySelector('[name=category]').replaceChildren(...allowed.map(value => new Option(categories[value], value)));
-    setOperand(key, { category: 'finiteNumber', value: '3', coefficient: '1', exponent: '0', denominator: '3', history: 'none-declared' });
+    operands[key].querySelector('[name=history]').replaceChildren(new Option('None declared', 'none-declared'), new Option('Declared', state.lane === 'temporal' ? 'clamping-declared' : 'approximation-declared'));
+    setOperand(key, { category: state.lane === 'temporal' ? 'civilDate' : 'finiteNumber', value: state.lane === 'temporal' ? '2024-02' : '3', coefficient: '1', exponent: '0', denominator: '3', history: 'none-declared', ranges: '', originGranularity: '' });
   }
   const { operation, input } = example.request, policy = input.policy ?? {};
   $('operation').value = operation;
   setOperand('left', fieldsForOperand(UNARY.has(operation) ? input.value : input.left, state.lane === 'comparison'));
   if (input.right) setOperand('right', fieldsForOperand(input.right, state.lane === 'comparison'));
+  $('temporal-unit').value = policy.unit ?? 'month'; $('temporal-count').value = policy.count ?? '1'; $('temporal-granularity').value = policy.granularity ?? 'month';
+  $('aside-note-title').textContent = state.lane === 'temporal' ? 'Precise possibilities' : 'Two stages';
+  $('aside-note-text').textContent = state.lane === 'temporal' ? 'A date-wise shift retains its exact ranges. Stepping moves a complete period. Reuse the full bundle to keep the distinction.' : 'Calculate an exact value first. Choose an AEON Number representation when you materialize it.';
+  $('result-note-text').textContent = state.lane === 'temporal' ? 'Keep the complete range bundle for chaining. A containing-period display does not widen its dates. Bare date text drops origin and clamping history.' : 'History travels with a successful value bundle. Saving only its Number representation discards that metadata.';
   $('symbol-mode').value = policy.symbols?.mode ?? 'string-profile';
   $('symbol-order').value = policy.symbols?.declaration?.order.map(value => value.value).join('\n') ?? 'low\nmedium\nhigh';
   const rounding = example.output?.quantize ?? policy;
@@ -156,13 +169,18 @@ function renderRun(run) {
     box.append(element('p', result.reason, 'result-value'), element('p', 'Diagnostic · no value produced', 'result-kind'),
       facts([...(result.step ? [['Failed step', result.step]] : []), ['Validation stage', String(result.context.stage)], ['Path', result.context.path ?? 'Operation root / no specific path']]));
   } else {
-    const number = state.lane === 'comparison' ? result.value : result.value.number, display = displayNumber(number);
+    const temporal = result.value.temporal;
+    const number = state.lane === 'comparison' || (state.lane === 'temporal' && !temporal) ? result.value : result.value.number;
+    const display = temporal ? displayTemporal(temporal) : displayNumber(number);
     box.append(element('p', display.length > 300 ? display.slice(0, 300) + '…' : display, 'result-value'),
-      element('p', { symbol: 'Symbolic comparison outcome', finiteNumber: 'Materialized AEON Number', exactNumber: 'Exact derived decimal', exactRational: 'Exact derived rational · no fraction literal introduced' }[number.category], 'result-kind'));
+      element('p', { symbol: 'Symbolic comparison outcome', finiteNumber: 'Materialized AEON Number', exactNumber: 'Exact derived decimal', exactRational: 'Exact derived rational · no fraction literal introduced' }[number?.category] ?? (temporal?.category === 'civilDate' ? 'Materialized AEON date · exact extent' : 'Exact derived date set'), 'result-kind'));
     const rows = [];
     if (result.metadata?.evaluation) rows.push(['Current operation', result.metadata.evaluation]);
     for (const step of result.metadata?.steps ?? []) rows.push([step.step, step.metadata.evaluation]);
-    if (result.value.history) rows.push(['Approximation history', result.value.history]);
+    if (result.value.history) rows.push([state.lane === 'temporal' ? 'Clamping history' : 'Approximation history', result.value.history]);
+    if (result.value.originGranularity) rows.push(['Origin granularity', result.value.originGranularity]);
+    if (result.metadata?.clamping) rows.push(['Current clamping', result.metadata.clamping]);
+    if (result.metadata?.operandHistory) rows.push(['Left history', result.metadata.operandHistory.left], ['Right history', result.metadata.operandHistory.right]);
     if (rows.length) box.append(facts(rows));
     const policy = document.createElement('details'); policy.append(element('summary', result.metadata?.steps ? 'Step policies & evaluation' : 'Effective policy'),
       element('pre', JSON.stringify(result.metadata?.steps ?? result.metadata?.effectivePolicy, null, 2))); box.append(policy);
@@ -220,6 +238,7 @@ $('result-mode').addEventListener('input', edited); $('output-quantize').addEven
 $('compose-mode').addEventListener('click', () => chooseMode('compose')); $('json-mode').addEventListener('click', () => chooseMode('json'));
 $('run').addEventListener('click', run); $('cancel').addEventListener('click', () => state.controller?.abort());
 $('runtime').addEventListener('change', () => { edited(); clearResults('Implementation changed. Run the operation again.'); updateForm(); });
+$('shift-result').addEventListener('click', () => reuse('left', 'shift')); $('step-result').addEventListener('click', () => reuse('left', 'step'));
 $('materialize-result').addEventListener('click', () => reuse('left', 'materialize')); $('quantize-result').addEventListener('click', () => reuse('left', 'quantize'));
 $('copy-request').addEventListener('click', () => copy(requestText())); $('copy-result').addEventListener('click', () => copy($('response-json').textContent));
 $('copy-output-policy').addEventListener('click', () => copy(outputText()));

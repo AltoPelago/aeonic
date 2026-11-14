@@ -70,10 +70,10 @@ export function createPlaygroundServer({ python = process.env.AEONIC_PLAYGROUND_
         const body = parseStrictJson(text);
         if (!body || typeof body !== 'object' || Array.isArray(body) ||
             Object.keys(body).some(k => !['lane', 'runtime', 'requestText', 'outputPolicyText'].includes(k)) ||
-            !['comparison', 'finite', 'rational'].includes(body.lane) || !['javascript', 'python', 'both'].includes(body.runtime) ||
+            !['comparison', 'finite', 'rational', 'temporal'].includes(body.lane) || !['javascript', 'python', 'both'].includes(body.runtime) ||
             typeof body.requestText !== 'string') return reply(400, { error: 'Expected lane, runtime and requestText.' });
         const combined = Object.hasOwn(body, 'outputPolicyText');
-        if (combined && (body.lane === 'comparison' || typeof body.outputPolicyText !== 'string')) return reply(400, { error: 'Output policy text is available only for arithmetic.' });
+        if (combined && (!['finite', 'rational'].includes(body.lane) || typeof body.outputPolicyText !== 'string')) return reply(400, { error: 'Output policy text is available only for arithmetic.' });
         if (combined && (Buffer.byteLength(body.outputPolicyText) > 16384 || exceedsJsonDepth(body.outputPolicyText, 8))) return reply(413, { error: 'Playground output policy exceeds its text/depth allowance.' });
         if (Buffer.byteLength(body.requestText) + (combined ? Buffer.byteLength(body.outputPolicyText) : 0) > PLAYGROUND_LIMITS.maxRequestBytes) return reply(413, { error: 'Playground logical request exceeds 256 KiB.' });
         if (body.runtime !== 'javascript' && !(await getPython()).available) return reply(503, { error: 'Python is unavailable. Use JavaScript or configure --python.' });

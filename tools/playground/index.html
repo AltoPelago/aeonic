@@ -17,7 +17,7 @@
   <main>
     <section class="intro">
       <div><p class="eyebrow">AEONIC OPERATIONS</p><h1>Exact values. Explicit decisions.</h1>
-        <p>Try a comparison, carry an exact result forward, or choose how to round it.</p></div>
+        <p>Try a comparison, carry an exact result forward, choose how to round it, or explore precise civil dates.</p></div>
       <div class="runtime-picker"><label for="runtime">Implementation</label>
         <select id="runtime"><option value="javascript">JavaScript</option><option value="python" disabled>Python</option><option value="both" disabled>Compare both</option></select>
         <small id="runtime-info">Checking local runtimes…</small>
@@ -28,6 +28,7 @@
         <button type="button" data-lane="comparison" aria-pressed="true">Comparison</button>
         <button type="button" data-lane="finite" aria-pressed="false">Finite arithmetic</button>
         <button type="button" data-lane="rational" aria-pressed="false">Rational &amp; rounding</button>
+        <button type="button" data-lane="temporal" aria-pressed="false">Civil dates</button>
       </div>
       <span id="lane-status" class="pill">Snapshot 0.1</span>
     </nav>
@@ -35,7 +36,7 @@
       <aside class="examples" aria-labelledby="examples-title">
         <h2 id="examples-title">Starting points</h2><p>Load an example, then make it yours.</p>
         <div id="example-list"></div>
-        <div class="aside-note"><strong>Two stages</strong><p>Calculate an exact value first. Choose an AEON Number representation when you materialize it.</p></div>
+        <div class="aside-note"><strong id="aside-note-title">Two stages</strong><p id="aside-note-text">Calculate an exact value first. Choose an AEON Number representation when you materialize it.</p></div>
       </aside>
       <section class="panel input-panel" aria-labelledby="input-title">
         <div class="panel-heading"><h2 id="input-title">Your operation</h2>
@@ -71,6 +72,12 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
               <label for="zero-sign">Zero sign <select id="zero-sign"><option value="positive">Positive</option><option value="negative">Negative</option></select></label></div>
             <small>Materialization preserves its input value. Quantization runs only when explicitly selected.</small>
           </fieldset>
+          <fieldset id="temporal-options" hidden><legend>Calendar policy</legend>
+            <label id="temporal-unit-field" for="temporal-unit">Shift meaning <select id="temporal-unit"><option value="day">Calendar day</option><option value="month" selected>Calendar month</option><option value="year">Calendar year</option><option value="eom">End-relative month (EOM)</option><option value="eoy">End-relative year (EOY)</option></select></label>
+            <label id="temporal-count-field" for="temporal-count">Signed whole-number count <input id="temporal-count" value="1" spellcheck="false"></label>
+            <label id="temporal-granularity-field" for="temporal-granularity">Selected period <select id="temporal-granularity"><option value="day">Day</option><option value="month" selected>Month</option><option value="year">Year</option></select></label>
+            <small>Shifts act on every possible date. Stepping and materialization require exactly one complete selected period.</small>
+          </fieldset>
           <details class="request-preview"><summary>Generated request</summary><pre id="generated-request"></pre></details>
           <details id="generated-output-policy" hidden><summary>Combined API output policy</summary><pre id="output-policy-preview"></pre></details>
         </form>
@@ -89,14 +96,14 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
         <p id="result-state" class="result-state" role="status" aria-live="polite">Run an operation to see its value or diagnostic.</p>
         <div id="results"></div>
         <div id="chain-actions" class="chain-actions" hidden>
-          <span>Continue with the returned bundle</span><button type="button" id="materialize-result">Materialize result</button><button type="button" id="quantize-result" hidden>Quantize result</button>
+          <span>Continue with the returned bundle</span><button type="button" id="materialize-result">Materialize result</button><button type="button" id="shift-result" hidden>Shift result</button><button type="button" id="step-result" hidden>Step result</button><button type="button" id="quantize-result" hidden>Quantize result</button>
         </div>
         <details id="raw-result" hidden><summary>Complete API response</summary><pre id="response-json"></pre><button type="button" id="copy-result" class="text-button">Copy response</button></details>
         <details id="executed-request" hidden><summary>Request used for this result</summary><pre id="executed-request-json"></pre></details>
-        <div class="result-note"><strong>Diagnostics produce no value.</strong><p>History travels with a successful value bundle. Saving only its Number representation discards that metadata.</p></div>
+        <div class="result-note"><strong>Diagnostics produce no value.</strong><p id="result-note-text">History travels with a successful value bundle. Saving only its Number representation discards that metadata.</p></div>
       </section>
     </div>
-    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
+    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2. Civil dates: mutable working contract.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
   </main>
   <template id="operand-template">
     <fieldset class="operand"><legend></legend>
@@ -107,7 +114,9 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
         <label>Coefficient <input name="coefficient" value="1" spellcheck="false"></label><label>Exponent <input name="exponent" value="0" spellcheck="false"></label>
       </div>
       <label data-field="denominator" hidden>Denominator <input name="denominator" value="3" spellcheck="false"></label>
-      <label data-field="history" hidden>Prior approximation <select name="history"><option value="none-declared">None declared</option><option value="approximation-declared">Declared</option></select></label>
+      <label data-field="ranges" hidden>Inclusive ranges · one per line <textarea name="ranges" rows="4" spellcheck="false"></textarea><small>YYYY-MM-DD / YYYY-MM-DD. Sorted, disjoint and nonadjacent.</small></label>
+      <label data-field="origin" hidden>Origin granularity <select name="originGranularity"><option value="">Infer from authored date</option><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option><option value="undeclared">Undeclared</option></select></label>
+      <label data-field="history" hidden><span class="history-label">Prior approximation</span> <select name="history"><option value="none-declared">None declared</option><option value="approximation-declared">Declared</option></select></label>
       <button type="button" class="reuse text-button" disabled>Use last result</button>
     </fieldset>
   </template>

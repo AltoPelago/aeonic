@@ -13,7 +13,7 @@ import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
 const expectedDiagnostics = { 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
-  'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result' };
+  'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result' };
 
 test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
   assert.equal((await pythonStatus(python)).available, true);
@@ -205,4 +205,46 @@ test('slow request bodies occupy bounded slots before evaluator work begins', as
   }
   const response = await post(base, { lane: 'rational', runtime: 'javascript', requestText: JSON.stringify(third.request) });
   assert.equal(response.status, 429); assert.match((await response.json()).error, /already active/u);
+});
+
+
+test('temporal composer reuse carries exact ranges, origin and clamping history', async () => {
+  const first = await evaluateJavaScript('temporal', JSON.stringify(EXAMPLES.find(e => e.id === 'date-month-shift').request));
+  const returned = reusableValue([first], 'temporal');
+  const fields = { operation: 'shift', left: fieldsForOperand(returned), unit: 'day', count: '1', granularity: 'month' };
+  const text = composerRequestText('temporal', fields);
+  const next = await evaluateJavaScript('temporal', text);
+  assert.deepEqual(next.result.value.temporal.ranges, [{ start: '2024-03-02', end: '2024-03-30' }]);
+  assert.equal(next.result.value.originGranularity, 'month');
+  const clamped = await evaluateJavaScript('temporal', JSON.stringify(EXAMPLES.find(e => e.id === 'date-clamping').request));
+  fields.left = fieldsForOperand(reusableValue([clamped], 'temporal'));
+  const carried = await evaluateJavaScript('temporal', composerRequestText('temporal', fields));
+  assert.equal(carried.result.value.history, 'clamping-declared');
+  assert.equal(carried.result.metadata.clamping, 'not-applied');
+  const symbol = await evaluateJavaScript('temporal', JSON.stringify(EXAMPLES.find(e => e.id === 'date-containment').request));
+  assert.equal(reusableValue([symbol], 'temporal'), null);
+  const mismatch = structuredClone(first); mismatch.result.value.originGranularity = 'undeclared';
+  assert.equal(reusableValue([first, mismatch], 'temporal'), null);
+});
+
+test('temporal range preparation rejects two oversized row counts before split', () => {
+  const original = String.prototype.split; let splits = 0;
+  const fields = { operation: 'shift', left: { category: 'civilDateSet', history: 'none-declared', originGranularity: 'undeclared' }, unit: 'day', count: '1' };
+  try {
+    String.prototype.split = function(...args) { splits++; return original.apply(this, args); };
+    for (const n of [50, 100]) assert.throws(() => composerRequestText('temporal', { ...fields, left: { ...fields.left, ranges: '\n'.repeat(n) } }, 1024), RangeError);
+    assert.equal(splits, 0);
+  } finally { String.prototype.split = original; }
+  const parsed = buildRequest('temporal', { ...fields, left: { ...fields.left, ranges: '2024-03-01 / 2024-03-02\n' } });
+  assert.equal(parsed.input.value.temporal.ranges.length, 2); // Blank entries stay visible to validation.
+});
+
+test('temporal HTTP runs both implementations and rejects numerical convenience policy', async t => {
+  const base = await serverFor(t, { python });
+  const body = { lane: 'temporal', runtime: 'both', requestText: JSON.stringify(EXAMPLES.find(e => e.id === 'date-month-shift').request) };
+  const response = await post(base, body); assert.equal(response.status, 200);
+  const data = await response.json(); assert.equal(data.runs.length, 2);
+  assert.equal(stableJson(data.runs[0].result), stableJson(data.runs[1].result));
+  assert.deepEqual(data.runs[0].result.value.temporal.ranges, [{ start: '2024-03-01', end: '2024-03-29' }]);
+  assert.equal((await post(base, { ...body, outputPolicyText: '{"family":"decimal"}' })).status, 400);
 });

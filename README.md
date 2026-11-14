@@ -222,3 +222,18 @@ select the mutable 0.3 development target; a separate advisory job cannot replac
 snapshot failures. Historical mutable reports remain historical, not current
 conformance. No package release, consumer adoption, profile default or convenience
 API result contract is introduced by snapshot adoption.
+
+
+## Civil-date operations (mutable working contract)
+
+JavaScript and independent Python APIs support exact civil-date set relations and
+calendar shifting, period stepping and materialization. Select the civil-date
+profile explicitly; reduced dates retain their precise possible dates when
+chained. See [the temporal API](docs/temporal-civil-date.md) and
+[working verification record](conformance/temporal-working.json).
+
+The local playground now includes **Civil dates** with 12 examples and complete
+bundle reuse. Numerical/comparison snapshot claims remain separate; temporal
+conformance currently targets the mutable working contract rather than a frozen
+snapshot. Run `npm run cts:temporal` or `npm run cts:temporal:python`, with the
+matching CTS/specs roots selected when working outside the primary layout.
