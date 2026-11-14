@@ -1,5 +1,22 @@
 # Aeonic Operations
 
+The [combined convenience API](docs/convenience.md) calculates and materializes
+in one call, with optional explicit rational quantization and per-step metadata.
+Import it from `@altopelago/aeonic/convenience`; separate exact operations and
+their snapshot contracts remain unchanged. It is also available in the playground.
+
+Try the implemented operations in the [local source playground](tools/playground/README.md):
+
+```sh
+npm run playground
+```
+
+Open **http://127.0.0.1:4176/tools/playground/**. Comparison, finite arithmetic and
+rational/rounding modes include examples, guided operands, exact JSON requests,
+diagnostics and direct result reuse. JavaScript runs from this checkout; optional
+Python comparison uses its independent standard-library implementation. No build
+or package installation is required. Snapshot and working targets stay distinct.
+
 The unpublished arithmetic module is available separately at
 `@altopelago/aeonic/arithmetic` (or `src/arithmetic.js` in this checkout).
 It implements exact finite-Number `add`, `subtract`, `multiply` and explicit

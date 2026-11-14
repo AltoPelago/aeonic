@@ -8,12 +8,14 @@
   "exports": {
     ".": "./src/index.js",
     "./arithmetic": "./src/arithmetic.js",
-    "./rational-arithmetic": "./src/rational-arithmetic.js"
+    "./rational-arithmetic": "./src/rational-arithmetic.js",
+    "./convenience": "./src/convenience.js"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
+    "playground": "node scripts/playground.mjs",
     "test": "node --test test/*.test.js",
     "audit:sansa": "python3 scripts/audit-sansa-comparison.py",
     "cts": "python3 ../../aeonite-org/aeonite-cts/runners/run_aeonic_operations.py --sut 'node scripts/cts-adapter.mjs' --without-declared-order-sut 'node scripts/cts-adapter.mjs --without-declared-order' --cwd .",

@@ -1,0 +1,17 @@
+import { parentPort, workerData } from 'node:worker_threads';
+import { evaluateComparisonText } from '../src/index.js';
+import { evaluateArithmeticText } from '../src/arithmetic.js';
+import { evaluateRationalArithmeticText } from '../src/rational-arithmetic.js';
+import { evaluateArithmeticAndMaterializeText, evaluateRationalArithmeticAndMaterializeText } from '../src/convenience.js';
+import { parseOutputPolicyText } from './playground-output-policy.mjs';
+
+const engines = { comparison: evaluateComparisonText, finite: evaluateArithmeticText, rational: evaluateRationalArithmeticText };
+let result;
+if (workerData.outputPolicyText !== undefined) {
+  if (workerData.lane === 'comparison') throw new TypeError('Combined arithmetic is unavailable for comparison.');
+  const output = parseOutputPolicyText(workerData.outputPolicyText);
+  result = (workerData.lane === 'finite' ? evaluateArithmeticAndMaterializeText : evaluateRationalArithmeticAndMaterializeText)(workerData.requestText, output);
+} else result = engines[workerData.lane](workerData.requestText);
+const resultText = JSON.stringify(result);
+if (Buffer.byteLength(resultText) > 1048576) throw new Error('Playground result exceeds 1 MiB.');
+parentPort.postMessage(resultText);

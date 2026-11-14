@@ -1,0 +1,93 @@
+# Aeonic source playground
+
+Run from the Aeonic checkout with Node 20 or newer:
+
+```sh
+npm run playground
+```
+
+Open **http://127.0.0.1:4176/tools/playground/**. `--port 4180` selects another
+port; `--port 0` chooses a free port and prints its URL. There are no npm
+dependencies, build step, CDN assets or AEON checkout requirements.
+
+The three modes expose the existing capabilities independently:
+
+- **Comparison, snapshot 0.1:** numerical representation equality, exact large
+  numbers, mixed-domain diagnostics, Boolean and symbol ordering, including
+  declared symbol orders.
+- **Finite arithmetic, snapshot 0.1:** add/subtract/multiply and exact Number
+  materialization, with reusable value/history bundles.
+- **Rational & rounding, working 0.2:** exact rational chaining and division,
+  all seven explicit rounding modes, positive finite increment grids, separate
+  approximation history/current evaluation, and exact materialization.
+
+Choose an example, edit operands/policy, and press **Run operation** or
+**Cmd/Ctrl+Enter**. Input edits do not execute automatically. Request JSON mode
+sends its editor text verbatim to the text API, including duplicate keys and
+invalid configuration. Its draft is separate from the guided composer. The
+generated request and complete response remain inspectable and copyable.
+A preliminary composer budget bounds symbol-order preparation; encoded requests
+are checked before preview or transport. Browser text controls also cap input
+length independently of the UTF-8 request allowance.
+
+Arithmetic **Result mode** can also select **Calculate and materialize · one call**.
+Choose an explicit output family/sign. Rational mode can explicitly select
+quantization before output using the displayed increment/mode. The actual
+[convenience API](../../docs/convenience.md) runs in the selected implementation;
+results show each step's evaluation and policy, or the failing step with no value.
+The one-call examples demonstrate exact sums and explicitly rounded thirds.
+In JSON mode, output-policy text is a separate draft/editor with a 16 KiB/depth 8
+allowance; request plus output policy share the 256 KiB host budget. The comparison
+capability does not admit this setting. The four-second execution allowance
+covers the whole convenience call; operation limits still apply per step.
+
+Successful arithmetic results can be explicitly reused on either side, or sent
+directly to quantization/materialization. Reuse preserves the actual returned
+bundle and history. After editing, the previous result is marked stale; it can
+still be explicitly reused. Starting a new run, cancelling, changing capability
+or implementation, an operation failure, or differing dual-runtime responses
+clears the reusable value. Errors never manufacture a Number or null.
+
+JavaScript runs the unchanged source text APIs in a fresh Node worker per run.
+Python uses the existing CTS adapters with `requestText` in a fresh process.
+Both are local source execution, with no SUT fixture expectation substitution.
+Source edits are picked up on the next run. Frontend edits need a page reload;
+server/evaluator edits need a server restart. Engine defaults are unchanged.
+Python uses a unique, unwritten bytecode-cache prefix per run to bypass stale
+import caches, including rapid same-size source edits.
+
+Python 3.9+ is optional. Select its executable with:
+
+```sh
+npm run playground -- --python /absolute/path/to/python3
+```
+
+Selection order is `--python`, `AEONIC_PLAYGROUND_PYTHON`, `PYTHON`, then
+`python3`. This is one executable path, not a shell command. Python needs only the
+standard library; no CTS runner dependencies are required. When unavailable,
+JavaScript remains usable. **Compare both** shows each actual response and
+whether their complete JSON objects match, ignoring object-key order. This is
+exploration, not a replacement for shared CTS conformance. No value is reused
+automatically when either implementation fails or responses differ.
+
+The local development server binds **127.0.0.1 only**, serves an explicit asset
+allowlist and accepts same-origin JSON requests. It neither serves repository
+files nor accepts arbitrary scripts/executable paths through HTTP. Requests are
+not saved to disk or sent to third-party services. Browser clipboard actions are
+explicit. The self-contained frontend follows the website/SANSA playground's
+light palette and panel pattern; no website assets or runtime code were copied.
+Website hosting/integration remains separate work.
+
+Playground limits are separate from semantic operation limits: 256 KiB logical
+request text, 2 MiB transport, 1 MiB result per implementation, four seconds per
+implementation, and two concurrent requests (up to four executions in dual mode).
+Node workers have a 128 MiB old-generation allowance; Python processes have no
+OS memory quota. These controls do not promise a general memory sandbox. Outer
+transport parsing precedes operation admission. Host errors/timeouts/cancellation
+are playground errors, not fabricated operation diagnostics. Cancel, disconnect
+or timeout terminates the current workers/processes. No user-settable increases
+to trusted engine limits are exposed.
+
+Snapshot 0.1 claims and mutable rational evidence stay unchanged. The playground
+introduces no expression grammar, AEON fraction literal, package release or
+specification lifecycle promotion.
