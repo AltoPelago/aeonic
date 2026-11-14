@@ -184,10 +184,12 @@ commit `8322fecd90d941bf1a5eced2d983b8354e0aa1f9` and CTS commit
 replace a frozen-snapshot failure. Configure the snapshot jobs as required
 checks when enabling branch protection.
 
-A separate advisory job reads the specification and CTS `main` branches and
-checks both implementations against `.next`. The coordinated specification and
-CTS changes have merged, and the first post-merge run passed. Its results never
-establish a 0.1 claim.
+The comparison advisory job reads CTS `main` and checks both implementations
+against `.next`, using specification commit
+`d4801c7e4814af1ef6e51951c0af3f3d429f04fb` to match that manifest’s source and
+schema fingerprints. Update this source pin together with the mutable manifest.
+The original coordinated comparison delivery’s first post-merge run passed;
+that result remains historical evidence. Advisory results never establish a 0.1 claim.
 The workflow runs on pushes to `main`, pull requests, and manual dispatch.
 
 ## SANSA compatibility audit
