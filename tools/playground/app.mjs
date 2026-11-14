@@ -108,7 +108,7 @@ function loadExample(example) {
   $('result-mode').value = example.output ? 'materialized' : 'exact'; $('output-quantize').checked = Boolean(example.output?.quantize);
   clearResults();
   for (const button of document.querySelectorAll('[data-lane]')) button.setAttribute('aria-pressed', String(button.dataset.lane === state.lane));
-  $('lane-status').textContent = LANES[state.lane].status; $('lane-status').dataset.working = String(state.lane === 'rational');
+  $('lane-status').textContent = LANES[state.lane].status; $('lane-status').dataset.working = String(LANES[state.lane].status.startsWith('Working'));
   $('profile').textContent = LANES[state.lane].profile;
   $('operation').replaceChildren(...LANES[state.lane].operations.map(value => new Option(value[0].toUpperCase() + value.slice(1), value)));
   const allowed = state.lane === 'comparison' ? ['finiteNumber', 'string', 'boolean', 'symbol']

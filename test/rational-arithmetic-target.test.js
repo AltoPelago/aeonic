@@ -20,9 +20,12 @@ test('rational driver locates authority roots and binds the SUT cwd independentl
     const defaults = run(['--sut', 'my-adapter']);
     assert.equal(defaults.status, 0, defaults.stderr);
     assert.deepEqual(JSON.parse(defaults.stdout), {
-      manifest: join(folder, 'cts/aeonic-rational-arithmetic/v1/aeonic-rational-arithmetic-cts.v1.next.json'),
+      manifest: join(folder, 'cts/aeonic-rational-arithmetic/v1/aeonic-rational-arithmetic-cts.v1.snapshot-0.2.json'),
       specs_root: 'env-specs', cwd: repository, sut: 'my-adapter',
     });
+    const next = run(['--next', '--sut', 'my-adapter']);
+    assert.equal(next.status, 0, next.stderr);
+    assert.equal(JSON.parse(next.stdout).manifest, join(folder, 'cts/aeonic-rational-arithmetic/v1/aeonic-rational-arithmetic-cts.v1.next.json'));
     const explicit = run(['--cts-root', folder, '--specs-root', 'explicit-specs', '--manifest', 'explicit.json', '--cwd', 'other']);
     assert.equal(explicit.status, 0, explicit.stderr);
     assert.equal(JSON.parse(explicit.stdout).manifest, 'explicit.json');

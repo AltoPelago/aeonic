@@ -1,11 +1,13 @@
 # Exact rational arithmetic and quantization
 
-This mutable working capability implements
+This capability adopts the immutable local snapshot
+`aeonic-rational-arithmetic-cts-v1-snapshot-0.2`, aligned with
+`aeonic-rational-arithmetic-specs-v1-snapshot-0.2`. It implements
 `aeonic.operations.arithmetic.rational.v1`: exact `add`, `subtract`, `multiply`
 and `divide`, explicit-increment `quantize`, and exact `materialize`.
 It introduces derived rational descriptors, not an AEON fraction literal.
-The package remains private and unpublished. Passing the working CTS does not
-establish a frozen conformance claim.
+The package remains private and unpublished. The [snapshot claim](../conformance/rational-claims.json) retains actual
+frozen-target executions and fingerprints. Mutable next results cannot replace it.
 
 Use the separate JavaScript import `@altopelago/aeonic/rational-arithmetic`
 (or `src/rational-arithmetic.js` in this checkout). The existing comparison API,
@@ -121,10 +123,12 @@ lose bytes through host rounding. Reading/parsing that outer envelope is outside
 test tools, not an untrusted network transport. Null, Boolean, fractional or
 unknown resource settings are harness errors with nonzero exit and no result.
 
-## Working verification
+## Snapshot and working verification
 
-The owning source/schema are in `aeonite-specs`; the shared CTS target is
-`aeonic-rational-arithmetic-cts-v1-snapshot-0.2` in `aeonite-cts`. Install the
+The frozen source/schema are under
+`resources/aeonic-operations/v1/snapshots/0.2/` in `aeonite-specs`. The shared CTS
+manifest `aeonic-rational-arithmetic-cts.v1.snapshot-0.2.json` is the default
+target. Install the
 shared runner requirements as described in the main README, then run:
 
 ```sh
@@ -138,6 +142,18 @@ python3 scripts/calibrate-rational-capacity.py --sut 'python3 implementations/py
 `AEONIC_CTS_ROOT`/`AEONIC_SPECS_ROOT` or `--cts-root`/`--specs-root` select
 authority worktrees. The driver defaults its SUT working directory to this
 repository and forwards other shared-runner arguments, including `--report`.
-[Retained working evidence](../conformance/rational-working.json) records exact
-authority and implementation fingerprints. CI checks this pinned working target
-on Node 20/Python 3.9 and Node 24/Python 3.14 separately from frozen snapshot CI.
+[Snapshot evidence](../conformance/rational-claims.json) records exact authority,
+runner and implementation fingerprints, selected limits and reports. Each of the
+JavaScript, Python 3.9 and Python 3.14 semantic reports passes 514 executions and
+606 assertions; each separate default-capacity report passes 17 probes. Required
+CI pins the snapshot dependencies on Node 20/Python 3.9 and Node 24/Python 3.14.
+
+Use `npm run cts:rational-arithmetic:next` or
+`npm run cts:rational-arithmetic:python:next` for the mutable snapshot 0.3 target;
+a separate advisory job follows development authorities. Artifact-only `--check`
+executes no SUT and cannot establish a stable claim, even for frozen artifacts.
+Historical [working evidence](../conformance/rational-working.json) retains its
+original mutable target, authority revisions and implementation fingerprints; it
+is not current frozen-target evidence. Existing finite/comparison claims remain
+independent, and the convenience API is application composition outside the
+operation result contract.
