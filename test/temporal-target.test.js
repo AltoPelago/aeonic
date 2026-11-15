@@ -20,18 +20,24 @@ test('temporal driver honors independent root overrides and provider cwd', () =>
     });
     const inherited = run(['--sut', 'adapter', '--capability-set', 'relations']);
     assert.equal(inherited.status, 0, inherited.stderr);
-    assert.deepEqual(JSON.parse(inherited.stdout), { manifest: null, specs_root: 'temporal', cwd: repository, sut: 'adapter', capability_set: 'relations' });
-    const explicit = run(['--cts-root', folder, '--specs-root', 'explicit', '--cwd', 'other']);
+    assert.deepEqual(JSON.parse(inherited.stdout), { manifest: join(folder, 'cts/aeonic-temporal-civil-date/v1/aeonic-temporal-civil-date-cts.v1.snapshot-0.1.json'), specs_root: 'temporal', cwd: repository, sut: 'adapter', capability_set: 'relations' });
+    const next = run(['--next']);
+    assert.equal(next.status, 0, next.stderr);
+    assert.equal(JSON.parse(next.stdout).manifest, join(folder, 'cts/aeonic-temporal-civil-date/v1/aeonic-temporal-civil-date-cts.v1.next.json'));
+    const explicit = run(['--cts-root', folder, '--specs-root', 'explicit', '--manifest', 'explicit.json', '--cwd', 'other']);
     assert.equal(explicit.status, 0, explicit.stderr);
+    assert.equal(JSON.parse(explicit.stdout).manifest, 'explicit.json');
     assert.equal(JSON.parse(explicit.stdout).specs_root, 'explicit');
     assert.equal(JSON.parse(explicit.stdout).cwd, 'other');
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
-test('temporal working record pins current implementation and all independent capability reports', () => {
+test('temporal frozen claim pins current implementation and all independent capability reports', () => {
   assert.equal(typeof evaluateTemporal, 'function');
-  const claim = JSON.parse(readFileSync('conformance/temporal-working.json', 'utf8'));
-  assert.equal(claim.stable_conformance_claim, false);
+  const claim = JSON.parse(readFileSync('conformance/temporal-claims.json', 'utf8'));
+  assert.equal(claim.stable_conformance_claim, true);
+  assert.equal(claim.target_status, 'immutable-local');
+  assert.equal(claim.specification_snapshot_id, 'aeonic-temporal-civil-date-specs-v1-snapshot-0.1');
   assert.deepEqual(claim.resource_limits, TEMPORAL_CIVIL_DATE_LIMITS);
   for (const [file, expected] of Object.entries(claim.implementation_files_sha256)) {
     assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), expected, file);
@@ -39,7 +45,7 @@ test('temporal working record pins current implementation and all independent ca
   for (const implementation of Object.values(claim.implementations)) {
     for (const [selection, path] of Object.entries(implementation.reports)) {
       const report = JSON.parse(readFileSync('conformance/' + path, 'utf8'));
-      assert.equal(report.status, 'passed'); assert.equal(report.semantic_execution, true); assert.equal(report.stable_conformance_claim, false);
+      assert.equal(report.status, 'passed'); assert.equal(report.semantic_execution, true); assert.equal(report.stable_conformance_claim, true);
       assert.deepEqual(report.failures, []);
       assert.deepEqual(report.capabilities, selection === 'all' ? ['calendar', 'relations'] : [selection]);
       assert.equal(report.sut_executions, { all: 296, relations: 171, calendar: 125 }[selection]);
