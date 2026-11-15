@@ -1,5 +1,6 @@
-import { LANES, ROUNDING_MODES, UNARY, composerRequestText, composerOutputPolicyText, fieldsForOperand, reusableValue, stableJson, displayNumber, displayTemporal } from './model.mjs';
+import { LANES, ROUNDING_MODES, UNARY, composerRequestText, composerOutputPolicyText, fieldsForOperand, reusableValue, stableJson, displayNumber, displayTemporal, describeRequest } from './model.mjs';
 import { EXAMPLES } from './examples.mjs';
+import { parseStrictJson, exceedsJsonDepth } from '../../src/json.js';
 
 const $ = id => document.getElementById(id);
 const state = { lane: 'comparison', mode: 'compose', jsonDirty: false, outputDirty: false, serial: 0, running: false, controller: null, value: null, runs: [] };
@@ -35,6 +36,26 @@ function composedText() { return composerRequestText(state.lane, formFields()); 
 function requestText() { return state.mode === 'json' ? $('request-json').value : composedText(); }
 function combined() { return ['finite', 'rational'].includes(state.lane) && $('result-mode').value === 'materialized'; }
 function outputText() { return state.mode === 'json' ? $('output-policy-json').value : composerOutputPolicyText(formFields()); }
+function updateDescription(composed) {
+  const text = state.mode === 'json' ? $('request-json').value : composed;
+  const bounded = (value, bytes, depth) => typeof value === 'string' && value.length <= bytes
+    && new TextEncoder().encode(value).length <= bytes && !exceedsJsonDepth(value, depth);
+  if (!bounded(text, 262144, 32)) {
+    $('operation-description').textContent = 'The current request is incomplete or exceeds the preview text/depth allowance.';
+    return;
+  }
+  try {
+    let output;
+    if (combined()) {
+      const value = outputText();
+      if (!bounded(value, 16384, 8)) throw new RangeError('Output policy preview allowance');
+      output = parseStrictJson(value);
+    }
+    $('operation-description').textContent = describeRequest(state.lane, parseStrictJson(text), output);
+  } catch {
+    $('operation-description').textContent = 'Request or output-policy JSON is incomplete or invalid. Complete it to describe the current operation.';
+  }
+}
 function updateForm() {
   const unary = UNARY.has($('operation').value), temporal = state.lane === 'temporal';
   $('right-operand').hidden = unary;
@@ -63,10 +84,12 @@ function updateForm() {
   $('temporal-count-field').hidden = !['shift', 'step'].includes($('operation').value);
   $('temporal-granularity-field').hidden = $('operation').value === 'shift';
   $('generated-output-policy').hidden = !combined(); $('output-policy-editor').hidden = !combined();
-  try { $('generated-request').textContent = composedText(); }
+  let composed;
+  try { composed = composedText(); $('generated-request').textContent = composed; }
   catch (error) { $('generated-request').textContent = error.message; }
   try { $('output-policy-preview').textContent = composerOutputPolicyText(formFields()); }
   catch (error) { $('output-policy-preview').textContent = error.message; }
+  updateDescription(composed);
   $('composer-form').hidden = state.mode !== 'compose'; $('json-input').hidden = state.mode !== 'json';
   $('compose-mode').setAttribute('aria-pressed', String(state.mode === 'compose'));
   $('json-mode').setAttribute('aria-pressed', String(state.mode === 'json'));
@@ -140,6 +163,7 @@ function loadExample(example) {
   $('increment-coefficient').value = rounding.increment?.coefficient ?? '1'; $('increment-exponent').value = rounding.increment?.exponent ?? '-2';
   $('rounding').value = rounding.rounding ?? 'half-even'; $('family').value = example.output?.family ?? policy.family ?? 'decimal'; $('zero-sign').value = example.output?.zeroSign ?? policy.zeroSign ?? 'positive';
   $('example-description').textContent = example.description;
+  $('example-title').textContent = example.title;
   $('example-list').replaceChildren(...EXAMPLES.filter(item => item.lane === state.lane).map(item => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'example-button'; button.textContent = item.title;
     button.setAttribute('aria-pressed', String(item.id === example.id));

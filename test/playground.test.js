@@ -7,7 +7,7 @@ import { request as httpRequest } from 'node:http';
 import { createPlaygroundServer } from '../scripts/playground.mjs';
 import { evaluateJavaScript, evaluatePython, PLAYGROUND_LIMITS, pythonStatus } from '../scripts/playground-evaluator.mjs';
 import { EXAMPLES } from '../tools/playground/examples.mjs';
-import { reusableValue, buildRequest, composerRequestText, composerOutputPolicyText, fieldsForOperand, stableJson } from '../tools/playground/model.mjs';
+import { reusableValue, buildRequest, composerRequestText, composerOutputPolicyText, fieldsForOperand, stableJson, describeRequest } from '../tools/playground/model.mjs';
 import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 
 const python = process.env.PYTHON || 'python3';
@@ -118,6 +118,9 @@ const post = (base, body, headers = {}) => fetch(base + '/api/evaluate', {
 
 test('local server aliases load one asset set and expose only allowlisted files', async t => {
   const base = await serverFor(t, { python });
+  const helper = await fetch(base + '/src/json.js');
+  assert.equal(helper.status, 200); assert.match(helper.headers.get('content-type'), /text\/javascript/u);
+  assert.match(await helper.text(), /export function parseStrictJson/u);
   for (const path of ['/', '/tools/playground/', '/tools/playground/index.html']) {
     const response = await fetch(base + path), html = await response.text(); assert.equal(response.status, 200);
     assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/u);
@@ -247,4 +250,44 @@ test('temporal HTTP runs both implementations and rejects numerical convenience 
   assert.equal(stableJson(data.runs[0].result), stableJson(data.runs[1].result));
   assert.deepEqual(data.runs[0].result.value.temporal.ranges, [{ start: '2024-03-01', end: '2024-03-29' }]);
   assert.equal((await post(base, { ...body, outputPolicyText: '{"family":"decimal"}' })).status, 400);
+});
+
+test('current descriptions follow edited operands and operations without predicting outcomes', () => {
+  const request = structuredClone(EXAMPLES.find(e => e.id === 'date-containment').request);
+  request.input.right.temporal.value = '2024-02-29';
+  const relation = describeRequest('temporal', request);
+  assert.match(relation, /Relate 2024- to 2024-02-29/u);
+  assert.doesNotMatch(relation, /January|2024-01-01|does not compare equal|contains 2024/u);
+  request.operation = 'compare';
+  assert.match(describeRequest('temporal', request), /chronologically.*indeterminate/u);
+  request.operation = 'equal';
+  assert.match(describeRequest('temporal', request), /same civil dates/u);
+  assert.equal(EXAMPLES.find(e => e.id === 'date-containment').request.input.right.temporal.value, '2024-01-01');
+});
+
+test('descriptions follow temporal/combined output policy and retain distinct operand types', () => {
+  const shift = structuredClone(EXAMPLES.find(e => e.id === 'date-month-shift').request);
+  shift.input.policy = { unit: 'eoy', count: '-2' };
+  assert.match(describeRequest('temporal', shift), /-2 end-relative year.*year-end/u);
+  const sum = EXAMPLES.find(e => e.id === 'combined-sum').request;
+  assert.match(describeRequest('finite', sum, { family: 'integer' }), /materialize in the integer family/u);
+  const third = EXAMPLES.find(e => e.id === 'combined-third');
+  assert.match(describeRequest('rational', third.request, third.output), /quantize.*half-even.*materialize.*decimal/u);
+  const mixed = describeRequest('comparison', EXAMPLES.find(e => e.id === 'mixed-domains').request);
+  assert.match(mixed, /number 1.*string "1"/u);
+  for (const example of EXAMPLES) {
+    const description = describeRequest(example.lane, example.request, example.output);
+    assert.doesNotMatch(description, /undefined|\[object Object\]|Complete the operation/u, example.id);
+  }
+});
+
+test('description labels remain bounded for large text and disconnected date sets', () => {
+  const left = { temporal: { category: 'civilDateSet', ranges: new Array(50000) }, history: 'clamping-declared' };
+  let reads = 0;
+  for (let i = 0; i < left.temporal.ranges.length; i++) Object.defineProperty(left.temporal.ranges, i, {
+    get() { reads++; return { start: '2024-03-01', end: '2024-03-02' }; },
+  });
+  const text = describeRequest('temporal', { operation: 'relate', input: { left, right: { temporal: { category: 'civilDate', value: '😀'.repeat(100000) } } } });
+  assert.equal(reads, 2); assert.ok(text.length < 600); assert.match(text, /50000 ranges/u);
+  assert.equal(describeRequest('temporal', { operation: 'missing' }), 'Complete the operation and operands to describe the current request.');
 });

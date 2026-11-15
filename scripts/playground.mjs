@@ -8,7 +8,9 @@ import { evaluateJavaScript, evaluatePython, PLAYGROUND_LIMITS, pythonStatus } f
 
 const assets = new Map(['index.html', 'app.mjs', 'model.mjs', 'examples.mjs', 'playground.css']
   .map(name => [`/tools/playground/${name}`, new URL(`../tools/playground/${name}`, import.meta.url)]));
-const types = { html: 'text/html', mjs: 'text/javascript', css: 'text/css' };
+// Only this pure helper is shared with the browser; the source directory stays closed.
+assets.set('/src/json.js', new URL('../src/json.js', import.meta.url));
+const types = { html: 'text/html', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css' };
 const headers = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
   'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
   'referrer-policy': 'no-referrer' };

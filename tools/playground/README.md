@@ -10,7 +10,7 @@ Open **http://127.0.0.1:4176/tools/playground/**. `--port 4180` selects another
 port; `--port 0` chooses a free port and prints its URL. There are no npm
 dependencies, build step, CDN assets or AEON checkout requirements.
 
-The three modes expose the existing capabilities independently:
+The four modes expose the existing capabilities independently:
 
 - **Comparison, snapshot 0.1:** numerical representation equality, exact large
   numbers, mixed-domain diagnostics, Boolean and symbol ordering, including
@@ -20,12 +20,19 @@ The three modes expose the existing capabilities independently:
 - **Rational & rounding, snapshot 0.2:** exact rational chaining and division,
   all seven explicit rounding modes, positive finite increment grids, separate
   approximation history/current evaluation, and exact materialization.
+- **Civil dates, mutable working contract:** exact date sets, symbolic relations,
+  calendar/EOM/EOY shifts, period stepping and exact date materialization.
 
 Choose an example, edit operands/policy, and press **Run operation** or
 **Cmd/Ctrl+Enter**. Input edits do not execute automatically. Request JSON mode
 sends its editor text verbatim to the text API, including duplicate keys and
 invalid configuration. Its draft is separate from the guided composer. The
 generated request and complete response remain inspectable and copyable.
+The description under **Your operation** follows the active operands, operation
+and output policy as you edit, including Request JSON mode. It describes the
+request without running it or predicting its result. The original explanation
+remains under **Starting example**. Invalid or oversized JSON drafts show a
+preview message instead of retaining a stale description.
 A preliminary composer budget bounds symbol-order preparation; encoded requests
 are checked before preview or transport. Browser text controls also cap input
 length independently of the UTF-8 request allowance.
@@ -71,8 +78,9 @@ exploration, not a replacement for shared CTS conformance. No value is reused
 automatically when either implementation fails or responses differ.
 
 The local development server binds **127.0.0.1 only**, serves an explicit asset
-allowlist and accepts same-origin JSON requests. It neither serves repository
-files nor accepts arbitrary scripts/executable paths through HTTP. Requests are
+allowlist, including the shared pure JSON preview helper, and accepts same-origin
+JSON requests. Arbitrary repository files and scripts/executable paths remain
+unavailable through HTTP. Requests are
 not saved to disk or sent to third-party services. Browser clipboard actions are
 explicit. The self-contained frontend follows the website/SANSA playground's
 light palette and panel pattern; no website assets or runtime code were copied.
