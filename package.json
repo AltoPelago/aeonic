@@ -32,7 +32,9 @@
     "cts:rational-arithmetic:next": "python3 scripts/run-rational-arithmetic-cts.py --next --sut \"node scripts/rational-arithmetic-cts-adapter.mjs\"",
     "cts:rational-arithmetic:python:next": "python3 scripts/run-rational-arithmetic-cts.py --next --sut \"python3 implementations/python/rational_arithmetic.py\"",
     "cts:temporal": "python3 scripts/run-temporal-civil-date-cts.py --sut \"node scripts/temporal-civil-date-cts-adapter.mjs\"",
-    "cts:temporal:python": "python3 scripts/run-temporal-civil-date-cts.py --sut \"python3 implementations/python/temporal_civil_date.py\""
+    "cts:temporal:python": "python3 scripts/run-temporal-civil-date-cts.py --sut \"python3 implementations/python/temporal_civil_date.py\"",
+    "cts:temporal:next": "python3 scripts/run-temporal-civil-date-cts.py --sut \"node scripts/temporal-civil-date-cts-adapter.mjs\" --next",
+    "cts:temporal:python:next": "python3 scripts/run-temporal-civil-date-cts.py --sut \"python3 implementations/python/temporal_civil_date.py\" --next"
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

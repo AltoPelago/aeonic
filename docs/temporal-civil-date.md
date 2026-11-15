@@ -1,11 +1,11 @@
 # Civil-date operations
 
-Working implementation of the mutable civil-date contract. Select
+Implementation of civil-date snapshot 0.1. Select
 `aeonic.operations.temporal.civil-date.v1` explicitly through policy or context.
 The JavaScript and independent Python APIs support two complete capabilities:
 relations (`equal`, `compare`, `relate`) and calendar operations (`shift`, `step`,
-`materialize`). This delivery is development conformance evidence; it does not
-create an immutable temporal snapshot or package release.
+`materialize`). The claim and semantic reports pin the immutable specification
+and CTS snapshot; package publication remains separate.
 
 ```js
 import { evaluateTemporal, TEMPORAL_CIVIL_DATE_PROFILE as profile }
@@ -113,14 +113,19 @@ operation; applications manage whole-chain and machine budgets.
 
 ## Verification and playground
 
-`npm run cts:temporal` and `npm run cts:temporal:python` run the **mutable** target.
+`npm run cts:temporal` and `npm run cts:temporal:python` run **immutable snapshot 0.1** by default. Their `:next` variants select mutable
+0.2 explicitly and cannot establish stable conformance.
 Set `AEONIC_CTS_ROOT` and `AEONIC_TEMPORAL_SPECS_ROOT` (or pass wrapper root flags)
 to select checkouts. `--capability-set relations|calendar|all` selects a complete
 CTS claim; the SUT adapter's same-named flag independently restricts provider
 availability. No per-case semantic exclusions exist. Source and CTS commits,
-artifact/implementation fingerprints and working reports are in
-`conformance/temporal-working.json`. Frozen numerical/comparison claims remain
-separate.
+artifact/implementation fingerprints and frozen reports are in
+`conformance/temporal-claims.json`. Each combined pass executes 296 calls and
+310 assertions; restricted Relations and Calendar providers independently pass
+171/185 and 125/125. Artifact-only checks do not establish conformance. Historical
+`temporal-working.json` and its reports retain their original revisions and
+fingerprints, rather than being rewritten as current evidence. Numerical and
+comparison claims remain separate.
 
 `python3 scripts/calibrate-temporal-civil-date-capacity.py --sut 'node
 scripts/temporal-civil-date-cts-adapter.mjs'` runs 18 independent capacity probes.

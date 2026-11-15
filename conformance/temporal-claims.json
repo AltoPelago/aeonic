@@ -1,0 +1,90 @@
+{
+  "verified_on": "2026-11-15",
+  "target": "aeonic-temporal-civil-date-cts-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "profile": "aeonic.operations.temporal.civil-date.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.CivilDate.Relations",
+    "Aeonic.Operations.Temporal.CivilDate.Calendar"
+  ],
+  "specification_commit": "279a7679d654dbf135296650e25038ca5bd5b037",
+  "cts_commit": "ef2e940e0769f3aba7ca4cc784a3d0ec46fe250f",
+  "artifact_sha256": {
+    "manifest_sha256": "a4492f02990fe915cbf6eacf571c85cd5c79412e52ee97cef532904c616c47f3",
+    "runner_sha256": "51365d57a3060357fcfabdc9345a96188659d5acdd96e72410b066ca00ba18cd",
+    "specification_source_sha256": "3bd2ddebc945fc0ddc2f2fcc9f993d7b88ba0ec8cf55f78ac34036ab8c1fbfc8",
+    "specification_schema_sha256": "34f516c6a131c886f9482bf703020b193ed205de6eb7f66136e22d3447a7fd93"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 16384,
+    "maxRequestDepth": 32,
+    "maxInputRanges": 128,
+    "maxCountCharacters": 32,
+    "maxOutputRanges": 128,
+    "maxCalendarWork": 4096,
+    "maxOutputCharacters": 10,
+    "maxResultBytes": 16384
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "v24.22.2",
+      "reports": {
+        "all": "results/temporal-javascript-all-snapshot-0.1.json",
+        "relations": "results/temporal-javascript-relations-snapshot-0.1.json",
+        "calendar": "results/temporal-javascript-calendar-snapshot-0.1.json"
+      },
+      "capacity_report": "results/temporal-javascript-snapshot-0.1-capacity.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "reports": {
+        "all": "results/temporal-python39-all-snapshot-0.1.json",
+        "relations": "results/temporal-python39-relations-snapshot-0.1.json",
+        "calendar": "results/temporal-python39-calendar-snapshot-0.1.json"
+      },
+      "capacity_report": "results/temporal-python39-snapshot-0.1-capacity.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "reports": {
+        "all": "results/temporal-python314-all-snapshot-0.1.json",
+        "relations": "results/temporal-python314-relations-snapshot-0.1.json",
+        "calendar": "results/temporal-python314-calendar-snapshot-0.1.json"
+      },
+      "capacity_report": "results/temporal-python314-snapshot-0.1-capacity.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-civil-date.js": "69fe28bc4ce2922739a4a7362652832be58e5399e592cc2f5e62549e0d5b897f",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf",
+    "implementations/python/temporal_civil_date.py": "57c93fafe5a19a0d8bc3505c092e9942fd93daaa270884953cfd21da308fc196",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/temporal-civil-date-cts-adapter.mjs": "0af7d1f53d5af4643553b15bc4398b36dc2f87d8b45635e010ca33cd2eb096f7",
+    "scripts/run-temporal-civil-date-cts.py": "5e685061c9fb3670e78a472c48ee059ee7764419a989e4fd60d11310d1373dd4",
+    "scripts/calibrate-temporal-civil-date-capacity.py": "f07262a4520608a693a00837a6118a2b92f58241bdc2135d16db33061f48fa76",
+    "package.json": "68f648cf84da0bb17f146e66ad9cc47b34d99827165bc7a111178531c5046ad4"
+  },
+  "verification_limits": [
+    "Each frozen combined report passes 181 operation cases, two actual-result chains and one law group: 296 SUT executions / 310 assertions. Artifact-only checks, mutable runs and failures cannot establish this claim.",
+    "Each provider capability is also restricted and tested independently: relations171executions/185assertions; calendar125/125. Claim selection and trusted provider availability remain separate.",
+    "18independent native-capacity probes per runtime isolate8dimensions with recorded companion limits. Count32is admitted before domain rejection; materialized dates have at most10characters. No Cartesian-product or machine-resource guarantee.",
+    "JavaScript Node24.22.2, Python3.9.6and3.14.3 were verified locally. Node20/Python3.9 matrix is hosted CI evidence, recorded separately after it runs.",
+    "Native custom accessors/proxies/container subclasses and eager key enumeration, full STDIO framing, process/transport/heap and whole-chain allowances are separate boundaries. No timezone/WTC/database/calendar authority resolver.",
+    "Report executable paths and cwd normalized for portability; all numerical/symbolic outcomes, limits, metadata, assertions and fingerprints retained.",
+    "Existing comparison, finite and rational snapshot source/bindings and claims remain separate. Playground/composer and explicit chaining are application tooling outside immutable numerical contracts.",
+    "Historical temporal-working.json and its reports preserve the original mutable 0.1 target, dependency revisions and implementation fingerprints. Current mutable next advances to 0.2; historical records are not current conformance evidence."
+  ],
+  "publication": "Local immutable snapshot adoption; no package or GitHub release",
+  "specification_snapshot_id": "aeonic-temporal-civil-date-specs-v1-snapshot-0.1"
+}
