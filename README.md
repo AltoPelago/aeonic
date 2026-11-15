@@ -11,8 +11,8 @@ Try the implemented operations in the [local source playground](tools/playground
 npm run playground
 ```
 
-Open **http://127.0.0.1:4176/tools/playground/**. Comparison, finite arithmetic and
-rational/rounding modes include examples, guided operands, exact JSON requests,
+Open **http://127.0.0.1:4176/tools/playground/**. Comparison, finite arithmetic,
+rational/rounding and civil-date modes include examples, guided operands, exact JSON requests,
 diagnostics and direct result reuse. JavaScript runs from this checkout; optional
 Python comparison uses its independent standard-library implementation. No build
 or package installation is required. Snapshot and working targets stay distinct.
@@ -26,8 +26,10 @@ preservation. Its frozen snapshot claim is independent of comparison.
 A separate, explicitly selected [rational arithmetic profile](docs/rational-arithmetic.md)
 adds exact division, rational chaining and seven quantization modes through
 `@altopelago/aeonic/rational-arithmetic`. Its [snapshot 0.2 claim](conformance/rational-claims.json)
-is independent of comparison and finite arithmetic; the finite default is unchanged. Radix and temporal
-arithmetic remain deferred.
+is independent of comparison and finite arithmetic; the finite default is unchanged.
+Radix arithmetic remains deferred. Civil-date arithmetic is available through the
+separate [temporal profile](docs/temporal-civil-date.md); clock, timezone and WTC
+arithmetic remain outside its first scope.
 
 ```js
 import { evaluateArithmetic } from './src/arithmetic.js';
@@ -182,10 +184,12 @@ commit `8322fecd90d941bf1a5eced2d983b8354e0aa1f9` and CTS commit
 replace a frozen-snapshot failure. Configure the snapshot jobs as required
 checks when enabling branch protection.
 
-A separate advisory job reads the specification and CTS `main` branches and
-checks both implementations against `.next`. The coordinated specification and
-CTS changes have merged, and the first post-merge run passed. Its results never
-establish a 0.1 claim.
+The comparison advisory job reads CTS `main` and checks both implementations
+against `.next`, using specification commit
+`d4801c7e4814af1ef6e51951c0af3f3d429f04fb` to match that manifest’s source and
+schema fingerprints. Update this source pin together with the mutable manifest.
+The original coordinated comparison delivery’s first post-merge run passed;
+that result remains historical evidence. Advisory results never establish a 0.1 claim.
 The workflow runs on pushes to `main`, pull requests, and manual dispatch.
 
 ## SANSA compatibility audit
@@ -222,3 +226,18 @@ select the mutable 0.3 development target; a separate advisory job cannot replac
 snapshot failures. Historical mutable reports remain historical, not current
 conformance. No package release, consumer adoption, profile default or convenience
 API result contract is introduced by snapshot adoption.
+
+
+## Civil-date operations (mutable working contract)
+
+JavaScript and independent Python APIs support exact civil-date set relations and
+calendar shifting, period stepping and materialization. Select the civil-date
+profile explicitly; reduced dates retain their precise possible dates when
+chained. See [the temporal API](docs/temporal-civil-date.md) and
+[working verification record](conformance/temporal-working.json).
+
+The local playground now includes **Civil dates** with 12 examples and complete
+bundle reuse. Numerical/comparison snapshot claims remain separate; temporal
+conformance currently targets the mutable working contract rather than a frozen
+snapshot. Run `npm run cts:temporal` or `npm run cts:temporal:python`, with the
+matching CTS/specs roots selected when working outside the primary layout.

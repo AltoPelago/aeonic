@@ -92,3 +92,13 @@ Comparison/finite snapshot 0.1 and rational snapshot 0.2 claims remain separate.
 The convenience API is application composition; the playground
 introduces no expression grammar, AEON fraction literal, package release or
 specification lifecycle promotion.
+
+
+Civil dates use the mutable civil-date profile, explicitly selected in each
+request. Twelve examples cover precise date-wise shifts versus whole-period
+steps, EOM/EOY, clamping history, exact materialization and symbolic relations.
+The composer accepts inclusive ranges one per line (`start / end`), preserving
+origin/history during reuse. A containing display never widens the stored set.
+Numerical combined output controls are unavailable for this lane. Compare both
+runtimes to check complete responses; diagnostics and relation symbols have no
+reusable date bundle. See [the temporal API](../../docs/temporal-civil-date.md).

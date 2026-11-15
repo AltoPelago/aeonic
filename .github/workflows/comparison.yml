@@ -73,7 +73,9 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: main
+          # Match the source/schema fingerprints in the current comparison next target.
+          # CTS still tracks main; update this source pin with its manifest.
+          ref: d4801c7e4814af1ef6e51951c0af3f3d429f04fb
           path: aeonite-org/aeonite-specs
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:

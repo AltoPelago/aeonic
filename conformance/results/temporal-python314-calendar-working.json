@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "target": "aeonic-temporal-civil-date-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "semantic_execution": true,
+  "capabilities": [
+    "calendar"
+  ],
+  "excluded_unclaimed_capability_cases": 62,
+  "operation_cases": 121,
+  "chains": 1,
+  "law_groups": 0,
+  "sut_executions": 125,
+  "assertions": 125,
+  "manifest_sha256": "955b5b1ee5389190b3361c40c77b2f97f606a38ae54a13d2422543a119e4334e",
+  "runner_sha256": "08728a1d0c22e30beb3a8c36a02c7c565a83142b2e3dba0069e82013c1581a17",
+  "specification_source_sha256": "1daa5f02c00b4616f6b4c923c4c1d91d373d5eb6cb800243d2a7607fb978fe83",
+  "specification_schema_sha256": "716c72d3a688dbd4c2f7fbf888b30bc45788b995d3c3f930e7c5afa06cb1305f",
+  "helper_hashes": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 16384,
+    "maxRequestDepth": 32,
+    "maxInputRanges": 128,
+    "maxCountCharacters": 32,
+    "maxOutputRanges": 128,
+    "maxCalendarWork": 4096,
+    "maxOutputCharacters": 10,
+    "maxResultBytes": 16384
+  },
+  "sut": "python3 implementations/python/temporal_civil_date.py --capability-set calendar",
+  "cwd": ".",
+  "failures": []
+}
