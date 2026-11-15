@@ -20,7 +20,8 @@ export function temporalBundle(fields) {
     : { category: 'civilDateSet', ranges: fields.ranges === '' ? [] : fields.ranges.split('\n').map(line => {
       const pair = line.split(' / '); return { start: pair[0], end: pair.length === 2 ? pair[1] : '' };
     }) };
-  return { temporal, history: fields.history, ...(fields.originGranularity ? { originGranularity: fields.originGranularity } : {}) };
+  const originGranularity = fields.originGranularity || (fields.category === 'civilDateSet' ? 'undeclared' : undefined);
+  return { temporal, history: fields.history, ...(originGranularity ? { originGranularity } : {}) };
 }
 export function bundle(fields) { return { number: descriptor(fields), history: fields.history }; }
 export function outputPolicy(fields) {
@@ -126,4 +127,88 @@ export function displayTemporal(temporal) {
   if (temporal.category === 'civilDate') return temporal.value;
   return temporal.ranges.slice(0, 4).map(r => r.start === r.end ? r.start : r.start + ' … ' + r.end).join(' ∪ ')
     + (temporal.ranges.length > 4 ? ` … (${temporal.ranges.length} ranges)` : '');
+}
+
+// Describe the requested calculation, without evaluating it or predicting a
+// result. Bound each label and visit only two ranges even for large drafts.
+function brief(value, fallback = 'unspecified', maximum = 80) {
+  if (typeof value !== 'string' || !value.length) return fallback;
+  let result = '', count = 0;
+  for (const character of value) {
+    if (count++ === maximum) return result + '…';
+    result += character;
+  }
+  return result;
+}
+function operandDescription(lane, operand, fallback) {
+  const value = lane === 'comparison' ? operand : lane === 'temporal' ? operand?.temporal : operand?.number;
+  if (!value || typeof value !== 'object') return fallback;
+  switch (value.category) {
+    case 'civilDate': return brief(value.value, fallback);
+    case 'civilDateSet': {
+      if (!Array.isArray(value.ranges)) return 'date-set operand';
+      const labels = value.ranges.slice(0, 2).map(range => range?.start === range?.end && typeof range?.start === 'string'
+        ? brief(range.start) : `${brief(range?.start, 'start')}–${brief(range?.end, 'end')}`);
+      return `date set [${labels.join('; ')}${value.ranges.length > 2 ? '; …' : ''}] (${value.ranges.length} ranges)`;
+    }
+    case 'finiteNumber': return `number ${brief(value.value, 'operand')}`;
+    case 'string': return `string ${JSON.stringify(brief(value.value, ''))}`;
+    case 'symbol': return `symbol ${JSON.stringify(brief(value.value, ''))}`;
+    case 'boolean': return typeof value.value === 'boolean' ? String(value.value) : 'Boolean operand';
+    case 'exactNumber':
+    case 'exactRational': return `${brief(value.coefficient, 'coefficient')} × 10^${brief(value.exponent, 'exponent')}`
+      + (value.category === 'exactRational' ? ` / ${brief(value.denominator, 'denominator')}` : '');
+    default: return fallback;
+  }
+}
+function incrementDescription(value) {
+  return value?.category === 'exactNumber'
+    ? `${brief(value.coefficient, 'coefficient')} × 10^${brief(value.exponent, 'exponent')}` : 'the selected increment';
+}
+export function describeRequest(lane, request, outputPolicy) {
+  const operation = request?.operation, input = request?.input;
+  if (!LANES[lane]?.operations?.includes(operation) || !input || typeof input !== 'object' || Array.isArray(input)) {
+    return 'Complete the operation and operands to describe the current request.';
+  }
+  const policy = input.policy ?? {};
+  const left = operandDescription(lane, UNARY.has(operation) ? input.value : input.left, 'the left operand');
+  const right = operandDescription(lane, input.right, 'the right operand');
+  let text;
+  if (lane === 'temporal') {
+    const count = brief(policy.count, 'the selected count'), grain = brief(policy.granularity, 'selected period');
+    if (operation === 'relate') text = `Relate ${left} to ${right} as exact date sets. Reports equality, containment, overlap or disjointness.`;
+    else if (operation === 'equal') text = `Test whether ${left} and ${right} cover the same civil dates. Representation and declared history do not determine date-set equality.`;
+    else if (operation === 'compare') text = `Compare ${left} with ${right} chronologically. Overlapping or interleaved date sets can produce |indeterminate|.`;
+    else if (operation === 'materialize') text = `Materialize ${left} as one complete ${grain}. Exact coverage is required; a containing period is not a substitute.`;
+    else if (operation === 'step') text = `Step ${left} by ${count} ${grain} period(s). The input must cover one complete selected period; stepping produces the complete target period.`;
+    else {
+      const units = { day: 'calendar day(s)', month: 'calendar month(s)', year: 'calendar year(s)', eom: 'end-relative month(s) (EOM)', eoy: 'end-relative year(s) (EOY)' };
+      const unit = typeof policy.unit === 'string' && Object.hasOwn(units, policy.unit) ? units[policy.unit] : 'selected unit(s)';
+      const rule = policy.unit === 'eom' ? 'Preserve distance from month-end, clamping at the period start when needed.'
+        : policy.unit === 'eoy' ? 'Preserve distance from year-end, clamping at the period start when needed.'
+          : 'Apply the rule to every possible date; a direct multi-unit shift clamps once.';
+      text = `Shift ${left} by ${count} ${unit}. ${rule}`;
+    }
+  } else if (lane === 'comparison') {
+    const method = policy.symbols?.mode === 'declared-order' ? 'the declared symbol order' : 'the configured comparison policy';
+    text = operation === 'equal' ? `Test equality between ${left} and ${right} using ${method}.`
+      : `Compare ${left} with ${right} using ${method}.`;
+  } else {
+    if (operation === 'add') text = `Add ${left} and ${right} exactly.`;
+    else if (operation === 'subtract') text = `Subtract ${right} from ${left} exactly.`;
+    else if (operation === 'multiply') text = `Multiply ${left} by ${right} exactly.`;
+    else if (operation === 'divide') text = `Divide ${left} by ${right}, retaining an exact derived result when successful.`;
+    else if (operation === 'quantize') text = `Quantize ${left} to multiples of ${incrementDescription(policy.increment)} using ${brief(policy.rounding, 'the selected rounding mode')}.`;
+    else text = `Materialize ${left} as an AEON Number in the ${brief(policy.family, 'selected')} family. Exact representation is required.`;
+    if (outputPolicy !== undefined) {
+      if (outputPolicy?.quantize) text += ` Then quantize to multiples of ${incrementDescription(outputPolicy.quantize.increment)} using ${brief(outputPolicy.quantize.rounding, 'the selected rounding mode')}.`;
+      text += ` Then materialize in the ${brief(outputPolicy?.family, 'selected')} family.`;
+    }
+  }
+  const operands = UNARY.has(operation) ? [input.value] : [input.left, input.right];
+  if (operands.some(value => value?.history === 'clamping-declared')) text += ' Declared clamping history is retained.';
+  if (operands.some(value => value?.history === 'approximation-declared')) text += ' Declared approximation history is retained.';
+  const zeroSign = outputPolicy?.zeroSign ?? (operation === 'materialize' && lane !== 'temporal' ? policy.zeroSign : undefined);
+  if (zeroSign === 'negative') text += ' Use negative zero when the exact output value is zero.';
+  return text;
 }

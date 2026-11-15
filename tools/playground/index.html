@@ -45,7 +45,10 @@
             <button type="button" id="json-mode" aria-pressed="false">Request JSON</button>
           </div>
         </div>
-        <p id="example-description" class="description"></p>
+        <p id="operation-description" class="description" aria-live="polite"></p>
+        <details class="request-preview"><summary>Starting example: <span id="example-title"></span></summary>
+          <p id="example-description" class="description"></p>
+        </details>
         <div id="result-mode-field" hidden>
           <label for="result-mode">Result mode <select id="result-mode"><option value="exact">Exact result · separate materialization</option><option value="materialized">Calculate and materialize · one call</option></select></label>
           <label id="output-quantize-field" class="checkbox-label" hidden><input id="output-quantize" type="checkbox"> Quantize before Number output (explicit rounding)</label>
