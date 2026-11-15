@@ -252,6 +252,29 @@ test('temporal HTTP runs both implementations and rejects numerical convenience 
   assert.equal((await post(base, { ...body, outputPolicyText: '{"family":"decimal"}' })).status, 400);
 });
 
+test('range composer defaults to undeclared origin while preserving explicit and reused origins', async () => {
+  const fields = { operation: 'relate', left: { category: 'civilDate', value: '2024-', history: 'none-declared', originGranularity: '' },
+    right: { category: 'civilDateSet', ranges: '2025-01-29 / 2025-03-29', history: 'none-declared', originGranularity: '' } };
+  const request = buildRequest('temporal', fields);
+  assert.equal(request.input.right.originGranularity, 'undeclared');
+  assert.equal(Object.hasOwn(request.input.left, 'originGranularity'), false);
+  for (const origin of ['day', 'month', 'year', 'undeclared']) {
+    const explicit = buildRequest('temporal', { ...fields, right: { ...fields.right, originGranularity: origin } });
+    assert.equal(explicit.input.right.originGranularity, origin);
+    const reused = fieldsForOperand(explicit.input.right);
+    assert.equal(buildRequest('temporal', { ...fields, right: reused }).input.right.originGranularity, origin);
+  }
+  for (const run of [evaluateJavaScript('temporal', JSON.stringify(request)), evaluatePython('temporal', JSON.stringify(request), python)]) {
+    const actual = await run; assert.equal(actual.status, 'completed');
+    assert.equal(actual.result.value.value, 'disjoint');
+  }
+  // The composer default does not repair malformed verbatim JSON requests.
+  delete request.input.right.originGranularity;
+  const invalid = await evaluateJavaScript('temporal', JSON.stringify(request));
+  assert.equal(invalid.result.reason, 'invalid_operand');
+  assert.equal(invalid.result.context.path, '/input/right/originGranularity');
+});
+
 test('current descriptions follow edited operands and operations without predicting outcomes', () => {
   const request = structuredClone(EXAMPLES.find(e => e.id === 'date-containment').request);
   request.input.right.temporal.value = '2024-02-29';

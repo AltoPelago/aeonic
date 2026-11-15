@@ -68,6 +68,15 @@ function updateForm() {
     box.querySelector('[data-field=denominator]').hidden = category !== 'exactRational';
     box.querySelector('[data-field=ranges]').hidden = category !== 'civilDateSet';
     box.querySelector('[data-field=origin]').hidden = !temporal;
+    const origin = box.querySelector('[name=originGranularity]'), selectedOrigin = origin.value;
+    const infer = origin.querySelector('option[value=""]');
+    if (category === 'civilDateSet') {
+      infer?.remove();
+      origin.value = selectedOrigin || 'undeclared';
+    } else if (!infer) {
+      origin.prepend(new Option('Infer from authored date', ''));
+      origin.value = selectedOrigin;
+    }
     box.querySelector('.history-label').textContent = temporal ? 'Prior clamping' : 'Prior approximation';
     box.querySelector('[data-field=history]').hidden = state.lane === 'comparison';
     box.querySelector('.reuse').hidden = state.lane === 'comparison';

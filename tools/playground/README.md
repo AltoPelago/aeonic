@@ -106,7 +106,10 @@ Civil dates use the mutable civil-date profile, explicitly selected in each
 request. Twelve examples cover precise date-wise shifts versus whole-period
 steps, EOM/EOY, clamping history, exact materialization and symbolic relations.
 The composer accepts inclusive ranges one per line (`start / end`), preserving
-origin/history during reuse. A containing display never widens the stored set.
+origin/history during reuse. Exact ranges default to **Undeclared** origin and
+offer explicit day/month/year origins; **Infer from authored date** is available
+only for authored dates. Existing explicit or reused origins are retained.
+A containing display never widens the stored set.
 Numerical combined output controls are unavailable for this lane. Compare both
 runtimes to check complete responses; diagnostics and relation symbols have no
 reusable date bundle. See [the temporal API](../../docs/temporal-civil-date.md).

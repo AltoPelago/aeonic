@@ -20,7 +20,8 @@ export function temporalBundle(fields) {
     : { category: 'civilDateSet', ranges: fields.ranges === '' ? [] : fields.ranges.split('\n').map(line => {
       const pair = line.split(' / '); return { start: pair[0], end: pair.length === 2 ? pair[1] : '' };
     }) };
-  return { temporal, history: fields.history, ...(fields.originGranularity ? { originGranularity: fields.originGranularity } : {}) };
+  const originGranularity = fields.originGranularity || (fields.category === 'civilDateSet' ? 'undeclared' : undefined);
+  return { temporal, history: fields.history, ...(originGranularity ? { originGranularity } : {}) };
 }
 export function bundle(fields) { return { number: descriptor(fields), history: fields.history }; }
 export function outputPolicy(fields) {
