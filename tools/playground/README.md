@@ -20,7 +20,7 @@ The four modes expose the existing capabilities independently:
 - **Rational & rounding, snapshot 0.2:** exact rational chaining and division,
   all seven explicit rounding modes, positive finite increment grids, separate
   approximation history/current evaluation, and exact materialization.
-- **Civil dates, mutable working contract:** exact date sets, symbolic relations,
+- **Civil dates, snapshot 0.1:** exact date sets, symbolic relations,
   calendar/EOM/EOY shifts, period stepping and exact date materialization.
 
 Choose an example, edit operands/policy, and press **Run operation** or
@@ -102,8 +102,10 @@ introduces no expression grammar, AEON fraction literal, package release or
 specification lifecycle promotion.
 
 
-Civil dates use the mutable civil-date profile, explicitly selected in each
-request. Twelve examples cover precise date-wise shifts versus whole-period
+Civil dates implement immutable snapshot 0.1 with the civil-date profile
+explicitly selected in each request. `cts:temporal:next` and
+`cts:temporal:python:next` select the separate mutable 0.2 verification target;
+its runs cannot establish a stable conformance claim. Twelve examples cover precise date-wise shifts versus whole-period
 steps, EOM/EOY, clamping history, exact materialization and symbolic relations.
 The composer accepts inclusive ranges one per line (`start / end`), preserving
 origin/history during reuse. Exact ranges default to **Undeclared** origin and
