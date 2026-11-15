@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "target": "aeonic-temporal-civil-datetime-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "semantic_execution": true,
+  "capabilities": [
+    "arithmetic",
+    "relations"
+  ],
+  "excluded_unclaimed_capability_cases": 0,
+  "operation_cases": 140,
+  "chains": 4,
+  "law_groups": 1,
+  "sut_executions": 341,
+  "assertions": 366,
+  "manifest_sha256": "91f0964aa99b078b9594e6aa3032aa311538aaf0b6bee5f0fe77c3ae7fbe7b6a",
+  "runner_sha256": "5a5f9e4679c21bac496f3da35fc09fee388af17771d4f384400b2a79b364776d",
+  "specification_source_sha256": "cc50db9762324160b40e6644c909b45f9747ad7d51801cdc4a4aa48199f9d3b9",
+  "specification_schema_sha256": "504177df460e4b2b39c53c5a1113224669c85a778f5796e5f9384051ace10a98",
+  "helper_hashes": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "2d2e9ac1be22d3e70b56f46ee7166f2f6104e20398888aa1e292a365d790859f"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 512,
+    "maxIntermediatePieces": 4096,
+    "maxOutputPieces": 512,
+    "maxWork": 16384,
+    "maxFractionDigits": 256,
+    "maxCountCharacters": 32,
+    "maxNumericCharacters": 4096,
+    "maxCoefficientDigits": 1024,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096,
+    "maxOutputCharacters": 1024,
+    "maxResultBytes": 131072
+  },
+  "sut": "python3 implementations/python/temporal_civil_datetime.py",
+  "cwd": ".",
+  "failures": []
+}

@@ -1,0 +1,95 @@
+{
+  "verified_on": "2026-11-16",
+  "target": "aeonic-temporal-civil-datetime-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "profile": "aeonic.operations.temporal.civil-datetime.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.CivilDateTime.Relations",
+    "Aeonic.Operations.Temporal.CivilDateTime.Arithmetic"
+  ],
+  "specification_commit": "4932f7f8a0df08eed730f559b9c43b69e06f25b2",
+  "cts_commit": "5f474b7a18b0dd211a329022252ce56f0f17e566",
+  "artifact_sha256": {
+    "manifest_sha256": "91f0964aa99b078b9594e6aa3032aa311538aaf0b6bee5f0fe77c3ae7fbe7b6a",
+    "runner_sha256": "5a5f9e4679c21bac496f3da35fc09fee388af17771d4f384400b2a79b364776d",
+    "specification_source_sha256": "cc50db9762324160b40e6644c909b45f9747ad7d51801cdc4a4aa48199f9d3b9",
+    "specification_schema_sha256": "504177df460e4b2b39c53c5a1113224669c85a778f5796e5f9384051ace10a98"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "2d2e9ac1be22d3e70b56f46ee7166f2f6104e20398888aa1e292a365d790859f"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 512,
+    "maxIntermediatePieces": 4096,
+    "maxOutputPieces": 512,
+    "maxWork": 16384,
+    "maxFractionDigits": 256,
+    "maxCountCharacters": 32,
+    "maxNumericCharacters": 4096,
+    "maxCoefficientDigits": 1024,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096,
+    "maxOutputCharacters": 1024,
+    "maxResultBytes": 131072
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "v24.22.2",
+      "reports": {
+        "all": "results/datetime-javascript-all-working.json",
+        "relations": "results/datetime-javascript-relations-working.json",
+        "arithmetic": "results/datetime-javascript-arithmetic-working.json"
+      },
+      "capacity_report": "results/datetime-javascript-capacity.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "reports": {
+        "all": "results/datetime-python39-all-working.json",
+        "relations": "results/datetime-python39-relations-working.json",
+        "arithmetic": "results/datetime-python39-arithmetic-working.json"
+      },
+      "capacity_report": "results/datetime-python39-capacity.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "reports": {
+        "all": "results/datetime-python314-all-working.json",
+        "relations": "results/datetime-python314-relations-working.json",
+        "arithmetic": "results/datetime-python314-arithmetic-working.json"
+      },
+      "capacity_report": "results/datetime-python314-capacity.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-civil-datetime.js": "5652761d09e9531103b76a31a207ed63135c2ec1fc6683c4bc94a4f8af67f366",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/temporal_civil_datetime.py": "50a4767960e89ad05644d8dc88aa8aa07338a092452846513bedb2e3b32c4c16",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/temporal-civil-datetime-cts-adapter.mjs": "06b2758ce409914660a7ad4b8c876ede4ff282a7680c73a29166502ccc41b2eb",
+    "scripts/run-temporal-civil-datetime-cts.py": "36e72af24e46eb2aa9d448d80b15768e48ca5d338e7a4832c84a66847174b0c3",
+    "scripts/calibrate-temporal-civil-datetime-capacity.py": "c89aec785a3ca93c328e7f4e645fa78f92d0300133fb21289700f7a7c01fec23",
+    "package.json": "f08632172f31369672890235fa5566b1bfa056d1d1642e28d668372d9d73b063"
+  },
+  "verification_limits": [
+    "Mutable working target only; no immutable date-time recognition or stable snapshot claim. Each combined report executes 140 operation cases, four actual-result chains and one law group: 341 SUT executions / 366 assertions.",
+    "Provider and claimed capability subsets are independently restricted: relations 229 executions / 254 assertions; arithmetic 110 / 110. No semantic case opt-outs in a claimed capability.",
+    "32 native-capacity probes per runtime isolate all 15 default dimensions using recorded companion limits, including negative controls and exact envelope byte boundaries. No Cartesian-product, process, heap or whole-chain guarantee.",
+    "Local JavaScript Node 24.22.2 and Python 3.9.6 / 3.14.3 verification. Node 20 / Python 3.9 and Node 24 / Python 3.14 hosted workflow evidence remains separate.",
+    "Logical text and JSON graph admission are bounded before semantic conversion. Eager object-key inventory, native custom accessors/proxies, framing, processes and host transport allowances are separate boundaries.",
+    "Playground request preparation, description and exact-result reuse are application tooling, separate from semantic CTS. Browser verification includes midnight carry, reduced-date windows, inference removal on derived sets and diagnostic-only exact materialization.",
+    "Executable paths and cwd are normalized in reports for portability. Existing comparison, numerical and civil-date snapshot engines and defaults remain separate. No timezone, WTC or external resolver.",
+    "The pinned specification revision predates caption-only edits so source bytes match the mutable CTS manifest exactly."
+  ]
+}

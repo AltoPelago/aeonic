@@ -10,7 +10,8 @@
     "./arithmetic": "./src/arithmetic.js",
     "./rational-arithmetic": "./src/rational-arithmetic.js",
     "./convenience": "./src/convenience.js",
-    "./temporal-civil-date": "./src/temporal-civil-date.js"
+    "./temporal-civil-date": "./src/temporal-civil-date.js",
+    "./temporal-civil-datetime": "./src/temporal-civil-datetime.js"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -34,7 +35,9 @@
     "cts:temporal": "python3 scripts/run-temporal-civil-date-cts.py --sut \"node scripts/temporal-civil-date-cts-adapter.mjs\"",
     "cts:temporal:python": "python3 scripts/run-temporal-civil-date-cts.py --sut \"python3 implementations/python/temporal_civil_date.py\"",
     "cts:temporal:next": "python3 scripts/run-temporal-civil-date-cts.py --sut \"node scripts/temporal-civil-date-cts-adapter.mjs\" --next",
-    "cts:temporal:python:next": "python3 scripts/run-temporal-civil-date-cts.py --sut \"python3 implementations/python/temporal_civil_date.py\" --next"
+    "cts:temporal:python:next": "python3 scripts/run-temporal-civil-date-cts.py --sut \"python3 implementations/python/temporal_civil_date.py\" --next",
+    "cts:datetime": "python3 scripts/run-temporal-civil-datetime-cts.py --sut \"node scripts/temporal-civil-datetime-cts-adapter.mjs\"",
+    "cts:datetime:python": "python3 scripts/run-temporal-civil-datetime-cts.py --sut \"python3 implementations/python/temporal_civil_datetime.py\""
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",
