@@ -67,7 +67,10 @@ Calendar `shift` takes `policy.unit` (day/month/year/eom/eoy) and a canonical si
 whole-number `policy.count`. It maps each possible date while preserving the
 clock, moving directly and clamping once. `shiftClock` accepts a finite Number
 or normalized exact decimal amount bundle; declared approximation on the amount
-propagates. Non-terminating rational amounts require explicit quantization in the
+propagates. Finite amount text uses the existing Number grammar: `01` and
+`-01.2` are invalid, while `.1`, signed zero and exponent spellings remain
+valid. Temporal text allowances count Unicode scalar values, matching the other
+character allowances. Non-terminating rational amounts require explicit quantization in the
 numerical capability first.
 
 `step` and `materialize` require explicit `policy.dateGranularity` and

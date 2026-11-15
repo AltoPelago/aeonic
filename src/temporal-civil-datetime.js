@@ -72,7 +72,7 @@ const piece = (lo, hi = lo, il = true, ih = true) => ({ lo, hi, il, ih });
 const empty = p => cmp(p.lo, p.hi) > 0 || same(p.lo, p.hi) && !(p.il && p.ih);
 function fields(text, path, limits, authored = false) {
   if (typeof text !== 'string') stop('invalid_operand', 4, path);
-  if (text.length > limits.maxTemporalCharacters) stop('resource_limit', 4, path);
+  characters([text], limits.maxTemporalCharacters, path);
   const pattern = authored ? /^([0-9]{4}-(?:[0-9]{2}(?:-[0-9]{2})?)?)T([0-9]{2})(?::([0-9]{2})(?::([0-9]{2})(?:\.([0-9]+))?)?)?$(?![\s\S])/u
     : /^([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]+))?$(?![\s\S])/u;
   const m = pattern.exec(text); if (!m) stop('invalid_operand', 4, path);
@@ -180,7 +180,7 @@ function amount(v, limits, path) {
     required(t, ['value'], at, 'invalid_operand', 4); closed(t, ['category', 'value'], at, 'invalid_operand', 4);
     if (typeof t.value !== 'string') stop('invalid_operand', 4, at + '/value');
     characters([t.value], limits.maxNumericCharacters, at + '/value');
-    if (!/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$(?![\s\S])/u.test(t.value)) stop('invalid_operand', 4, at + '/value');
+    if (!/^[+-]?(?:(?:0|[1-9][0-9]*)(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$(?![\s\S])/u.test(t.value)) stop('invalid_operand', 4, at + '/value');
     const [m, x = '0'] = t.value.toLowerCase().split('e'); e = exponent(x, limits, at + '/value');
     const [whole, f = ''] = m.replace(/^[+-]/u, '').split('.'); c = (whole + f).replace(/^0+/u, '') || '0';
     if (c === '0') e = 0n;

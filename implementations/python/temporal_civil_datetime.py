@@ -165,7 +165,7 @@ def amount(v,limits,path):
         required(td,['value'],at,'invalid_operand',4);closed(td,['category','value'],at,'invalid_operand',4);text=td['value']
         if not isinstance(text,str):stop('invalid_operand',4,at+'/value')
         if len(text)>limits['maxNumericCharacters']:stop('resource_limit',4,at+'/value')
-        m=re.fullmatch(r'([+-]?)([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?',text,re.ASCII)
+        m=re.fullmatch(r'([+-]?)((?:0|[1-9][0-9]*)(?:\.[0-9]+)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?',text,re.ASCII)
         if m is None:stop('invalid_operand',4,at+'/value')
         sign,mantissa,exp=m.groups();e=bounded_exponent(exp or '0',limits,at+'/value');c=mantissa.replace('.','').lstrip('0') or '0'
         if c=='0':e=0

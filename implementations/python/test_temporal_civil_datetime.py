@@ -50,6 +50,16 @@ class DateTimeTests(unittest.TestCase):
         r=req('shiftClock',civil('2024-03-01T00:00:00'),amount='0')
         for limits in (None,[],dict(maxWork=None),dict(maxWork=True),dict(unknown=1)):
             with self.assertRaises(TypeError):api.evaluate_civil_datetime(r,limits)
+    def test_finite_grammar_and_unicode_character_units(self):
+        for value in ('01','00','-01.2','+01e2'):
+            result=api.evaluate_civil_datetime(req('shiftClock',civil('2024-03-01T09:30:00'),amount=value))
+            self.assertEqual(result,dict(outcome='diagnostic',reason='invalid_operand',context=dict(stage=4,path='/input/amount/number/value')))
+        for value in ('0','0.1','.1','+1','-0','1E+0002'):
+            self.assertEqual(api.evaluate_civil_datetime(req('shiftClock',civil('2024-03-01T09:30:00'),amount=value))['outcome'],'value')
+        for value in ('😀','é'):
+            for limit,reason in ((0,'resource_limit'),(1,'invalid_operand')):
+                result=api.evaluate_civil_datetime(req('shiftClock',civil(value),amount='0'),dict(maxTemporalCharacters=limit))
+                self.assertEqual(result['reason'],reason)
     def test_profile_and_operand_wrong_types_never_throw(self):
         for value in (None,[],{},True,1):
             r=req('shift',civil('2024-03-01T09:30'),dict(unit=value,count='1'))

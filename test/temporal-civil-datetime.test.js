@@ -114,3 +114,19 @@ test('Python independent native API, matching guards and pre-render regressions'
   const child=spawnSync(process.env.PYTHON||'python3',['-m','unittest','discover','-s','implementations/python','-p','test_temporal_civil_datetime.py'],{encoding:'utf8',timeout:60000});
   assert.equal(child.status,0,child.stdout+child.stderr);
 });
+
+test('clock amounts reuse finite Number grammar without repairing leading zeroes',()=>{
+  for(const value of ['01','00','-01.2','+01e2']) {
+    const result=clock(civil('2024-03-01T09:30:00'),value);
+    assert.deepEqual(result,{outcome:'diagnostic',reason:'invalid_operand',context:{stage:4,path:'/input/amount/number/value'}});
+  }
+  for(const value of ['0','0.1','.1','+1','-0','1E+0002']) assert.equal(clock(civil('2024-03-01T09:30:00'),value).outcome,'value');
+  assert.equal(clock(civil('2024-03-01T09:30:00'),'01',{resourceLimits:{maxNumericCharacters:1}}).reason,'resource_limit');
+});
+
+test('temporal text allowance counts scalars before invalid date syntax',()=>{
+  for(const value of ['😀','é']) {
+    assert.equal(clock(civil(value),'0',{resourceLimits:{maxTemporalCharacters:0}}).reason,'resource_limit');
+    assert.equal(clock(civil(value),'0',{resourceLimits:{maxTemporalCharacters:1}}).reason,'invalid_operand');
+  }
+});
