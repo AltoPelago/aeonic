@@ -1,6 +1,6 @@
 import { parseStrictJson, exceedsJsonDepth } from '../../src/json.js';
 export const LANES = Object.freeze({
-  datetime: { title: 'Civil date-times', status: 'Working contract', profile: 'aeonic.operations.temporal.civil-datetime.v1', operations: ['shift', 'shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
+  datetime: { title: 'Civil date-times', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-datetime.v1', operations: ['shift', 'shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   temporal: { title: 'Civil dates', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-date.v1', operations: ['shift', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   comparison: { title: 'Comparison', status: 'Snapshot 0.1', profile: 'aeonic.operations.comparison.baseline.v1', operations: ['compare', 'equal'] },
   finite: { title: 'Finite arithmetic', status: 'Snapshot 0.1', profile: 'aeonic.operations.arithmetic.exact.v1', operations: ['add', 'subtract', 'multiply', 'materialize'] },

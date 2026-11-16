@@ -20,7 +20,7 @@ The five modes expose the existing capabilities independently:
 - **Rational & rounding, snapshot 0.2:** exact rational chaining and division,
   all seven explicit rounding modes, positive finite increment grids, separate
   approximation history/current evaluation, and exact materialization.
-- **Civil date-times, working contract:** exact point/interval sets, reduced
+- **Civil date-times, snapshot 0.1:** exact point/interval sets, reduced
   dates and clocks, endpoint inclusion, calendar shifts, exact clock-coordinate
   shifts, complete-form stepping and materialization. Origins and clamping/
   approximation histories remain separate. No timezone resolution.

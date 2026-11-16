@@ -1,8 +1,8 @@
-# Civil date-time operations (working)
+# Civil date-time operations (snapshot 0.1)
 
 The unpublished `@altopelago/aeonic/temporal-civil-datetime` subpath implements the
-mutable civil date-time contract. It is separate from the frozen civil-date API
-and does not establish a stable conformance claim. The JavaScript and Python
+frozen civil date-time snapshot 0.1 contract. Its independently complete
+Relations and Arithmetic claims are recorded separately from the civil-date API. The JavaScript and Python
 implementations use exact civil coordinates and standard-library dependencies.
 
 ```js
@@ -94,12 +94,25 @@ process memory remain host concerns. Text ingress preserves duplicate keys for
 rejection; structured adapters preserve raw numerical token spelling, including
 `-0`, for byte accounting.
 
-Run the working CTS target with `npm run cts:datetime` or
-`npm run cts:datetime:python`. Set `AEONIC_CTS_ROOT` and
-`AEONIC_DATETIME_SPECS_ROOT` to compatible pinned checkouts when outside the primary
-workspace layout. CI pins CTS `5f474b7a18b0dd211a329022252ce56f0f17e566`
-and specification `4932f7f8a0df08eed730f559b9c43b69e06f25b2`; the latter matches
-the mutable manifest's exact source bytes before later caption-only edits.
-The [working evidence](../conformance/datetime-working.json) records artifact
-fingerprints, runtime versions, capability subsets and native capacity probes.
-No immutable date-time snapshot exists in this change.
+`npm run cts:datetime` and `npm run cts:datetime:python` select immutable snapshot
+0.1 by default. `cts:datetime:next` and `cts:datetime:python:next` explicitly select
+mutable 0.2, which cannot establish the frozen claim. Set `AEONIC_CTS_ROOT` and
+`AEONIC_DATETIME_SPECS_ROOT` (or explicit `--cts-root`/`--specs-root`) to matching
+checkouts outside the primary workspace layout.
+
+Required CI pins specification `75b8dbd33ead7f5f9a90714981d80529a72ec339` and CTS
+`7b1e229a08d86ab6fcc91e1724a4252339849e70`, tests both full and independently
+restricted providers, and runs native capacity probes on Node 20/Python 3.9 and
+Node 24/Python 3.14. The advisory mutable job uses the same compatible input pair;
+update the pair together after checking fingerprints. Advisory success cannot
+replace a frozen failure.
+
+The [frozen claim](../conformance/datetime-claims.json) retains exact source,
+schema, manifest, runner, helper and implementation fingerprints plus actual
+semantic executions and separate default-capacity evidence. Historical
+[working evidence](../conformance/datetime-working.json) retains the original
+mutable 0.1 artifacts and reports; its implementation hashes describe that
+historical revision, not current wrapper/package files. Selected dimensions do
+not guarantee their Cartesian product or process/heap/whole-chain resources.
+This adoption changes no engine, profile default, value or diagnostic behavior
+and publishes no package. Timezone/WTC and SANSA integration remain separate.

@@ -12,7 +12,7 @@ npm run playground
 ```
 
 Open **http://127.0.0.1:4176/tools/playground/**. Comparison, finite arithmetic,
-rational/rounding, civil-date and working civil date-time modes include examples, guided operands, exact JSON requests,
+rational/rounding, civil-date and civil date-time modes include examples, guided operands, exact JSON requests,
 diagnostics and direct result reuse. JavaScript runs from this checkout; optional
 Python comparison uses its independent standard-library implementation. No build
 or package installation is required. Snapshot and working targets stay distinct.
@@ -246,14 +246,20 @@ below. Historical
 working reports remain historical. Numerical/comparison claims and package publication remain
 separate; no runtime semantics or profile defaults change.
 
-## Civil date-times (working contract)
+## Civil date-times (snapshot 0.1)
 
 The separate [civil date-time API](docs/temporal-civil-datetime.md) supports exact
 point/interval sets, symbolic relations, calendar and civil-coordinate clock
 shifts, complete-form stepping and exact materialization in JavaScript and Python.
-The playground has a dedicated working tab with real dual-runtime responses and
-full-bundle chaining. Explicit profile selection is required. This mutable target
-does not establish a stable snapshot claim or provide timezone resolution.
+The playground has a dedicated snapshot 0.1 tab with real dual-runtime responses and
+full-bundle chaining. Explicit profile selection is required. The
+[frozen claim](conformance/datetime-claims.json) records successful complete
+and independently restricted capability runs plus separate native capacities.
+Default CTS commands select frozen 0.1; explicit `:next` commands select mutable
+0.2. CI pins matching sources and CTS, with advisory runs separate. Historical
+working reports retain their exact earlier inputs and are not current claims.
+This changes no runtime semantics, publishes no package and provides no timezone
+resolution.
 
 ## Matched mutable advisory inputs
 
