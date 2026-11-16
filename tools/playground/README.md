@@ -10,7 +10,7 @@ Open **http://127.0.0.1:4176/tools/playground/**. `--port 4180` selects another
 port; `--port 0` chooses a free port and prints its URL. There are no npm
 dependencies, build step, CDN assets or AEON checkout requirements.
 
-The four modes expose the existing capabilities independently:
+The five modes expose the existing capabilities independently:
 
 - **Comparison, snapshot 0.1:** numerical representation equality, exact large
   numbers, mixed-domain diagnostics, Boolean and symbol ordering, including
@@ -20,6 +20,10 @@ The four modes expose the existing capabilities independently:
 - **Rational & rounding, snapshot 0.2:** exact rational chaining and division,
   all seven explicit rounding modes, positive finite increment grids, separate
   approximation history/current evaluation, and exact materialization.
+- **Civil date-times, working contract:** exact point/interval sets, reduced
+  dates and clocks, endpoint inclusion, calendar shifts, exact clock-coordinate
+  shifts, complete-form stepping and materialization. Origins and clamping/
+  approximation histories remain separate. No timezone resolution.
 - **Civil dates, snapshot 0.1:** exact date sets, symbolic relations,
   calendar/EOM/EOY shifts, period stepping and exact date materialization.
 
@@ -115,3 +119,10 @@ A containing display never widens the stored set.
 Numerical combined output controls are unavailable for this lane. Compare both
 runtimes to check complete responses; diagnostics and relation symbols have no
 reusable date bundle. See [the temporal API](../../docs/temporal-civil-date.md).
+
+Civil date-time results can be reused for calendar or clock shifts and exact
+materialization. The derived editor accepts canonical point/interval JSON; both
+origin controls omit inference for derived sets and default to Undeclared.
+Clock-shift amounts accept finite Number or derived exact-decimal bundles with
+separate approximation history. The result shows the actual intervals and
+endpoint flags, including the excluded end-of-domain marker, without a hull.

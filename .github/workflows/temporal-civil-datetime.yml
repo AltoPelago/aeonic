@@ -1,0 +1,66 @@
+name: Civil date-time conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  working:
+    name: Civil date-time working contract / Node ${{ matrix.node }} / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - node: '20'
+            python: '3.9'
+          - node: '24'
+            python: '3.14'
+    defaults:
+      run:
+        working-directory: altopelago/aeonic
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          path: altopelago/aeonic
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 4932f7f8a0df08eed730f559b9c43b69e06f25b2
+          path: aeonite-org/aeonite-specs
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: 5f474b7a18b0dd211a329022252ce56f0f17e566
+          path: aeonite-org/aeonite-cts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install shared runner dependencies
+        run: python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
+      - name: API and ingress regressions
+        run: npm test
+      - name: Complete JavaScript working capabilities
+        run: |
+          npm run cts:datetime -- --report conformance-ci/datetime-javascript.json
+          npm run cts:datetime -- --capability-set relations --sut 'node scripts/temporal-civil-datetime-cts-adapter.mjs --capability-set relations'
+          npm run cts:datetime -- --capability-set arithmetic --sut 'node scripts/temporal-civil-datetime-cts-adapter.mjs --capability-set arithmetic'
+      - name: Complete Python working capabilities
+        run: |
+          npm run cts:datetime:python -- --report conformance-ci/datetime-python.json
+          npm run cts:datetime:python -- --capability-set relations --sut 'python3 implementations/python/temporal_civil_datetime.py --capability-set relations'
+          npm run cts:datetime:python -- --capability-set arithmetic --sut 'python3 implementations/python/temporal_civil_datetime.py --capability-set arithmetic'
+      - name: JavaScript native default capacities
+        run: python scripts/calibrate-temporal-civil-datetime-capacity.py --sut 'node scripts/temporal-civil-datetime-cts-adapter.mjs'
+      - name: Python native default capacities
+        run: python scripts/calibrate-temporal-civil-datetime-capacity.py --sut 'python implementations/python/temporal_civil_datetime.py'
+

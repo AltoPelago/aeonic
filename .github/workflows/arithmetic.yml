@@ -64,6 +64,7 @@ jobs:
     defaults:
       run:
         working-directory: altopelago/aeonic
+    # Keep the mutable target and its exact specification bytes paired.
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -71,12 +72,12 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: main
+          ref: fd6eaa6a693464acbab36b0d63ba76f92ab066b9
           path: aeonite-org/aeonite-specs
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: main
+          ref: 5598f07e8a926e2b3f2d9906df1ac32ed1a8e5ea
           path: aeonite-org/aeonite-cts
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

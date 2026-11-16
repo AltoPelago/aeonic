@@ -13,7 +13,7 @@ import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
 const expectedDiagnostics = { 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
-  'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result' };
+  'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result', 'datetime-partial-output': 'unrepresentable_result' };
 
 test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
   assert.equal((await pythonStatus(python)).available, true);
@@ -313,4 +313,38 @@ test('description labels remain bounded for large text and disconnected date set
   const text = describeRequest('temporal', { operation: 'relate', input: { left, right: { temporal: { category: 'civilDate', value: '😀'.repeat(100000) } } } });
   assert.equal(reads, 2); assert.ok(text.length < 600); assert.match(text, /50000 ranges/u);
   assert.equal(describeRequest('temporal', { operation: 'missing' }), 'Complete the operation and operands to describe the current request.');
+});
+
+test('date-time composer chains actual windows with both origins and histories', async () => {
+  const example=EXAMPLES.find(e=>e.id==='datetime-month-shift');
+  const first=await evaluateJavaScript('datetime',JSON.stringify(example.request));
+  const saved=reusableValue([first],'datetime');
+  const fields={operation:'shiftClock',left:fieldsForOperand(saved),amountCategory:'exactNumber',amountCoefficient:'5',amountExponent:'-1',amountHistory:'approximation-declared'};
+  const request=buildRequest('datetime',fields);
+  assert.equal(request.input.value.temporal.pieces.length,29);
+  assert.equal(request.input.value.originDateGranularity,'month');
+  assert.equal(request.input.value.originClockForm,'minute');
+  const text=composerRequestText('datetime',fields);
+  const js=await evaluateJavaScript('datetime',text),py=await evaluatePython('datetime',text,python);
+  assert.equal(stableJson(js.result),stableJson(py.result));
+  assert.equal(js.result.value.temporal.pieces[0].start,'2024-03-01T09:30:00.5');
+  assert.equal(js.result.value.history.approximation,'approximation-declared');
+  assert.equal(js.result.value.originClockForm,'minute');
+  assert.match(describeRequest('datetime',request),/civil-coordinate seconds/u);
+  const symbol=await evaluateJavaScript('datetime',JSON.stringify(EXAMPLES.find(e=>e.id==='datetime-open-boundary').request));
+  assert.equal(reusableValue([symbol],'datetime'),null);
+  const incomplete={...fields,left:{category:'civilDateTimeSet',pieces:'[]'}};
+  assert.deepEqual(buildRequest('datetime',incomplete).input.value,{temporal:{category:'civilDateTimeSet',pieces:[]},originDateGranularity:'undeclared',originClockForm:'undeclared',history:{clamping:'none-declared',approximation:'none-declared'}});
+  for(const pieces of ['['.repeat(33)+'0'+']'.repeat(33),' '.repeat(262145)]) assert.throws(()=>composerRequestText('datetime',{...fields,left:{...fields.left,pieces}}),RangeError);
+  assert.throws(()=>composerRequestText('datetime',{...fields,left:{...fields.left,pieces:'[{"kind":"point","kind":"interval"}]'}}),SyntaxError);
+});
+
+test('date-time HTTP dispatch preserves independent capabilities and exact response bundles',async t=>{
+  const base=await serverFor(t,{python});
+  const body={lane:'datetime',runtime:'both',requestText:JSON.stringify(EXAMPLES.find(e=>e.id==='datetime-clock-carry').request)};
+  const response=await post(base,body);assert.equal(response.status,200);
+  const data=await response.json();assert.equal(data.runs.length,2);
+  assert.equal(stableJson(data.runs[0].result),stableJson(data.runs[1].result));
+  assert.equal(data.runs[0].result.value.temporal.pieces[0].at,'2024-03-02T00:00:00.1');
+  assert.equal((await post(base,{...body,outputPolicyText:'{"family":"decimal"}'})).status,400);
 });
