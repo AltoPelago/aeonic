@@ -241,7 +241,8 @@ bundle reuse. `npm run cts:temporal` and `npm run cts:temporal:python` select
 immutable civil-date snapshot 0.1 by default, with matching CTS/specs roots when
 working outside the primary layout. The `:next` commands explicitly select mutable
 0.2 and cannot establish a stable claim. Required CI pins the snapshot dependency
-commits; the separate advisory next job follows mutable targets on main. Historical
+commits; the separate advisory next job uses the matched mutable dependency pair
+below. Historical
 working reports remain historical. Numerical/comparison claims and package publication remain
 separate; no runtime semantics or profile defaults change.
 
@@ -253,3 +254,13 @@ shifts, complete-form stepping and exact materialization in JavaScript and Pytho
 The playground has a dedicated working tab with real dual-runtime responses and
 full-bundle chaining. Explicit profile selection is required. This mutable target
 does not establish a stable snapshot claim or provide timezone resolution.
+
+## Matched mutable advisory inputs
+
+Arithmetic and civil-date advisory jobs select specification
+`fd6eaa6a693464acbab36b0d63ba76f92ab066b9` and CTS
+`5598f07e8a926e2b3f2d9906df1ac32ed1a8e5ea` together. This refresh includes accessible
+table captions in the working sources and corresponding mutable-manifest hashes.
+It changes no schemas, suites, capabilities, selected limits or immutable targets.
+Update both revisions together after verifying source fingerprints and both
+implementations; independent moving checkouts can fail before SUT execution.
