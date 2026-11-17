@@ -73,7 +73,7 @@
     "scripts/temporal-civil-date-cts-adapter.mjs": "0af7d1f53d5af4643553b15bc4398b36dc2f87d8b45635e010ca33cd2eb096f7",
     "scripts/run-temporal-civil-date-cts.py": "5e685061c9fb3670e78a472c48ee059ee7764419a989e4fd60d11310d1373dd4",
     "scripts/calibrate-temporal-civil-date-capacity.py": "f07262a4520608a693a00837a6118a2b92f58241bdc2135d16db33061f48fa76",
-    "package.json": "3d8a64f99af7dd4a8d00a8422fd287e2aff0ee9a77b058ab61eb76253908898a"
+    "package.json": "b45ae2dc54bbc601800f101ce6af5eecafff030b0729a6cd78355322c76cb8de"
   },
   "verification_limits": [
     "Each frozen combined report passes 181 operation cases, two actual-result chains and one law group: 296 SUT executions / 310 assertions. Artifact-only checks, mutable runs and failures cannot establish this claim.",
@@ -85,7 +85,8 @@
     "Existing comparison, finite and rational snapshot source/bindings and claims remain separate. Playground/composer and explicit chaining are application tooling outside immutable numerical contracts.",
     "Historical temporal-working.json and its reports preserve the original mutable 0.1 target, dependency revisions and implementation fingerprints. Current mutable next advances to 0.2; historical records are not current conformance evidence.",
     "2026-11-16: package.json adds a separate civil date-time subpath and working CTS commands. Civil-date engine, binding, limits and existing exports remain byte-identical; frozen suites are rechecked separately.",
-    "2026-11-17: package metadata adds explicit civil date-time next commands; this engine/binding/default and other existing commands remain byte-identical. Current package fingerprint refreshed; historical suite executions retained."
+    "2026-11-17: package metadata adds explicit civil date-time next commands; this engine/binding/default and other existing commands remain byte-identical. Current package fingerprint refreshed; historical suite executions retained.",
+    "2026-11-18: package metadata adds a separate civil-clock subpath and mutable CTS commands. This frozen engine, binding, profile defaults and existing exports remain byte-identical; prior frozen suites are rechecked separately."
   ],
   "publication": "Local immutable snapshot adoption; no package or GitHub release",
   "specification_snapshot_id": "aeonic-temporal-civil-date-specs-v1-snapshot-0.1"

@@ -75,3 +75,18 @@ EXAMPLES.push(
   { id: 'datetime-partial-output', lane: 'datetime', title: 'No widening into a month', description: 'March 1–29 at 09:30 cannot materialize as the complete March form. It produces a diagnostic and no value.', request: datetimeRequest('materialize', points(Array.from({ length: 29 }, (_, i) => interval(`2024-03-${String(i + 1).padStart(2, '0')}T09:30:00`, `2024-03-${String(i + 1).padStart(2, '0')}T09:31:00`))), undefined, { dateGranularity: 'month', clockForm: 'minute' }) },
   { id: 'datetime-fine-fraction', lane: 'datetime', title: 'Beyond nanoseconds', description: 'An exact picosecond shift is admitted within resource limits. No automatic rounding occurs.', request: datetimeRequest('shiftClock', dt('2024-03-01T09:30:00'), b('1e-12')) },
 );
+
+const clock = value => ({ temporal: { category: 'civilClock', value } });
+const clockSet = (day, time) => ({ temporal: { category: 'civilClockSet', pieces: [{ kind: 'point', at: { day, time } }] }, originClockForm: 'second', history: 'none-declared' });
+const clockRequest = (operation, value, other, policy) => ({ operation, input: { context: { profile: 'aeonic.operations.temporal.civil-clock.v1' },
+  ...(['equal', 'compare', 'relate'].includes(operation) ? { left: value, right: other } : { value, ...(operation === 'shiftClock' ? { amount: other } : {}) }), ...(policy ? { policy } : {}) } });
+EXAMPLES.push(
+  { id: 'clock-midnight', lane: 'clock', title: 'Keep the midnight carry', description: '23:30 plus two civil hours gives day +1 at 01:30. Reuse the exact bundle to reverse the shift.', request: clockRequest('shiftClock', clock('23:30:00'), b('7200')) },
+  { id: 'clock-borrow', lane: 'clock', title: 'Before reference midnight', description: 'Subtract half a second from midnight: day −1 at 23:59:59.5. Negative coordinates use mathematical floor.', request: clockRequest('shiftClock', clock('00:00:00'), b('-0.5')) },
+  { id: 'clock-minute', lane: 'clock', title: 'A minute crossing midnight', description: 'A half-second shift keeps an exact interval crossing into day +1, preserving its excluded end.', request: clockRequest('shiftClock', clock('23:59'), b('0.5')) },
+  { id: 'clock-step', lane: 'clock', title: 'Step one complete hour', description: 'Stepping the 23: hour gives the 00: hour on day +1. It is not wrapped to day zero.', request: clockRequest('step', clock('23:'), undefined, { clockForm: 'hour', count: '1' }) },
+  { id: 'clock-last-hour', lane: 'clock', title: 'Materialize the last hour', description: 'The last hour begins on day 0 and ends at excluded day +1 midnight. It materializes exactly.', request: clockRequest('materialize', clock('23:'), undefined, { clockForm: 'hour' }) },
+  { id: 'clock-output-carry', lane: 'clock', title: 'Materialization keeps day meaning', description: 'A day +1 point cannot become a bare day-zero clock. The result is a diagnostic with no value.', request: clockRequest('materialize', clockSet('1', '01:30:00'), undefined, { clockForm: 'second' }) },
+  { id: 'clock-day-equality', lane: 'clock', title: 'Same face, different day', description: '01:30 on day +1 is not equal to authored 01:30 on day 0.', request: clockRequest('equal', clockSet('1', '01:30:00'), clock('01:30:00')) },
+  { id: 'clock-containment', lane: 'clock', title: 'Minute contains its first point', description: 'Relate an exact minute to its included starting second. Relations return symbols.', request: clockRequest('relate', clock('09:30'), clock('09:30:00')) },
+);

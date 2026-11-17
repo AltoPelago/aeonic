@@ -13,7 +13,7 @@ import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
 const expectedDiagnostics = { 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
-  'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result', 'datetime-partial-output': 'unrepresentable_result' };
+  'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result', 'datetime-partial-output': 'unrepresentable_result', 'clock-output-carry': 'unrepresentable_result' };
 
 test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
   assert.equal((await pythonStatus(python)).available, true);
@@ -347,4 +347,28 @@ test('date-time HTTP dispatch preserves independent capabilities and exact respo
   assert.equal(stableJson(data.runs[0].result),stableJson(data.runs[1].result));
   assert.equal(data.runs[0].result.value.temporal.pieces[0].at,'2024-03-02T00:00:00.1');
   assert.equal((await post(base,{...body,outputPolicyText:'{"family":"decimal"}'})).status,400);
+});
+
+test('clock composer and reuse preserve days, single history and undeclared derived origin', async () => {
+  const example=EXAMPLES.find(e=>e.id==='clock-midnight');
+  const run=await evaluateJavaScript('clock',JSON.stringify(example.request));
+  const value=reusableValue([run],'clock');assert.equal(value.temporal.pieces[0].at.day,'1');
+  const fields=fieldsForOperand(value);assert.equal(fields.originClockForm,'second');assert.equal(fields.history,'none-declared');
+  const next=buildRequest('clock',{operation:'shiftClock',left:fields,amountValue:'-7200'});
+  assert.ok(!Object.hasOwn(next.input.value,'originDateGranularity'));
+  assert.equal((await evaluateJavaScript('clock',JSON.stringify(next))).result.value.temporal.pieces[0].at.day,'0');
+  const undeclared=buildRequest('clock',{operation:'equal',left:{...fields,originClockForm:''},right:{category:'civilClock',value:'01:30:00'}});
+  assert.equal(undeclared.input.left.originClockForm,'undeclared');
+  assert.equal(reusableValue([{status:'completed',result:{outcome:'value',value:{category:'symbol',value:'equal'}}}],'clock'),null);
+  assert.match(describeRequest('clock',example.request),/relative-day carry/u);
+  assert.match(describeRequest('clock',next),/day 1/u);
+});
+
+test('clock HTTP dispatch calls both real APIs and rejects numerical output policies', async t => {
+  const base=await serverFor(t,{python});
+  const q=EXAMPLES.find(e=>e.id==='clock-minute').request;
+  const response=await post(base,{lane:'clock',runtime:'both',requestText:JSON.stringify(q)});
+  assert.equal(response.status,200);const body=await response.json();assert.equal(body.runs.length,2);
+  assert.deepEqual(body.runs[0].result,body.runs[1].result);assert.equal(body.runs[0].result.value.temporal.pieces[0].end.day,'1');
+  assert.equal((await post(base,{lane:'clock',runtime:'both',requestText:JSON.stringify(q),outputPolicyText:'{"family":"decimal"}'})).status,400);
 });
