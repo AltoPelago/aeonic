@@ -270,3 +270,16 @@ table captions in the working sources and corresponding mutable-manifest hashes.
 It changes no schemas, suites, capabilities, selected limits or immutable targets.
 Update both revisions together after verifying source fingerprints and both
 implementations; independent moving checkouts can fail before SUT execution.
+
+## Standalone civil clocks — working target
+
+[JavaScript/Python civil-clock APIs](docs/temporal-civil-clock.md) implement exact
+standalone clocks with signed relative days, finite-decimal shifts, complete-form
+stepping/materialization and symbolic set relations. The explicitly selected
+profile is `aeonic.operations.temporal.civil-clock.v1`. The local playground adds
+**Civil clocks**, including JavaScript/Python comparison and full-bundle reuse.
+
+The mutable CTS and isolated native-capacity evidence are pinned in
+[clock-working.json](conformance/clock-working.json). Existing frozen profiles and
+defaults retain their semantics. This source milestone introduces no immutable
+clock snapshot or published package.

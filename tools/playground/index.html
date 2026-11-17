@@ -17,7 +17,7 @@
   <main>
     <section class="intro">
       <div><p class="eyebrow">AEONIC OPERATIONS</p><h1>Exact values. Explicit decisions.</h1>
-        <p>Try a comparison, carry an exact result forward, choose how to round it, or explore precise civil dates and date-times.</p></div>
+        <p>Try a comparison, carry an exact result forward, choose how to round it, or explore precise civil dates, clocks and date-times.</p></div>
       <div class="runtime-picker"><label for="runtime">Implementation</label>
         <select id="runtime"><option value="javascript">JavaScript</option><option value="python" disabled>Python</option><option value="both" disabled>Compare both</option></select>
         <small id="runtime-info">Checking local runtimes…</small>
@@ -29,6 +29,7 @@
         <button type="button" data-lane="finite" aria-pressed="false">Finite arithmetic</button>
         <button type="button" data-lane="rational" aria-pressed="false">Rational &amp; rounding</button>
         <button type="button" data-lane="temporal" aria-pressed="false">Civil dates</button>
+        <button type="button" data-lane="clock" aria-pressed="false">Civil clocks</button>
         <button type="button" data-lane="datetime" aria-pressed="false">Civil date-times</button>
       </div>
       <span id="lane-status" class="pill">Snapshot 0.1</span>
@@ -76,12 +77,12 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
               <label for="zero-sign">Zero sign <select id="zero-sign"><option value="positive">Positive</option><option value="negative">Negative</option></select></label></div>
             <small>Materialization preserves its input value. Quantization runs only when explicitly selected.</small>
           </fieldset>
-          <fieldset id="temporal-options" hidden><legend>Calendar policy</legend>
+          <fieldset id="temporal-options" hidden><legend id="temporal-policy-title">Calendar policy</legend>
             <label id="temporal-unit-field" for="temporal-unit">Shift meaning <select id="temporal-unit"><option value="day">Calendar day</option><option value="month" selected>Calendar month</option><option value="year">Calendar year</option><option value="eom">End-relative month (EOM)</option><option value="eoy">End-relative year (EOY)</option></select></label>
             <label id="temporal-count-field" for="temporal-count">Signed whole-number count <input id="temporal-count" value="1" spellcheck="false"></label>
             <label id="temporal-granularity-field" for="temporal-granularity">Selected period <select id="temporal-granularity"><option value="day">Day</option><option value="month" selected>Month</option><option value="year">Year</option></select></label>
             <label id="datetime-clock-form-field" for="datetime-clock-form" hidden>Selected clock form <select id="datetime-clock-form"><option value="hour">Hour</option><option value="minute" selected>Minute</option><option value="second">Second (exact coordinate)</option></select></label>
-            <small>Shifts act on every possible date. Stepping and materialization require exactly one complete selected period.</small>
+            <small id="temporal-policy-note">Shifts act on every possible date. Stepping and materialization require exactly one complete selected period.</small>
           </fieldset>
           <fieldset id="clock-shift-options" hidden><legend>Civil-coordinate seconds</legend>
             <label for="amount-category">Amount type <select id="amount-category"><option value="finiteNumber">AEON Number</option><option value="exactNumber">Derived decimal</option></select></label>
@@ -115,7 +116,7 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
         <div class="result-note"><strong>Diagnostics produce no value.</strong><p id="result-note-text">History travels with a successful value bundle. Saving only its Number representation discards that metadata.</p></div>
       </section>
     </div>
-    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2. Civil dates: snapshot 0.1. Civil date-times: snapshot 0.1.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
+    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2. Civil dates: snapshot 0.1. Civil date-times: snapshot 0.1. Civil clocks: working target.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
   </main>
   <template id="operand-template">
     <fieldset class="operand"><legend></legend>
@@ -129,7 +130,7 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
       <label data-field="ranges" hidden>Inclusive ranges · one per line <textarea name="ranges" rows="4" spellcheck="false"></textarea><small>YYYY-MM-DD / YYYY-MM-DD. Sorted, disjoint and nonadjacent.</small></label>
       <label data-field="pieces" hidden>Exact points and intervals · JSON <textarea name="pieces" rows="7" spellcheck="false">[]</textarea><small>Canonical, sorted pieces. Endpoint inclusion is explicit. Gaps are preserved; inputs are never repaired automatically.</small></label>
       <div data-field="datetime-origin" hidden>
-        <label>Origin date granularity <select name="originDateGranularity"><option value="">Infer from authored date-time</option><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option><option value="undeclared">Undeclared</option></select></label>
+        <label data-field="datetime-date-origin">Origin date granularity <select name="originDateGranularity"><option value="">Infer from authored date-time</option><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option><option value="undeclared">Undeclared</option></select></label>
         <label>Origin clock form <select name="originClockForm"><option value="">Infer from authored date-time</option><option value="hour">Hour</option><option value="minute">Minute</option><option value="second">Second</option><option value="undeclared">Undeclared</option></select></label>
       </div>
       <div data-field="datetime-history" hidden>

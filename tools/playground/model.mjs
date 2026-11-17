@@ -1,5 +1,6 @@
 import { parseStrictJson, exceedsJsonDepth } from '../../src/json.js';
 export const LANES = Object.freeze({
+  clock: { title: 'Civil clocks', status: 'Working target', profile: 'aeonic.operations.temporal.civil-clock.v1', operations: ['shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   datetime: { title: 'Civil date-times', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-datetime.v1', operations: ['shift', 'shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   temporal: { title: 'Civil dates', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-date.v1', operations: ['shift', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   comparison: { title: 'Comparison', status: 'Snapshot 0.1', profile: 'aeonic.operations.comparison.baseline.v1', operations: ['compare', 'equal'] },
@@ -24,6 +25,13 @@ export function temporalBundle(fields) {
     }) };
   const originGranularity = fields.originGranularity || (fields.category === 'civilDateSet' ? 'undeclared' : undefined);
   return { temporal, history: fields.history, ...(originGranularity ? { originGranularity } : {}) };
+}
+export function clockBundle(fields) {
+  const derived = fields.category === 'civilClockSet', text = fields.pieces ?? '[]';
+  if (derived && (typeof text !== 'string' || text.length > 262144 || exceedsJsonDepth(text, 32))) throw new RangeError('Point/interval JSON exceeds its text/depth allowance.');
+  const originClockForm = fields.originClockForm || (derived ? 'undeclared' : undefined);
+  return { temporal: derived ? { category: fields.category, pieces: parseStrictJson(text) } : { category: fields.category, value: fields.value },
+    ...(originClockForm ? { originClockForm } : {}), history: fields.history ?? 'none-declared' };
 }
 export function datetimeBundle(fields) {
   const derived = fields.category === 'civilDateTimeSet';
@@ -54,7 +62,13 @@ export function composerOutputPolicyText(fields, maxBytes = 16384) {
 export function buildRequest(lane, fields) {
   const operation = fields.operation;
   const input = { context: { profile: LANES[lane].profile } };
-  if (lane === 'datetime') {
+  if (lane === 'clock') {
+    if (UNARY.has(operation)) input.value = clockBundle(fields.left);
+    else { input.left = clockBundle(fields.left); input.right = clockBundle(fields.right); }
+    if (operation === 'shiftClock') input.amount = bundle({ category: fields.amountCategory ?? 'finiteNumber', value: fields.amountValue ?? '0.2', coefficient: fields.amountCoefficient ?? '2', exponent: fields.amountExponent ?? '-1', history: fields.amountHistory ?? 'none-declared' });
+    if (operation === 'step') input.policy = { clockForm: fields.clockForm, count: fields.count };
+    if (operation === 'materialize') input.policy = { clockForm: fields.clockForm };
+  } else if (lane === 'datetime') {
     if (UNARY.has(operation)) input.value = datetimeBundle(fields.left);
     else { input.left = datetimeBundle(fields.left); input.right = datetimeBundle(fields.right); }
     if (operation === 'shiftClock') input.amount = bundle({ category: fields.amountCategory ?? 'finiteNumber', value: fields.amountValue ?? '0.2', coefficient: fields.amountCoefficient ?? '2', exponent: fields.amountExponent ?? '-1', history: fields.amountHistory ?? 'none-declared' });
@@ -85,17 +99,18 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
   const strings = [LANES[lane].profile, fields.operation];
   for (const value of UNARY.has(fields.operation) ? [fields.left] : [fields.left, fields.right]) {
     strings.push(value.category);
-    if (lane === 'datetime') strings.push(value.category === 'civilDateTimeSet' ? value.pieces ?? '[]' : value.value, value.originDateGranularity ?? '', value.originClockForm ?? '', value.clampingHistory ?? 'none-declared', value.approximationHistory ?? 'none-declared');
+    if (lane === 'clock') strings.push(value.category === 'civilClockSet' ? value.pieces ?? '[]' : value.value, value.originClockForm ?? '', value.history ?? 'none-declared');
+    else if (lane === 'datetime') strings.push(value.category === 'civilDateTimeSet' ? value.pieces ?? '[]' : value.value, value.originDateGranularity ?? '', value.originClockForm ?? '', value.clampingHistory ?? 'none-declared', value.approximationHistory ?? 'none-declared');
     else if (lane === 'temporal') strings.push(value.category === 'civilDateSet' ? value.ranges : value.value, value.originGranularity ?? '');
     else if (value.category.startsWith('exact')) strings.push(value.coefficient, value.exponent,
       ...(value.category === 'exactRational' ? [value.denominator] : []));
     else strings.push(value.value);
-    if (!['comparison', 'datetime'].includes(lane)) strings.push(value.history);
+    if (!['comparison', 'datetime', 'clock'].includes(lane)) strings.push(value.history);
   }
   if (fields.operation === 'quantize') strings.push(fields.incrementCoefficient, fields.incrementExponent, fields.rounding);
-  if (['temporal', 'datetime'].includes(lane)) strings.push(fields.unit ?? '', fields.count ?? '', fields.granularity ?? '', fields.clockForm ?? '');
-  if (lane === 'datetime' && fields.operation === 'shiftClock') strings.push(fields.amountValue ?? '0.2', fields.amountCoefficient ?? '2', fields.amountExponent ?? '-1', fields.amountHistory ?? 'none-declared');
-  else if (!['temporal', 'datetime'].includes(lane) && fields.operation === 'materialize') strings.push(fields.family, fields.zeroSign);
+  if (['temporal', 'datetime', 'clock'].includes(lane)) strings.push(fields.unit ?? '', fields.count ?? '', fields.granularity ?? '', fields.clockForm ?? '');
+  if (['datetime', 'clock'].includes(lane) && fields.operation === 'shiftClock') strings.push(fields.amountValue ?? '0.2', fields.amountCoefficient ?? '2', fields.amountExponent ?? '-1', fields.amountHistory ?? 'none-declared');
+  else if (!['temporal', 'datetime', 'clock'].includes(lane) && fields.operation === 'materialize') strings.push(fields.family, fields.zeroSign);
   const reject = () => { throw new RangeError('Playground request exceeds the request budget.'); };
   let lowerBound = 0;
   for (const value of strings) { lowerBound += value.length; if (lowerBound > maxBytes) reject(); }
@@ -116,6 +131,7 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
   return text;
 }
 export function fieldsForOperand(value, comparison = false) {
+  if (['civilClock', 'civilClockSet'].includes(value.temporal?.category)) return { category: value.temporal.category, value: value.temporal.value ?? '', pieces: JSON.stringify(value.temporal.pieces ?? [], null, 2), originClockForm: value.originClockForm ?? (value.temporal.category === 'civilClockSet' ? 'undeclared' : ''), history: value.history ?? 'none-declared' };
   if (['civilDateTime', 'civilDateTimeSet'].includes(value.temporal?.category)) return {
     category: value.temporal.category, value: value.temporal.value ?? '', pieces: JSON.stringify(value.temporal.pieces ?? [], null, 2),
     originDateGranularity: value.originDateGranularity ?? (value.temporal.category === 'civilDateTimeSet' ? 'undeclared' : ''),
@@ -139,6 +155,7 @@ export function reusableValue(runs, lane) {
   if (lane === 'comparison' || runs.length === 0 || runs.some(run => run.status !== 'completed' || run.result?.outcome !== 'value')) return null;
   if (runs.some(run => stableJson(run.result) !== stableJson(runs[0].result))) return null;
   const value = runs[0].result.value;
+  if (lane === 'clock') return ['civilClock', 'civilClockSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
   if (lane === 'datetime') return ['civilDateTime', 'civilDateTimeSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
   if (lane === 'temporal') return value?.temporal ? structuredClone(value) : null;
   if (!value?.number || (lane === 'finite' && value.number.category === 'exactRational')) return null;
@@ -151,8 +168,10 @@ export function displayNumber(number) {
   return number.category === 'exactRational' ? `(${numerator}) / ${number.denominator}` : numerator;
 }
 
+const clockCoordinate = c => `day ${c.day.startsWith('-') || c.day === '0' ? c.day : '+' + c.day} · ${c.time}`;
 export function displayTemporal(temporal) {
-  if (['civilDate', 'civilDateTime'].includes(temporal.category)) return temporal.value;
+  if (temporal.category === 'civilClockSet') return temporal.pieces.slice(0, 4).map(p => p.kind === 'point' ? clockCoordinate(p.at) : `${p.includeStart ? '[' : '('}${clockCoordinate(p.start)}, ${clockCoordinate(p.end)}${p.includeEnd ? ']' : ')'}`).join(' ∪ ') + (temporal.pieces.length > 4 ? ` … (${temporal.pieces.length} exact pieces)` : '');
+  if (['civilDate', 'civilDateTime', 'civilClock'].includes(temporal.category)) return temporal.value;
   if (temporal.category === 'civilDateTimeSet') return temporal.pieces.slice(0, 4).map(p => p.kind === 'point' ? p.at
     : `${p.includeStart ? '[' : '('}${p.start}, ${typeof p.end === 'object' ? 'end of domain' : p.end}${p.includeEnd ? ']' : ')'}`).join(' ∪ ')
       + (temporal.pieces.length > 4 ? ` … (${temporal.pieces.length} exact pieces)` : '');
@@ -172,11 +191,18 @@ function brief(value, fallback = 'unspecified', maximum = 80) {
   return result;
 }
 function operandDescription(lane, operand, fallback) {
-  const value = lane === 'comparison' ? operand : ['temporal', 'datetime'].includes(lane) ? operand?.temporal : operand?.number;
+  const value = lane === 'comparison' ? operand : ['temporal', 'datetime', 'clock'].includes(lane) ? operand?.temporal : operand?.number;
   if (!value || typeof value !== 'object') return fallback;
   switch (value.category) {
+    case 'civilClock':
     case 'civilDateTime':
     case 'civilDate': return brief(value.value, fallback);
+    case 'civilClockSet': {
+      if (!Array.isArray(value.pieces)) return 'clock set';
+      const at = c => `day ${brief(c?.day, '?', 24)} ${brief(c?.time, '?', 32)}`;
+      const labels = value.pieces.slice(0, 2).map(p => p?.kind === 'point' ? at(p.at) : `${p?.includeStart ? '[' : '('}${at(p?.start)}, ${at(p?.end)}${p?.includeEnd ? ']' : ')'}`);
+      return `exact clock set [${labels.join('; ')}${value.pieces.length > 2 ? '; …' : ''}] (${value.pieces.length} pieces)`;
+    }
     case 'civilDateTimeSet': {
       if (!Array.isArray(value.pieces)) return 'date-time set';
       const labels = value.pieces.slice(0, 2).map(p => p?.kind === 'point' ? brief(p.at, 'point') : `${p?.includeStart ? '[' : '('}${brief(p?.start, 'start')}, ${typeof p?.end === 'object' ? 'end of domain' : brief(p?.end, 'end')}${p?.includeEnd ? ']' : ')'}`);
@@ -211,7 +237,15 @@ export function describeRequest(lane, request, outputPolicy) {
   const left = operandDescription(lane, UNARY.has(operation) ? input.value : input.left, 'the left operand');
   const right = operandDescription(lane, input.right, 'the right operand');
   let text;
-  if (lane === 'datetime') {
+  if (lane === 'clock') {
+    const clock = brief(policy.clockForm, 'selected clock form');
+    if (operation === 'shiftClock') text = `Shift ${left} by ${operandDescription('finite', input.amount, 'the amount')} civil-coordinate seconds exactly, retaining relative-day carry across midnight.`;
+    else if (operation === 'step') text = `Step ${left} by ${brief(policy.count, 'selected count')} complete ${clock} form(s). Exact coverage is required; relative days are retained.`;
+    else if (operation === 'materialize') text = `Materialize ${left} as one exact ${clock} clock form beginning on day 0. A nonzero relative day cannot be discarded.`;
+    else if (operation === 'equal') text = `Test exact set equality between ${left} and ${right}, including relative days. Origin and history remain separate.`;
+    else if (operation === 'compare') text = `Compare ${left} and ${right} on the relative-day axis. Overlapping or interleaved sets can return |indeterminate|.`;
+    else text = `Relate ${left} to ${right} as exact relative-day sets, preserving gaps and endpoint inclusion.`;
+  } else if (lane === 'datetime') {
     const count = brief(policy.count, 'selected count'), grain = brief(policy.dateGranularity, 'selected date period'), clock = brief(policy.clockForm, 'selected clock form');
     if (operation === 'shiftClock') text = `Shift ${left} by ${operandDescription('finite', input.amount, 'the amount')} civil-coordinate seconds exactly. This does not assert elapsed time on a timezone timeline.`;
     else if (operation === 'shift') text = `Shift each possible date-time in ${left} by ${count} ${brief(policy.unit, 'calendar unit')}(s), preserving exact clock coordinates. Calendar clamping is explicit.`;

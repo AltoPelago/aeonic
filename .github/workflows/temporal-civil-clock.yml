@@ -1,0 +1,67 @@
+name: Civil clock working conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  working:
+    name: Civil clock working target / Node ${{ matrix.node }} / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - node: '20'
+            python: '3.9'
+          - node: '24'
+            python: '3.14'
+    defaults:
+      run:
+        working-directory: altopelago/aeonic
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          path: altopelago/aeonic
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 82160cfbb2d11fe4af2d503795443c6f50e76ddb
+          path: aeonite-org/aeonite-specs
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: dde0ae581884c74641b9825fd6c266a04ec0fa9f
+          path: aeonite-org/aeonite-cts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install shared runner dependencies
+        run: python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
+      - name: API and ingress regressions
+        run: npm test
+      - name: Working runner and assertion regressions
+        run: python -m unittest discover -s ../../aeonite-org/aeonite-cts/runners -p test_aeonic_temporal_civil_clock_runner.py
+      - name: Complete JavaScript working capabilities
+        run: |
+          npm run cts:clock -- --report conformance-ci/clock-javascript.json
+          npm run cts:clock -- --capability-set relations --sut 'node scripts/temporal-civil-clock-cts-adapter.mjs --capability-set relations'
+          npm run cts:clock -- --capability-set arithmetic --sut 'node scripts/temporal-civil-clock-cts-adapter.mjs --capability-set arithmetic'
+      - name: Complete Python working capabilities
+        run: |
+          npm run cts:clock:python -- --report conformance-ci/clock-python.json
+          npm run cts:clock:python -- --capability-set relations --sut 'python3 implementations/python/temporal_civil_clock.py --capability-set relations'
+          npm run cts:clock:python -- --capability-set arithmetic --sut 'python3 implementations/python/temporal_civil_clock.py --capability-set arithmetic'
+      - name: JavaScript native default capacities
+        run: python scripts/calibrate-temporal-civil-clock-capacity.py --sut 'node scripts/temporal-civil-clock-cts-adapter.mjs'
+      - name: Python native default capacities
+        run: python scripts/calibrate-temporal-civil-clock-capacity.py --sut 'python implementations/python/temporal_civil_clock.py'

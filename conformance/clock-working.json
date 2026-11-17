@@ -1,0 +1,104 @@
+{
+  "verified_on": "2026-11-18",
+  "target": "aeonic-temporal-civil-clock-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "profile": "aeonic.operations.temporal.civil-clock.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.CivilClock.Relations",
+    "Aeonic.Operations.Temporal.CivilClock.Arithmetic"
+  ],
+  "specification_commit": "82160cfbb2d11fe4af2d503795443c6f50e76ddb",
+  "cts_commit": "dde0ae581884c74641b9825fd6c266a04ec0fa9f",
+  "artifact_sha256": {
+    "manifest_sha256": "2ebaaabc82112234bade7c9b6501b28d31a2ad345776ba4ea6c64fe3417c12cb",
+    "runner_sha256": "0b74f10ddda46a4ef5c4fcbe460e246c6ffd1e012829fde3945da6a5899ca462",
+    "specification_source_sha256": "6ac1346948f2e40328d08b895287ff314b0339034bf5134bc360e2e417ba200f",
+    "specification_schema_sha256": "abebce703c72893e1ec739fa876d97cb9bedffd58a469d6d503c9aa469a539c7"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+    "runners/temporal_civil_clock_checks.py": "c1e18e93775bb2c54910e05d02458f5d188b0b3195d7185e3a1cd251bbdd6953"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 512,
+    "maxIntermediatePieces": 4096,
+    "maxOutputPieces": 512,
+    "maxWork": 16384,
+    "maxFractionDigits": 256,
+    "maxRelativeDayDigits": 256,
+    "maxCountCharacters": 32,
+    "maxNumericCharacters": 4096,
+    "maxCoefficientDigits": 1024,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096,
+    "maxOutputCharacters": 1024,
+    "maxResultBytes": 131072
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "reports": {
+        "all": "results/clock-javascript-all-working.json",
+        "relations": "results/clock-javascript-relations-working.json",
+        "arithmetic": "results/clock-javascript-arithmetic-working.json"
+      },
+      "capacity_report": "results/clock-javascript-capacity.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "reports": {
+        "all": "results/clock-python39-all-working.json",
+        "relations": "results/clock-python39-relations-working.json",
+        "arithmetic": "results/clock-python39-arithmetic-working.json"
+      },
+      "capacity_report": "results/clock-python39-capacity.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "reports": {
+        "all": "results/clock-python314-all-working.json",
+        "relations": "results/clock-python314-relations-working.json",
+        "arithmetic": "results/clock-python314-arithmetic-working.json"
+      },
+      "capacity_report": "results/clock-python314-capacity.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-civil-clock.js": "5a6b4dc9a0d63cbe8bee87f009ef7c5bff954bae2070417e69376954529bd1d8",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/temporal_civil_clock.py": "33d1b218d830a108775b43d0ed0ea19603c4081a6c1a130d8a1a6a60ea0bc628",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/temporal-civil-clock-cts-adapter.mjs": "fd0c968db9c9508e26a7f52023f693023e6b008ea521078770d385f340dbb56d",
+    "scripts/run-temporal-civil-clock-cts.py": "673e267f0fa2b1070b51bc79893669df223b190799667c5d4597b4559df70b26",
+    "scripts/calibrate-temporal-civil-clock-capacity.py": "6b2929e7c9c026ad973ef3cebb3a114ecc0121a4f3402a34b83627abf8c5eb0b",
+    "scripts/playground-worker.mjs": "e127336757b6c087ea795b2114520c70f28ca3b6f6784e3ab7fa4c8bc6834872",
+    "scripts/playground-evaluator.mjs": "d5aa39778228c4cedb92a16aeb7bad9efcdda471e11a2595f131cdcc3b8c0fc5",
+    "scripts/playground.mjs": "20da541d073e029d860c757db7d249079ac13f2495c5df31e70c2fe77b490ef6",
+    "tools/playground/model.mjs": "e76f44e2dc70bf59ae5ab6cb66924d90b4d361867581b5940651cffbe6566be3",
+    "tools/playground/app.mjs": "caa1a18c6d27d968fc9f8530a271cdadf7f00741f278382f037ab46f47f681cc",
+    "tools/playground/examples.mjs": "db521b5ce9c0fdd55c12eabeda93e1b28c358386db76315e7003277ba2cb3d8a",
+    "tools/playground/index.html": "b859b1a2cb33cee66213e792991b5a13180aaaed36a527ef4be90c05a65314e9",
+    "package.json": "b45ae2dc54bbc601800f101ce6af5eecafff030b0729a6cd78355322c76cb8de"
+  },
+  "verification_limits": [
+    "Mutable working target only, always stable_conformance_claim=false. Genuine combined SUT runs pass180 operation cases,2 live-result chains and1 law group:378 executions/420 assertions.",
+    "Independently restricted Relations:261 executions/303 assertions; Arithmetic:116/116. Every required case runs; unavailable operations remain host-controlled.",
+    "34 native probes per runtime isolate all16 default dimensions with recorded companion limits, positive/negative and exact result-byte controls. No Cartesian-product, OS heap/process/disk, arbitrary native accessor/proxy/subclass, framing or whole-chain guarantee.",
+    "Local JavaScript Node24.22.2 and Python3.9.6/3.14.3 verified. Hosted Node20/Python3.9 and Node24/Python3.14 matrix recorded separately.",
+    "Structured JSON ingress bounds shared graph unfolding by bytes/depth and fails closed on cycles; eager key inventory and arbitrary object effects are host boundaries.",
+    "Browser verification covers matching JS/Python day+1 carry, derived origin inference removal on reuse, live descriptions, stage7 materialization denial and complete-hour stepping. Playground application transport/preparation limits remain separate.",
+    "Source bodies, bindings and defaults of prior comparison/numerical/date/date-time engines are unchanged. Package hashes in prior source claims reflect the added clock export/commands; no frozen contract artifact was edited.",
+    "Report executable/cwd paths normalized for portability. No civil-clock freeze, package publication, SANSA/Query/Rust adoption or timezone/WTC authority claim."
+  ]
+}
