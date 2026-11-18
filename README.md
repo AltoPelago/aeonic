@@ -271,7 +271,7 @@ It changes no schemas, suites, capabilities, selected limits or immutable target
 Update both revisions together after verifying source fingerprints and both
 implementations; independent moving checkouts can fail before SUT execution.
 
-## Standalone civil clocks — working target
+## Standalone civil clocks — snapshot 0.1
 
 [JavaScript/Python civil-clock APIs](docs/temporal-civil-clock.md) implement exact
 standalone clocks with signed relative days, finite-decimal shifts, complete-form
@@ -279,7 +279,10 @@ stepping/materialization and symbolic set relations. The explicitly selected
 profile is `aeonic.operations.temporal.civil-clock.v1`. The local playground adds
 **Civil clocks**, including JavaScript/Python comparison and full-bundle reuse.
 
-The mutable CTS and isolated native-capacity evidence are pinned in
-[clock-working.json](conformance/clock-working.json). Existing frozen profiles and
-defaults retain their semantics. This source milestone introduces no immutable
-clock snapshot or published package.
+The immutable CTS and isolated native-capacity evidence are pinned in
+[clock-claims.json](conformance/clock-claims.json). `npm run cts:clock` and
+`npm run cts:clock:python` select snapshot 0.1 by default; the corresponding
+`:next` commands explicitly select mutable next 0.2 as advisory.
+[clock-working.json](conformance/clock-working.json) retains historical evidence
+from before the freeze. Existing engine semantics and native capacities are
+unchanged. This is source snapshot adoption; the package remains unpublished.

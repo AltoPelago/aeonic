@@ -1,10 +1,11 @@
 # Standalone civil clock operations
 
-The source API implements the explicitly selected working profile
+The source API implements the explicitly selected profile
 `aeonic.operations.temporal.civil-clock.v1`. JavaScript and Python support
 independently complete Relations (`equal`, `compare`, `relate`) and Arithmetic
-(`shiftClock`, `step`, `materialize`). This is a mutable CTS target; no immutable
-clock snapshot, stable conformance claim or package publication is introduced.
+(`shiftClock`, `step`, `materialize`). The default CTS target is immutable
+snapshot 0.1; mutable next 0.2 is an explicit advisory selection. The package
+remains unpublished.
 
 ```js
 import { evaluateCivilClock, TEMPORAL_CIVIL_CLOCK_PROFILE as profile }
@@ -78,9 +79,11 @@ profile; trusted capability availability cannot be enabled by logical input.
 The STDIO adapter uses `aeonic-temporal-civil-clock` with the shared CTS framing.
 Raw numeric tokens including `-0` survive opaque structured request transport.
 
-The exported 16-dimension defaults match the working contract's calibration map.
-`conformance/clock-working.json` pins implementations, owning contracts, CTS and
-reports. Each runtime has 34 native-capacity probes isolating all dimensions with
+The exported 16-dimension defaults match the frozen contract's calibration map.
+`conformance/clock-claims.json` pins current implementations, owning frozen
+contracts, CTS and reports. Historical `clock-working.json` and its reports retain
+their original mutable target and earlier wrapper/package fingerprints. Each
+runtime has 34 native-capacity probes isolating all dimensions with
 recorded companion limits. These establish neither Cartesian-product admission
 nor OS heap, processes, transport framing, eager key inventory, arbitrary native
 accessors/proxies/subclasses or whole-chain capacity. Shared JSON graphs stop
@@ -96,14 +99,17 @@ Limits produce diagnostics, never automatic rounding, clipping or partial values
 ```sh
 npm run cts:clock
 npm run cts:clock:python
+npm run cts:clock:next
+npm run cts:clock:python:next
 npm run playground
 ```
 
 CTS requires its declared Python JSON Schema dependencies and matching specs/CTS
 checkouts; `--cts-root`, `--specs-root`, `AEONIC_CTS_ROOT` and
-`AEONIC_CLOCK_SPECS_ROOT` select those roots. The wrapper always defaults to the
-mutable `.next.json` target. `--capability-set` selects a complete group; to test
-availability restrictions also pass the matching flag in `--sut`.
+`AEONIC_CLOCK_SPECS_ROOT` select those roots. The wrapper defaults to
+`.snapshot-0.1.json`; `--next` explicitly selects mutable `.next.json`. A successful
+mutable run cannot establish a stable claim. `--capability-set` selects a complete
+group; to test availability restrictions also pass the matching flag in `--sut`.
 
 In **Civil clocks**, select JavaScript, Python or Compare both. Examples cover
 midnight carry/borrow, cross-midnight minutes, complete-form stepping, exact
