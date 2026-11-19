@@ -85,5 +85,13 @@
     "Merged source trees preserve the contract fingerprints recorded by the mutable manifest.",
     "Existing frozen engines/adapters/limits remain byte-identical; full frozen JavaScript/Python regressions are retained separately. Shared package/UI fingerprints are refreshed with that limited scope.",
     "Focused guard observations and selected resource cases establish only their tested scopes. No arbitrary native getter/proxy/subclass, eager-key enumeration, heap/disk, framing, browser-preparation, whole-chain or combined capacity floor is claimed."
-  ]
+  ],
+  "default_admission_qualification": {
+    "verified_on": "2026-11-20",
+    "record": "anchor-default-capacities.json",
+    "dimensions": 11,
+    "probes_per_provider": 26,
+    "scope": "Individual at-default/over-default admission observations with explicit companions; later eligibility/domain diagnostics retained."
+  },
+  "native_capacity_claim_scope": "No general or combined capacity floor. See default_admission_qualification for the separately scoped individual admission evidence."
 }

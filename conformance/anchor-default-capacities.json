@@ -1,0 +1,88 @@
+{
+  "verified_on": "2026-11-20",
+  "profile": "aeonic.operations.temporal.civil-anchor.v1",
+  "implementation_commit": "24fb7fff0e6379039914afc2c913df0a353467ce",
+  "reviewed_implementation_head": "f5ed6d285435b403b82add1083a0d98599a7189c",
+  "specification_commit": "d4a697da00c04b3a1eaf371df9f6fdc0ee93ad67",
+  "cts_commit": "3c71add23cbb5690b530505ef2e8da15e539ae91",
+  "defaults": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputRanges": 128,
+    "maxInputPieces": 512,
+    "maxRelativeDayDigits": 256,
+    "maxFractionDigits": 256,
+    "maxWork": 16384,
+    "maxIntermediatePieces": 4096,
+    "maxOutputPieces": 512,
+    "maxResultBytes": 131072
+  },
+  "calibrator_sha256": "868dfc3a046fa5231411e73b6ea2b33719fda3a42a4127ace7237c56ffea9f22",
+  "implementation_files_sha256": {
+    "src/temporal-civil-anchor.js": "9871cff38c9c403e7fcaa7318e177b782263191179a91b7af18bfd4a5fac211e",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "scripts/temporal-civil-anchor-cts-adapter.mjs": "cc7fefcb8ab0e19a2a34138221b70922cad8aee9812df4fa5ab3f4441a2deafd",
+    "scripts/run-temporal-civil-anchor-cts.py": "4510611d4e7d9cb09a6d05e671ece6314705e3de20ea23fea0371abffb538b67",
+    "implementations/python/temporal_civil_anchor.py": "567ceeb320028b848fd09c0232f7a858da99d31ddd176bbcd813737b2b2b1932",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "package.json": "1e805911659dcd07c1f9660f4e89cba163c5785844152e62f867f720b1643560",
+    "scripts/playground-worker.mjs": "f5bcc436373eeb89358880be8e3865cfc8ae42c2c9b261405451b2b54d9edc05",
+    "scripts/playground-evaluator.mjs": "146814d210d09b3fa3481ae4c0575e6f379f71e6f38bbeeec4757cbe77626183",
+    "scripts/playground.mjs": "7546e783f21d49a58d6b9863fe96149d96da2a15b8bbd61567b2f3973727155d",
+    "tools/playground/model.mjs": "b93d302fe8c01f1d9d0d2dbf9970c23ac40443f0f4f5c3b0cbe9069e0c45710b",
+    "tools/playground/app.mjs": "ea1c0b1656fed9262992f17134bcb7abe247e1e0b92d2dc7770290401357ef1e",
+    "tools/playground/examples.mjs": "3016a062ada7cfba622268744a81dd5c3e777040df2736afc175b464f5633b80",
+    "tools/playground/index.html": "36750cdbe87f53e696d1c195d12b01ecab3144ca0d1ab99fba05655d742b7070"
+  },
+  "providers": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "report": "results/anchor-javascript-default-capacities.json",
+      "status": "passed",
+      "checks": 26
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "report": "results/anchor-python39-default-capacities.json",
+      "status": "passed",
+      "checks": 26
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "report": "results/anchor-python314-default-capacities.json",
+      "status": "passed",
+      "checks": 26
+    }
+  },
+  "stable_conformance_claim": false,
+  "qualification_scope": "Individual default admission thresholds using explicit companion settings; no combined/native-object/process/whole-chain floor.",
+  "later_semantic_diagnostics": {
+    "maxInputRanges": "128 canonical date ranges are admitted before incompatible_operand stage6 single-day eligibility failure.",
+    "maxRelativeDayDigits": "256 canonical day digits are admitted before unrepresentable_result stage7 domain failure."
+  },
+  "exact_result_byte_boundary": {
+    "admitted": 131072,
+    "rejected": 131073
+  },
+  "author_verification": {
+    "controller_tests": 8,
+    "controller_python_versions": [
+      "3.9.6",
+      "3.14.3"
+    ],
+    "passing_and_wrong_response_controls": true,
+    "full_product_test_suite": 140
+  },
+  "verification_limits": [
+    "All 26 probes executed against each real provider; synthetic replay is only a controller test.",
+    "Implementation/APIs/adapters/defaults are unchanged from the merged reviewed revision. This new qualification controller/evidence remains author work pending independent review.",
+    "An admitted control can intentionally produce a later semantic diagnostic. It never creates a value on error.",
+    "Each tested dimension stays omitted from companion overrides. Recorded companions isolate it from other defaults.",
+    "No Cartesian-product, arbitrary native-object, eager-key, outer-frame, heap/disk, browser-preparation or whole-chain claim. Process timeout and output read cap are controller checks, not provider disk quotas."
+  ]
+}
