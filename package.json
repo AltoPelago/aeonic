@@ -47,7 +47,9 @@
     "cts:clock:next": "python3 scripts/run-temporal-civil-clock-cts.py --next --sut \"node scripts/temporal-civil-clock-cts-adapter.mjs\"",
     "cts:clock:python:next": "python3 scripts/run-temporal-civil-clock-cts.py --next --sut \"python3 implementations/python/temporal_civil_clock.py\"",
     "cts:anchor": "python3 scripts/run-temporal-civil-anchor-cts.py --sut \"node scripts/temporal-civil-anchor-cts-adapter.mjs\"",
-    "cts:anchor:python": "python3 scripts/run-temporal-civil-anchor-cts.py --sut \"python3 implementations/python/temporal_civil_anchor.py\""
+    "cts:anchor:python": "python3 scripts/run-temporal-civil-anchor-cts.py --sut \"python3 implementations/python/temporal_civil_anchor.py\"",
+    "cts:anchor:next": "python3 scripts/run-temporal-civil-anchor-cts.py --next --sut \"node scripts/temporal-civil-anchor-cts-adapter.mjs\"",
+    "cts:anchor:python:next": "python3 scripts/run-temporal-civil-anchor-cts.py --next --sut \"python3 implementations/python/temporal_civil_anchor.py\""
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

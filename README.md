@@ -288,16 +288,21 @@ from before the freeze. Existing engine semantics and native capacities are
 unchanged. This is source snapshot adoption; the package remains unpublished.
 
 
-## Single-day civil anchoring (working)
+## Single-day civil anchoring
 
 The [anchoring API](docs/temporal-civil-anchor.md) assigns one exact calendar day
 to an authored or derived clock, retaining relative-day carry, exact endpoints
 and both histories in the existing date-time bundle. Select
 `aeonic.operations.temporal.civil-anchor.v1` explicitly. JavaScript and Python
-implement the complete mutable capability; no immutable anchoring claim is made.
+implement the complete snapshot 0.1 capability. The
+[anchoring claim](conformance/anchor-claims.json) pins genuine provider runs and
+the owning immutable artifacts. The package remains unpublished.
 The local playground includes Date anchoring and explicit cross-lane continuation.
 
 ```sh
 npm run cts:anchor
 npm run cts:anchor:python
+# Explicit advisory mutable next 0.2:
+npm run cts:anchor:next
+npm run cts:anchor:python:next
 ```
