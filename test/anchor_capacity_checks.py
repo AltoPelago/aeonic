@@ -119,6 +119,9 @@ class AnchorCapacityTests(unittest.TestCase):
         with patch.object(a,'build_cases',return_value=[self.cases[0]]),patch.object(a,'execute',return_value=protocol(self.cases[0]['expected'])):
             partial=a.run('synthetic-incomplete-provider')
         self.assertEqual(partial['status'],'failed');self.assertEqual(partial['covered_dimensions'],[])
+        with patch.object(a,'build_cases',return_value=self.cases),patch.object(a,'execute',side_effect=lambda command,envelope,timeout:protocol(self.by_id[envelope['case_id']]['expected'])),patch.object(a,'calibrator_digest',side_effect=['before','changed']):
+            changed=a.run('synthetic-provider-during-source-edit')
+        self.assertEqual(changed['status'],'failed');self.assertIn('calibrator-integrity',changed['failures'])
 
 
 if __name__=='__main__':unittest.main()

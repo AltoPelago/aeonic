@@ -241,7 +241,12 @@ def check_output(output, expected):
     return actual
 
 
+def calibrator_digest():
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
 def run(command, timeout=30):
+    source_digest = calibrator_digest()
     cases = []; failures = []
     for case in build_cases():
         expected = case['expected']
@@ -264,8 +269,9 @@ def run(command, timeout=30):
                     and dimension not in c['companion_limits']}
         if {('at-default', limit), ('over-default', limit+1)} <= observed: covered.append(dimension)
         else: failures.append('incomplete-coverage:'+dimension)
+    if calibrator_digest() != source_digest: failures.append('calibrator-integrity')
     return dict(status='failed' if failures else 'passed', checks=len(cases), defaults=DEFAULTS,
-                covered_dimensions=sorted(covered), calibrator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                covered_dimensions=sorted(covered), calibrator_sha256=source_digest,
                 sut=command, cases=cases, failures=failures, stable_conformance_claim=False,
                 scope='Individual native default admission thresholds with explicit companion settings. Range-count and relative-day admitted controls reach later semantic diagnostics; each is recorded as such.',
                 limits='No Cartesian-product, arbitrary accessor/proxy/subclass, eager-key, outer-frame, process/heap/disk, browser-preparation or whole-chain capacity guarantee. The controller output read cap is not a provider disk quota.')

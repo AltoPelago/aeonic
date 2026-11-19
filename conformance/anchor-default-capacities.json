@@ -18,7 +18,7 @@
     "maxOutputPieces": 512,
     "maxResultBytes": 131072
   },
-  "calibrator_sha256": "868dfc3a046fa5231411e73b6ea2b33719fda3a42a4127ace7237c56ffea9f22",
+  "calibrator_sha256": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8",
   "implementation_files_sha256": {
     "src/temporal-civil-anchor.js": "9871cff38c9c403e7fcaa7318e177b782263191179a91b7af18bfd4a5fac211e",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
@@ -76,7 +76,8 @@
       "3.14.3"
     ],
     "passing_and_wrong_response_controls": true,
-    "full_product_test_suite": 140
+    "full_product_test_suite": 140,
+    "source_fingerprint_mismatch_control": true
   },
   "verification_limits": [
     "All 26 probes executed against each real provider; synthetic replay is only a controller test.",

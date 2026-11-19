@@ -102,8 +102,10 @@ The next envelope, 131073 bytes, fails closed at the result-byte guard.
 
 The [qualification record](../conformance/anchor-default-capacities.json) retains
 all companion settings, actual provider reports and the exact calibrator/runtime
-fingerprints. It qualifies individual admission thresholds. It establishes no
-Cartesian product, arbitrary native-object, framing, heap/disk, browser or
+fingerprints. The controller compares its source fingerprint before and after
+execution and fails qualification on a mismatch. Passing records qualify
+individual admission thresholds. They establish no Cartesian product,
+arbitrary native-object, framing, heap/disk, browser or
 whole-chain guarantee. Controller subprocess timeout/output-read limits do not
 constitute a provider disk quota. Capacity probes do not establish immutable CTS
 conformance, and no operation semantics or native defaults change in this step.

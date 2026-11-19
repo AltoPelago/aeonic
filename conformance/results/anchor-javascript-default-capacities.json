@@ -27,7 +27,7 @@
     "maxTemporalCharacters",
     "maxWork"
   ],
-  "calibrator_sha256": "868dfc3a046fa5231411e73b6ea2b33719fda3a42a4127ace7237c56ffea9f22",
+  "calibrator_sha256": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8",
   "sut": "node scripts/temporal-civil-anchor-cts-adapter.mjs",
   "cases": [
     {
