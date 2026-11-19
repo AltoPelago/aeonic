@@ -286,3 +286,18 @@ The immutable CTS and isolated native-capacity evidence are pinned in
 [clock-working.json](conformance/clock-working.json) retains historical evidence
 from before the freeze. Existing engine semantics and native capacities are
 unchanged. This is source snapshot adoption; the package remains unpublished.
+
+
+## Single-day civil anchoring (working)
+
+The [anchoring API](docs/temporal-civil-anchor.md) assigns one exact calendar day
+to an authored or derived clock, retaining relative-day carry, exact endpoints
+and both histories in the existing date-time bundle. Select
+`aeonic.operations.temporal.civil-anchor.v1` explicitly. JavaScript and Python
+implement the complete mutable capability; no immutable anchoring claim is made.
+The local playground includes Date anchoring and explicit cross-lane continuation.
+
+```sh
+npm run cts:anchor
+npm run cts:anchor:python
+```

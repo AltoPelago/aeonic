@@ -12,7 +12,7 @@ import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
-const expectedDiagnostics = { 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
+const expectedDiagnostics = { 'anchor-period-rejected': 'incompatible_operand', 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
   'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result', 'datetime-partial-output': 'unrepresentable_result', 'clock-output-carry': 'unrepresentable_result' };
 
 test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
@@ -371,4 +371,26 @@ test('clock HTTP dispatch calls both real APIs and rejects numerical output poli
   assert.equal(response.status,200);const body=await response.json();assert.equal(body.runs.length,2);
   assert.deepEqual(body.runs[0].result,body.runs[1].result);assert.equal(body.runs[0].result.value.temporal.pieces[0].end.day,'1');
   assert.equal((await post(base,{lane:'clock',runtime:'both',requestText:JSON.stringify(q),outputPolicyText:'{"family":"decimal"}'})).status,400);
+});
+
+test('anchoring composer and actual cross-lane chain retain complete histories and profiles', async () => {
+  const example=EXAMPLES.find(e=>e.id==='anchor-metadata');
+  const fields={operation:'anchor',left:fieldsForOperand(example.request.input.anchor),right:fieldsForOperand(example.request.input.clock)};
+  const q=buildRequest('anchor',fields);assert.deepEqual(q,example.request);
+  assert.match(describeRequest('anchor',q),/2024-02-28/u);assert.match(describeRequest('anchor',q),/day 1/u);
+  const run=await evaluateJavaScript('anchor',JSON.stringify(q)),value=reusableValue([run],'anchor');
+  const next=buildRequest('datetime',{operation:'shiftClock',left:fieldsForOperand(value),amountValue:'0'});
+  assert.equal(next.input.context.profile,'aeonic.operations.temporal.civil-datetime.v1');assert.deepEqual(next.input.value,value);
+  const evaluated=await evaluateJavaScript('datetime',JSON.stringify(next));assert.deepEqual(evaluated.result.value.history,value.history);
+  assert.equal(evaluated.result.value.temporal.pieces[0].at,'2024-02-29T01:30:00');
+  const undeclared=buildRequest('anchor',{...fields,right:{...fields.right,originClockForm:''}});
+  assert.equal(undeclared.input.clock.originClockForm,'undeclared');
+});
+
+test('anchoring HTTP runs both implementations with its own profile and rejects output policies', async t => {
+  const base=await serverFor(t,{python}),q=EXAMPLES.find(e=>e.id==='anchor-leap-carry').request;
+  const response=await post(base,{lane:'anchor',runtime:'both',requestText:JSON.stringify(q)});
+  assert.equal(response.status,200);const body=await response.json();assert.equal(body.runs.length,2);
+  assert.deepEqual(body.runs[0].result,body.runs[1].result);assert.equal(body.runs[0].result.value.temporal.pieces[0].at,'2024-02-29T01:30:00');
+  assert.equal((await post(base,{lane:'anchor',runtime:'both',requestText:JSON.stringify(q),outputPolicyText:'{"family":"decimal"}'})).status,400);
 });

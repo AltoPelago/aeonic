@@ -1,5 +1,5 @@
 {
-  "verified_on": "2026-11-18",
+  "verified_on": "2026-11-19",
   "target": "aeonic-temporal-civil-clock-cts-v1-snapshot-0.1",
   "target_status": "immutable-local",
   "stable_conformance_claim": true,
@@ -85,14 +85,14 @@
     "scripts/temporal-civil-clock-cts-adapter.mjs": "fd0c968db9c9508e26a7f52023f693023e6b008ea521078770d385f340dbb56d",
     "scripts/run-temporal-civil-clock-cts.py": "43b91ad20ac728b0b0fb4753985a10a3550987c059b3502a31bf44e11bf84924",
     "scripts/calibrate-temporal-civil-clock-capacity.py": "6b2929e7c9c026ad973ef3cebb3a114ecc0121a4f3402a34b83627abf8c5eb0b",
-    "scripts/playground-worker.mjs": "e127336757b6c087ea795b2114520c70f28ca3b6f6784e3ab7fa4c8bc6834872",
-    "scripts/playground-evaluator.mjs": "d5aa39778228c4cedb92a16aeb7bad9efcdda471e11a2595f131cdcc3b8c0fc5",
-    "scripts/playground.mjs": "20da541d073e029d860c757db7d249079ac13f2495c5df31e70c2fe77b490ef6",
-    "tools/playground/model.mjs": "e76f44e2dc70bf59ae5ab6cb66924d90b4d361867581b5940651cffbe6566be3",
-    "tools/playground/app.mjs": "caa1a18c6d27d968fc9f8530a271cdadf7f00741f278382f037ab46f47f681cc",
-    "tools/playground/examples.mjs": "db521b5ce9c0fdd55c12eabeda93e1b28c358386db76315e7003277ba2cb3d8a",
-    "tools/playground/index.html": "b859b1a2cb33cee66213e792991b5a13180aaaed36a527ef4be90c05a65314e9",
-    "package.json": "fad13e2a4d5eaa9e6b0dad6a051ce6fdf79f411792b87d72553e86ee7ad60526"
+    "scripts/playground-worker.mjs": "f5bcc436373eeb89358880be8e3865cfc8ae42c2c9b261405451b2b54d9edc05",
+    "scripts/playground-evaluator.mjs": "146814d210d09b3fa3481ae4c0575e6f379f71e6f38bbeeec4757cbe77626183",
+    "scripts/playground.mjs": "7546e783f21d49a58d6b9863fe96149d96da2a15b8bbd61567b2f3973727155d",
+    "tools/playground/model.mjs": "b93d302fe8c01f1d9d0d2dbf9970c23ac40443f0f4f5c3b0cbe9069e0c45710b",
+    "tools/playground/app.mjs": "ea1c0b1656fed9262992f17134bcb7abe247e1e0b92d2dc7770290401357ef1e",
+    "tools/playground/examples.mjs": "3016a062ada7cfba622268744a81dd5c3e777040df2736afc175b464f5633b80",
+    "tools/playground/index.html": "36750cdbe87f53e696d1c195d12b01ecab3144ca0d1ab99fba05655d742b7070",
+    "package.json": "1e805911659dcd07c1f9660f4e89cba163c5785844152e62f867f720b1643560"
   },
   "verification_limits": [
     "Frozen combined reports pass180 operation cases,2 actual-result chains and1 law group:378 SUT executions/420 assertions. Failed, artifact-only or mutable results cannot establish this claim.",
@@ -102,7 +102,8 @@
     "Executable paths and cwd in reports are normalized; actual command logs and runtimes retained in private verification evidence. Explicit mutable next0.2 runs are separate with stable_conformance_claim=false.",
     "Historical clock-working.json and its reports retain their original mutable0.1 contract and implementation hashes. Those fingerprints describe that earlier wrapper/package revision.",
     "Engine/API/adapter/playground source and native defaults are unchanged from merged Aeonic5761ce68c99b7bdb065f14729eee93bb47997471. Native graph admission, eager key inventory and application preparation/transport remain separate documented host boundaries.",
-    "Existing comparison, numerical, civil-date and date-time contract/default semantics remain unchanged. Package metadata only adds explicit advisory clock commands; no timezone/WTC, date anchoring, consumer integration or release."
+    "Existing comparison, numerical, civil-date and date-time contract/default semantics remain unchanged. Package metadata only adds explicit advisory clock commands; no timezone/WTC, date anchoring, consumer integration or release.",
+    "2026-11-19: additive civil anchoring subpath and playground dispatch update shared package/UI fingerprints only. Frozen engines, adapters, limits and bindings are unchanged. Complete frozen JavaScript/Python capability runs passed again; see anchoring_addition_regression_reports. Earlier per-capability and native-capacity reports remain historical."
   ],
   "specification_snapshot_id": "aeonic-temporal-civil-clock-specs-v1-snapshot-0.1",
   "publication": "Local immutable snapshot adoption; no package or GitHub release",
@@ -114,5 +115,9 @@
       "specification_source_sha256": "d8270c21f2dc5bc551cc710afd20e25972d87096f11d980b8167351da480ea7b",
       "specification_schema_sha256": "abebce703c72893e1ec739fa876d97cb9bedffd58a469d6d503c9aa469a539c7"
     }
+  },
+  "anchoring_addition_regression_reports": {
+    "javascript": "results/anchor-regression-clock-javascript.json",
+    "python": "results/anchor-regression-clock-python.json"
   }
 }

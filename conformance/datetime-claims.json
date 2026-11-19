@@ -1,5 +1,5 @@
 {
-  "verified_on": "2026-11-17",
+  "verified_on": "2026-11-19",
   "target": "aeonic-temporal-civil-datetime-cts-v1-snapshot-0.1",
   "target_status": "immutable-local",
   "stable_conformance_claim": true,
@@ -80,7 +80,7 @@
     "scripts/temporal-civil-datetime-cts-adapter.mjs": "06b2758ce409914660a7ad4b8c876ede4ff282a7680c73a29166502ccc41b2eb",
     "scripts/run-temporal-civil-datetime-cts.py": "a9f0d36a1a67c6ef3c4213b3be053f17f2e88cc7c458884ac63a1452673c844f",
     "scripts/calibrate-temporal-civil-datetime-capacity.py": "16db1a8a4e763b658516230b0a4113e9b520dbb70fbdf7416530ddfd30a4f68f",
-    "package.json": "fad13e2a4d5eaa9e6b0dad6a051ce6fdf79f411792b87d72553e86ee7ad60526"
+    "package.json": "1e805911659dcd07c1f9660f4e89cba163c5785844152e62f867f720b1643560"
   },
   "verification_limits": [
     "Frozen combined reports pass 154 operation cases, four actual-result chains and one relation-law group: 355 SUT executions / 380 assertions. Failed, artifact-only or mutable runs cannot establish this claim.",
@@ -92,8 +92,13 @@
     "Historical datetime-working.json and its reports retain their original mutable 0.1 inputs and implementation hashes; those fingerprints describe that earlier revision, not current wrapper/package files.",
     "Existing comparison, numerical and civil-date contracts/defaults/engines remain separate. This changes no value, diagnostic, profile-selection or runtime behavior; no timezone/WTC resolver, consumer adoption or package release.",
     "2026-11-18: package metadata adds a separate civil-clock subpath and mutable CTS commands. This frozen engine, binding, profile defaults and existing exports remain byte-identical; prior frozen suites are rechecked separately.",
-    "2026-11-18: package metadata adds explicit civil-clock next commands. Existing engine, bindings, profile defaults and exports are unchanged; predecessor frozen conformance is rechecked separately."
+    "2026-11-18: package metadata adds explicit civil-clock next commands. Existing engine, bindings, profile defaults and exports are unchanged; predecessor frozen conformance is rechecked separately.",
+    "2026-11-19: additive civil anchoring subpath and playground dispatch update shared package/UI fingerprints only. Frozen engines, adapters, limits and bindings are unchanged. Complete frozen JavaScript/Python capability runs passed again; see anchoring_addition_regression_reports. Earlier per-capability and native-capacity reports remain historical."
   ],
   "specification_snapshot_id": "aeonic-temporal-civil-datetime-specs-v1-snapshot-0.1",
-  "publication": "Local immutable snapshot adoption; no package or GitHub release"
+  "publication": "Local immutable snapshot adoption; no package or GitHub release",
+  "anchoring_addition_regression_reports": {
+    "javascript": "results/anchor-regression-datetime-javascript.json",
+    "python": "results/anchor-regression-datetime-python.json"
+  }
 }

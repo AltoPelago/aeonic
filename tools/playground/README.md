@@ -129,3 +129,11 @@ origin controls omit inference for derived sets and default to Undeclared.
 Clock-shift amounts accept finite Number or derived exact-decimal bundles with
 separate approximation history. The result shows the actual intervals and
 endpoint flags, including the excluded end-of-domain marker, without a hull.
+
+
+Date anchoring combines one exact date with an authored clock or derived clock
+set. Its result preserves carry, endpoints, origins and both histories. Use
+“Anchor this value” from a clock/date result, then “Continue as date-time” from a
+successful anchor result. The latter selects the date-time profile explicitly;
+there is no automatic profile transfer. Mutable anchoring remains distinct from
+frozen date, clock and date-time targets.

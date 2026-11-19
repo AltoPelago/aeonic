@@ -30,6 +30,7 @@
         <button type="button" data-lane="rational" aria-pressed="false">Rational &amp; rounding</button>
         <button type="button" data-lane="temporal" aria-pressed="false">Civil dates</button>
         <button type="button" data-lane="clock" aria-pressed="false">Civil clocks</button>
+        <button type="button" data-lane="anchor" aria-pressed="false">Date anchoring</button>
         <button type="button" data-lane="datetime" aria-pressed="false">Civil date-times</button>
       </div>
       <span id="lane-status" class="pill">Snapshot 0.1</span>
@@ -109,14 +110,14 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
         <p id="result-state" class="result-state" role="status" aria-live="polite">Run an operation to see its value or diagnostic.</p>
         <div id="results"></div>
         <div id="chain-actions" class="chain-actions" hidden>
-          <span>Continue with the returned bundle</span><button type="button" id="materialize-result">Materialize result</button><button type="button" id="shift-result" hidden>Shift result</button><button type="button" id="step-result" hidden>Step result</button><button type="button" id="clock-shift-result" hidden>Shift clock result</button><button type="button" id="quantize-result" hidden>Quantize result</button>
+          <span>Continue with the returned bundle</span><button type="button" id="anchor-result" hidden>Anchor this value</button><button type="button" id="datetime-result" hidden>Continue as date-time</button><button type="button" id="materialize-result">Materialize result</button><button type="button" id="shift-result" hidden>Shift result</button><button type="button" id="step-result" hidden>Step result</button><button type="button" id="clock-shift-result" hidden>Shift clock result</button><button type="button" id="quantize-result" hidden>Quantize result</button>
         </div>
         <details id="raw-result" hidden><summary>Complete API response</summary><pre id="response-json"></pre><button type="button" id="copy-result" class="text-button">Copy response</button></details>
         <details id="executed-request" hidden><summary>Request used for this result</summary><pre id="executed-request-json"></pre></details>
         <div class="result-note"><strong>Diagnostics produce no value.</strong><p id="result-note-text">History travels with a successful value bundle. Saving only its Number representation discards that metadata.</p></div>
       </section>
     </div>
-    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2. Civil dates: snapshot 0.1. Civil date-times: snapshot 0.1. Civil clocks: working target.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
+    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2. Civil dates: snapshot 0.1. Civil date-times: snapshot 0.1. Civil clocks: working target. Date anchoring: working target.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
   </main>
   <template id="operand-template">
     <fieldset class="operand"><legend></legend>

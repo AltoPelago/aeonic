@@ -1,0 +1,89 @@
+{
+  "verified_on": "2026-11-19",
+  "target": "aeonic-temporal-civil-anchor-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "profile": "aeonic.operations.temporal.civil-anchor.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.CivilAnchor"
+  ],
+  "specification_commit": "d4a697da00c04b3a1eaf371df9f6fdc0ee93ad67",
+  "cts_commit": "3c71add23cbb5690b530505ef2e8da15e539ae91",
+  "implementation_base_commit": "e43ff75aa84040dd561516f867df6155c0581782",
+  "artifact_sha256": {
+    "manifest_sha256": "47f828391ad174bd6885bb73421202b061e16aac9ed5e6c1050fa8146d5b8614",
+    "runner_sha256": "eadb534b4bddd28170ae36079e589bdd163855e32f6ce6c8dfa848396244a5a6",
+    "specification_source_sha256": "96c5af381adcbff3af3f641b19651f2908014b3b3990005462d3e984f863be22",
+    "specification_schema_sha256": "deab60bb0a536558d49c9af0600a2ab04fcdfb7e66783ad004ed324c27081fb2"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_anchor_checks.py": "199c083f1c7298f34c3dffa66ce61a6bbdfd3f2a9f2a6ac31730f5410fe4f4b1"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputRanges": 128,
+    "maxInputPieces": 512,
+    "maxRelativeDayDigits": 256,
+    "maxFractionDigits": 256,
+    "maxWork": 16384,
+    "maxIntermediatePieces": 4096,
+    "maxOutputPieces": 512,
+    "maxResultBytes": 131072
+  },
+  "implementation_files_sha256": {
+    "src/temporal-civil-anchor.js": "9871cff38c9c403e7fcaa7318e177b782263191179a91b7af18bfd4a5fac211e",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "scripts/temporal-civil-anchor-cts-adapter.mjs": "cc7fefcb8ab0e19a2a34138221b70922cad8aee9812df4fa5ab3f4441a2deafd",
+    "scripts/run-temporal-civil-anchor-cts.py": "4510611d4e7d9cb09a6d05e671ece6314705e3de20ea23fea0371abffb538b67",
+    "implementations/python/temporal_civil_anchor.py": "567ceeb320028b848fd09c0232f7a858da99d31ddd176bbcd813737b2b2b1932",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "package.json": "1e805911659dcd07c1f9660f4e89cba163c5785844152e62f867f720b1643560",
+    "scripts/playground-worker.mjs": "f5bcc436373eeb89358880be8e3865cfc8ae42c2c9b261405451b2b54d9edc05",
+    "scripts/playground-evaluator.mjs": "146814d210d09b3fa3481ae4c0575e6f379f71e6f38bbeeec4757cbe77626183",
+    "scripts/playground.mjs": "7546e783f21d49a58d6b9863fe96149d96da2a15b8bbd61567b2f3973727155d",
+    "tools/playground/model.mjs": "b93d302fe8c01f1d9d0d2dbf9970c23ac40443f0f4f5c3b0cbe9069e0c45710b",
+    "tools/playground/app.mjs": "ea1c0b1656fed9262992f17134bcb7abe247e1e0b92d2dc7770290401357ef1e",
+    "tools/playground/examples.mjs": "3016a062ada7cfba622268744a81dd5c3e777040df2736afc175b464f5633b80",
+    "tools/playground/index.html": "36750cdbe87f53e696d1c195d12b01ecab3144ca0d1ab99fba05655d742b7070"
+  },
+  "reports": {
+    "javascript": "results/anchor-javascript-next.json",
+    "python39": "results/anchor-python39-next.json",
+    "python314": "results/anchor-python314-next.json"
+  },
+  "author_checks": {
+    "full_javascript_test_suite": 138,
+    "focused_native_tests": 9,
+    "python_versions": [
+      "3.9.6",
+      "3.14.3"
+    ],
+    "browser": "Compared both actual providers, leap-day anchoring, independent history/origin preservation and anchoring-to-date-time continuation.",
+    "native_guard_observations": [
+      "Shared graph/cycle and raw-token admission",
+      "Work/candidate/output guards precede planning",
+      "Huge relative days reject before integer/calendar conversion, including 5000 supplied digits with explicit input companions",
+      "Exact fraction text survives beyond host-number precision, including 5000 digits with explicit companions",
+      "Successful result byte preflight precedes calendar/text rendering",
+      "Malformed trusted maps fail as harness errors in both STDIO adapters"
+    ]
+  },
+  "native_capacity_claim": false,
+  "publication": "Private working implementation; no immutable anchoring claim, release or SANSA adoption",
+  "verification_limits": [
+    "Author implementation verification only; independent QA review remains separate.",
+    "All 234 mandatory cases executed against each real provider; fixture replay is not used as implementation evidence.",
+    "Merged source trees preserve the contract fingerprints recorded by the mutable manifest.",
+    "Existing frozen engines/adapters/limits remain byte-identical; full frozen JavaScript/Python regressions are retained separately. Shared package/UI fingerprints are refreshed with that limited scope.",
+    "Focused guard observations and selected resource cases establish only their tested scopes. No arbitrary native getter/proxy/subclass, eager-key enumeration, heap/disk, framing, browser-preparation, whole-chain or combined capacity floor is claimed."
+  ]
+}
