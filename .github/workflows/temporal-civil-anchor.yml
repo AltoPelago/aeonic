@@ -1,4 +1,4 @@
-name: Civil anchoring working conformance
+name: Civil anchoring conformance
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  working:
-    name: Civil anchor working / Node ${{ matrix.node }} / Python ${{ matrix.python }}
+  snapshot:
+    name: Civil anchor snapshot 0.1 / Node ${{ matrix.node }} / Python ${{ matrix.python }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -32,12 +32,12 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: d4a697da00c04b3a1eaf371df9f6fdc0ee93ad67
+          ref: 1433b69315d8cdcb6ede9c7fbdb348f9ba80dab9
           path: aeonite-org/aeonite-specs
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: 3c71add23cbb5690b530505ef2e8da15e539ae91
+          ref: 4cdf710daaf7385e75f49b07097853aa8698339e
           path: aeonite-org/aeonite-cts
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -49,11 +49,50 @@ jobs:
         run: python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
       - name: API and ingress regressions
         run: npm test
-      - name: Complete JavaScript mutable capability
+      - name: Frozen runner and assertion regressions
+        run: python -m unittest discover -s ../../aeonite-org/aeonite-cts/runners -p test_aeonic_temporal_civil_anchor_runner.py
+      - name: Complete JavaScript snapshot capability
         run: npm run cts:anchor -- --report conformance-ci/anchor-javascript.json
-      - name: Complete Python mutable capability
+      - name: Complete Python snapshot capability
         run: npm run cts:anchor:python -- --report conformance-ci/anchor-python.json
       - name: JavaScript native default admission thresholds
         run: python scripts/calibrate-temporal-civil-anchor-capacity.py --sut 'node scripts/temporal-civil-anchor-cts-adapter.mjs' --report conformance-ci/anchor-javascript-defaults.json
       - name: Python native default admission thresholds
         run: python scripts/calibrate-temporal-civil-anchor-capacity.py --sut 'python implementations/python/temporal_civil_anchor.py' --report conformance-ci/anchor-python-defaults.json
+
+  next-advisory:
+    name: Civil anchor next (advisory)
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: altopelago/aeonic
+    # Keep these exact mutable CTS/specification revisions paired.
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          path: altopelago/aeonic
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 1433b69315d8cdcb6ede9c7fbdb348f9ba80dab9
+          path: aeonite-org/aeonite-specs
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: 4cdf710daaf7385e75f49b07097853aa8698339e
+          path: aeonite-org/aeonite-cts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.14'
+      - name: Install shared runner dependencies
+        run: python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
+      - name: JavaScript mutable anchoring target
+        run: npm run cts:anchor:next
+      - name: Python mutable anchoring target
+        if: ${{ !cancelled() }}
+        run: npm run cts:anchor:python:next

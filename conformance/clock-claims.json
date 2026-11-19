@@ -88,11 +88,11 @@
     "scripts/playground-worker.mjs": "f5bcc436373eeb89358880be8e3865cfc8ae42c2c9b261405451b2b54d9edc05",
     "scripts/playground-evaluator.mjs": "146814d210d09b3fa3481ae4c0575e6f379f71e6f38bbeeec4757cbe77626183",
     "scripts/playground.mjs": "7546e783f21d49a58d6b9863fe96149d96da2a15b8bbd61567b2f3973727155d",
-    "tools/playground/model.mjs": "b93d302fe8c01f1d9d0d2dbf9970c23ac40443f0f4f5c3b0cbe9069e0c45710b",
+    "tools/playground/model.mjs": "883a9b2bffb5fdeec0b47b178850f77e70003cf840a6b57564eb212b7fb75c7d",
     "tools/playground/app.mjs": "ea1c0b1656fed9262992f17134bcb7abe247e1e0b92d2dc7770290401357ef1e",
     "tools/playground/examples.mjs": "3016a062ada7cfba622268744a81dd5c3e777040df2736afc175b464f5633b80",
-    "tools/playground/index.html": "36750cdbe87f53e696d1c195d12b01ecab3144ca0d1ab99fba05655d742b7070",
-    "package.json": "1e805911659dcd07c1f9660f4e89cba163c5785844152e62f867f720b1643560"
+    "tools/playground/index.html": "4b8dc01d6b186f219f29f9b5a297bc87dd09107a40e62447d96daf9aaf6f4147",
+    "package.json": "881e23413d7361dfe1b42d9c98d16167a89a24bc556c17975e52ac88444fe587"
   },
   "verification_limits": [
     "Frozen combined reports pass180 operation cases,2 actual-result chains and1 law group:378 SUT executions/420 assertions. Failed, artifact-only or mutable results cannot establish this claim.",
@@ -103,7 +103,8 @@
     "Historical clock-working.json and its reports retain their original mutable0.1 contract and implementation hashes. Those fingerprints describe that earlier wrapper/package revision.",
     "Engine/API/adapter/playground source and native defaults are unchanged from merged Aeonic5761ce68c99b7bdb065f14729eee93bb47997471. Native graph admission, eager key inventory and application preparation/transport remain separate documented host boundaries.",
     "Existing comparison, numerical, civil-date and date-time contract/default semantics remain unchanged. Package metadata only adds explicit advisory clock commands; no timezone/WTC, date anchoring, consumer integration or release.",
-    "2026-11-19: additive civil anchoring subpath and playground dispatch update shared package/UI fingerprints only. Frozen engines, adapters, limits and bindings are unchanged. Complete frozen JavaScript/Python capability runs passed again; see anchoring_addition_regression_reports. Earlier per-capability and native-capacity reports remain historical."
+    "2026-11-19: additive civil anchoring subpath and playground dispatch update shared package/UI fingerprints only. Frozen engines, adapters, limits and bindings are unchanged. Complete frozen JavaScript/Python capability runs passed again; see anchoring_addition_regression_reports. Earlier per-capability and native-capacity reports remain historical.",
+    "2026-11-20: anchoring snapshot adoption refreshes only shared tools/playground/model.mjs, tools/playground/index.html, package.json fingerprints. Package commands add explicit anchoring next; playground status text names anchoring snapshot0.1. Frozen engines/adapters/native defaults and historical semantic/capacity reports remain unchanged. Full product regression tests cover the shared surface."
   ],
   "specification_snapshot_id": "aeonic-temporal-civil-clock-specs-v1-snapshot-0.1",
   "publication": "Local immutable snapshot adoption; no package or GitHub release",

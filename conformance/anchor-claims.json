@@ -1,0 +1,132 @@
+{
+  "verified_on": "2026-11-20",
+  "target": "aeonic-temporal-civil-anchor-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-temporal-civil-anchor-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "profile": "aeonic.operations.temporal.civil-anchor.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.CivilAnchor"
+  ],
+  "specification_commit": "1433b69315d8cdcb6ede9c7fbdb348f9ba80dab9",
+  "cts_commit": "4cdf710daaf7385e75f49b07097853aa8698339e",
+  "implementation_base_commit": "8ef0d8fc83874559f75d7522c8181b47d1d933c5",
+  "artifact_sha256": {
+    "manifest_sha256": "2512f3524c0bc0ba0dd561a769a7a4dc548c3c48fef72c4a945980193eca2b9b",
+    "runner_sha256": "e88c06a22cee9a475b55bc0f64cb3186016e4dfd7f48734cc9aabf74b6874752",
+    "specification_source_sha256": "dbb2a63e058a9efc99982af6875239163aac179da008a27a0f93b7b74cd769ab",
+    "specification_schema_sha256": "943c954fb1f6d1b936852b4bf26ff1b813e0009107a77bdbd022353041d0d25b"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_anchor_checks.py": "199c083f1c7298f34c3dffa66ce61a6bbdfd3f2a9f2a6ac31730f5410fe4f4b1"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputRanges": 128,
+    "maxInputPieces": 512,
+    "maxRelativeDayDigits": 256,
+    "maxFractionDigits": 256,
+    "maxWork": 16384,
+    "maxIntermediatePieces": 4096,
+    "maxOutputPieces": 512,
+    "maxResultBytes": 131072
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "report": "results/anchor-javascript-snapshot-0.1.json",
+      "mutable_report": "results/anchor-javascript-next-0.2.json",
+      "capacity_report": "results/anchor-javascript-snapshot-0.1-capacity.json"
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "report": "results/anchor-python39-snapshot-0.1.json",
+      "mutable_report": "results/anchor-python39-next-0.2.json",
+      "capacity_report": "results/anchor-python39-snapshot-0.1-capacity.json"
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "report": "results/anchor-python314-snapshot-0.1.json",
+      "mutable_report": "results/anchor-python314-next-0.2.json",
+      "capacity_report": "results/anchor-python314-snapshot-0.1-capacity.json"
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-civil-anchor.js": "9871cff38c9c403e7fcaa7318e177b782263191179a91b7af18bfd4a5fac211e",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "scripts/temporal-civil-anchor-cts-adapter.mjs": "cc7fefcb8ab0e19a2a34138221b70922cad8aee9812df4fa5ab3f4441a2deafd",
+    "scripts/run-temporal-civil-anchor-cts.py": "f9d44c5e3ecdd1fe562cdaf52ebf76f1b52fa340df293acbc98b6d18a60a4e99",
+    "implementations/python/temporal_civil_anchor.py": "567ceeb320028b848fd09c0232f7a858da99d31ddd176bbcd813737b2b2b1932",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "package.json": "881e23413d7361dfe1b42d9c98d16167a89a24bc556c17975e52ac88444fe587",
+    "scripts/playground-worker.mjs": "f5bcc436373eeb89358880be8e3865cfc8ae42c2c9b261405451b2b54d9edc05",
+    "scripts/playground-evaluator.mjs": "146814d210d09b3fa3481ae4c0575e6f379f71e6f38bbeeec4757cbe77626183",
+    "scripts/playground.mjs": "7546e783f21d49a58d6b9863fe96149d96da2a15b8bbd61567b2f3973727155d",
+    "tools/playground/model.mjs": "883a9b2bffb5fdeec0b47b178850f77e70003cf840a6b57564eb212b7fb75c7d",
+    "tools/playground/app.mjs": "ea1c0b1656fed9262992f17134bcb7abe247e1e0b92d2dc7770290401357ef1e",
+    "tools/playground/examples.mjs": "3016a062ada7cfba622268744a81dd5c3e777040df2736afc175b464f5633b80",
+    "tools/playground/index.html": "4b8dc01d6b186f219f29f9b5a297bc87dd09107a40e62447d96daf9aaf6f4147",
+    "scripts/calibrate-temporal-civil-anchor-capacity.py": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8"
+  },
+  "calibrator_sha256": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8",
+  "frozen_artifacts": {
+    "reuse_inventory_sha256": "692cd25b278c459ee198b19b9948950fcf3b3a04265fd446859115eb7a35cddb",
+    "binding_schema_sha256": "2ac841584ce5fe2afa78ddf1f99fd465b8f20f276010f48b47c327ee5c1bd65f",
+    "suites": [
+      {
+        "id": "01-translation",
+        "file": "snapshots/0.1/suites/01-translation.json",
+        "content_sha256": "aa9e08d78a9faac0be4528772a3183959588631c4dcbbd18c5842e25e5a2785e"
+      },
+      {
+        "id": "02-resources",
+        "file": "snapshots/0.1/suites/02-resources.json",
+        "content_sha256": "b0166d0e59fd570bf2373da9617a13e9af1408100c837d7e99137cd12bdd27fa"
+      },
+      {
+        "id": "03-precedence",
+        "file": "snapshots/0.1/suites/03-precedence.json",
+        "content_sha256": "02f6946dc70b2237e6da442c4a5a5f5b802bb55c413b7e2f19e28d784b5ac62e"
+      },
+      {
+        "id": "04-operands",
+        "file": "snapshots/0.1/suites/04-operands.json",
+        "content_sha256": "e7f9a14bc4645d1e685b56c137513bb890cbc38bfdb8df6d64648bf3c3329c6a"
+      },
+      {
+        "id": "05-transport",
+        "file": "snapshots/0.1/suites/05-transport.json",
+        "content_sha256": "86a0a92cd6459d8fd2e58c88ee09c8f4c9e4d74c263c32f472ae95672e5ba107"
+      }
+    ]
+  },
+  "mutable_target": {
+    "target": "aeonic-temporal-civil-anchor-cts-v1-snapshot-0.2",
+    "artifact_sha256": {
+      "manifest_sha256": "a387b9e2177ccd9ca8b060759922212766f68f177ea1e9800c78607047584683",
+      "runner_sha256": "e88c06a22cee9a475b55bc0f64cb3186016e4dfd7f48734cc9aabf74b6874752",
+      "specification_source_sha256": "6ef4e8043c9397c8fc4449d8bf5dbe22bb31e63c982e3a69a05a880adb49afc7",
+      "specification_schema_sha256": "deab60bb0a536558d49c9af0600a2ab04fcdfb7e66783ad004ed324c27081fb2"
+    }
+  },
+  "publication": "Local immutable snapshot adoption; private package, no package or GitHub release",
+  "verification_limits": [
+    "All 234 mandatory cases execute and pass with complete assertions against each real provider. No fixture replay is used as implementation evidence. Failed/check/incomplete/mutable runs cannot establish a stable claim.",
+    "Local Node24.22.2 and Python3.9.6/3.14.3 verification. Hosted Node20/Python3.9 and Node24/Python3.14 matrix evidence is separate.",
+    "All26 native default probes pass per runtime, isolating11 dimensions with recorded companions. Admitted controls may reach later eligibility/domain diagnostics. No combined Cartesian or arbitrary native-object/process/heap/disk/framing/browser/whole-chain guarantee.",
+    "Engine/API/adapter/calibrator/default bytes remain identical to merged qualified provider 8ef0d8fc83874559f75d7522c8181b47d1d933c5. Only consumer target selection, commands, CI, claim evidence and playground status text change.",
+    "Executable/cwd report paths are normalized for portability; actual commands used explicit local roots.",
+    "Historical anchor-working.json and anchor-default-capacities.json retain the original mutable target and wrapper/package/UI fingerprints. Fresh frozen/next and capacity reports are retained separately here.",
+    "Existing frozen contract semantics and engines remain unchanged. Shared package metadata adds explicit next commands; playground edits change anchoring status text only. Existing claim fingerprints are refreshed only for those shared files.",
+    "Prior implementation and admission reviews do not independently review this consumer adoption. SANSA integration, timezone/WTC authority and releases remain separate."
+  ]
+}

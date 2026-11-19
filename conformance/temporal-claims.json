@@ -73,7 +73,7 @@
     "scripts/temporal-civil-date-cts-adapter.mjs": "0af7d1f53d5af4643553b15bc4398b36dc2f87d8b45635e010ca33cd2eb096f7",
     "scripts/run-temporal-civil-date-cts.py": "5e685061c9fb3670e78a472c48ee059ee7764419a989e4fd60d11310d1373dd4",
     "scripts/calibrate-temporal-civil-date-capacity.py": "f07262a4520608a693a00837a6118a2b92f58241bdc2135d16db33061f48fa76",
-    "package.json": "1e805911659dcd07c1f9660f4e89cba163c5785844152e62f867f720b1643560"
+    "package.json": "881e23413d7361dfe1b42d9c98d16167a89a24bc556c17975e52ac88444fe587"
   },
   "verification_limits": [
     "Each frozen combined report passes 181 operation cases, two actual-result chains and one law group: 296 SUT executions / 310 assertions. Artifact-only checks, mutable runs and failures cannot establish this claim.",
@@ -88,7 +88,8 @@
     "2026-11-17: package metadata adds explicit civil date-time next commands; this engine/binding/default and other existing commands remain byte-identical. Current package fingerprint refreshed; historical suite executions retained.",
     "2026-11-18: package metadata adds a separate civil-clock subpath and mutable CTS commands. This frozen engine, binding, profile defaults and existing exports remain byte-identical; prior frozen suites are rechecked separately.",
     "2026-11-18: package metadata adds explicit civil-clock next commands. Existing engine, bindings, profile defaults and exports are unchanged; predecessor frozen conformance is rechecked separately.",
-    "2026-11-19: additive civil anchoring subpath and playground dispatch update shared package/UI fingerprints only. Frozen engines, adapters, limits and bindings are unchanged. Complete frozen JavaScript/Python capability runs passed again; see anchoring_addition_regression_reports. Earlier per-capability and native-capacity reports remain historical."
+    "2026-11-19: additive civil anchoring subpath and playground dispatch update shared package/UI fingerprints only. Frozen engines, adapters, limits and bindings are unchanged. Complete frozen JavaScript/Python capability runs passed again; see anchoring_addition_regression_reports. Earlier per-capability and native-capacity reports remain historical.",
+    "2026-11-20: anchoring snapshot adoption refreshes only shared package.json fingerprints. Package commands add explicit anchoring next; playground status text names anchoring snapshot0.1. Frozen engines/adapters/native defaults and historical semantic/capacity reports remain unchanged. Full product regression tests cover the shared surface."
   ],
   "publication": "Local immutable snapshot adoption; no package or GitHub release",
   "specification_snapshot_id": "aeonic-temporal-civil-date-specs-v1-snapshot-0.1",

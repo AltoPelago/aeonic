@@ -2,7 +2,7 @@
 
 Use `@altopelago/aeonic/temporal-civil-anchor` in JavaScript or
 `implementations/python/temporal_civil_anchor.py` in Python. Both implement the
-complete mutable `Aeonic.Operations.Temporal.CivilAnchor` capability under explicit
+complete snapshot 0.1 `Aeonic.Operations.Temporal.CivilAnchor` capability under explicit
 `aeonic.operations.temporal.civil-anchor.v1` selection.
 
 ```js
@@ -73,14 +73,21 @@ getters/proxies/subclasses, STDIO framing, browser preparation, heap/disk and
 whole-chain limits remain host/application concerns. No combined capacity floor
 or arbitrary host-object guarantee follows from the selected defaults.
 
-Run the complete mutable target with `npm run cts:anchor` or
-`npm run cts:anchor:python`. The wrapper accepts `--cts-root` and `--specs-root`,
-with `AEONIC_CTS_ROOT` and `AEONIC_ANCHOR_SPECS_ROOT` environment overrides.
-The pinned [working record](../conformance/anchor-working.json) retains actual
-JavaScript/Python provider runs and the verification scope. All 234 semantic cases
-are mandatory. This target is mutable: it does not establish a stable snapshot,
-a release, independent QA approval or general native capacity qualification.
-Timezone/WTC/leap/UTC and elapsed-time authority remain separate contracts.
+Run the complete frozen target with `npm run cts:anchor` or
+`npm run cts:anchor:python`. The corresponding `:next` commands explicitly select
+mutable next 0.2 as advisory. The wrapper also accepts `--next`, `--cts-root` and
+`--specs-root`, with `AEONIC_CTS_ROOT` and `AEONIC_ANCHOR_SPECS_ROOT` environment
+overrides. All 234 semantic cases are mandatory; there are no case opt-outs.
+
+The [snapshot claim](../conformance/anchor-claims.json) retains genuine JavaScript,
+Python 3.9 and Python 3.14 runs, owning artifact fingerprints and current provider
+hashes. Only complete passing execution of the recognized immutable target can
+establish this stable claim. Artifact-only checks, fixture replay, failures and
+mutable next cannot. The [working record](../conformance/anchor-working.json)
+remains historical evidence with its original mutable target and source hashes.
+The package is unpublished; SANSA adoption and independent review of this consumer
+change remain separate. Timezone/WTC/leap/UTC and elapsed-time authority remain
+separate contracts. Native capacity qualification has the narrower scope below.
 
 ## Default admission qualification
 
@@ -96,8 +103,8 @@ reason/stage/path must match; optional human-readable messages may differ.
 At the default date-range count, a valid 128-range set is admitted and reaches
 single-day ineligibility. At the default relative-day width, a canonical
 256-digit day is admitted and reaches the result-domain diagnostic. Those are
-later semantic diagnostics with no value. Other admitted controls produce exact
-values, including work 16384 and a successful envelope of exactly 131072 bytes.
+later semantic diagnostics with no value. Admitted controls also include exact
+values at work 16384 and a successful envelope of exactly 131072 bytes.
 The next envelope, 131073 bytes, fails closed at the result-byte guard.
 
 The [qualification record](../conformance/anchor-default-capacities.json) retains
