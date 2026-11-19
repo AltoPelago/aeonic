@@ -1,0 +1,83 @@
+# Single-day civil anchoring
+
+Use `@altopelago/aeonic/temporal-civil-anchor` in JavaScript or
+`implementations/python/temporal_civil_anchor.py` in Python. Both implement the
+complete mutable `Aeonic.Operations.Temporal.CivilAnchor` capability under explicit
+`aeonic.operations.temporal.civil-anchor.v1` selection.
+
+```js
+import { evaluateCivilAnchor } from '@altopelago/aeonic/temporal-civil-anchor';
+
+const result = evaluateCivilAnchor({
+  operation: 'anchor',
+  input: {
+    anchor: { temporal: { category: 'civilDate', value: '2024-02-28' } },
+    clock: {
+      temporal: { category: 'civilClockSet', pieces: [
+        { kind: 'point', at: { day: '1', time: '01:30:00' } },
+      ] },
+      originClockForm: 'second', history: 'none-declared',
+    },
+    context: { profile: 'aeonic.operations.temporal.civil-anchor.v1' },
+  },
+});
+// result.value.temporal.pieces[0].at === '2024-02-29T01:30:00'
+```
+
+The JavaScript entry points are `evaluateCivilAnchor` (native JSON),
+`evaluateCivilAnchorStructuredJson` (also retaining CTS numeric-token wrappers),
+and `evaluateCivilAnchorText` (verbatim logical JSON text). Trusted options accept
+`resourceLimits` and the single complete `capabilities: ['anchoring']` group.
+Python provides `evaluate_civil_anchor`, `evaluate_civil_anchor_structured_json`
+and `evaluate_civil_anchor_text`, with `resource_limits` and `capabilities`
+arguments. Published constants expose the profile and immutable default limit map.
+A reusable logical context can supply the profile throughout an anchoring chain;
+it never selects a profile for a different operation automatically.
+
+Anchors may be authored full dates or canonical derived date sets covering
+exactly one day. Clocks may be authored hour/minute/second forms or canonical
+exact point/interval sets, including signed relative-day carry and exact finite
+fractions. This is a direct order-preserving translation: it preserves endpoint
+flags, missing boundaries and disconnected pieces. A hundred-day continuous
+interval remains one interval. Years are 0001–9999; only an excluded end exactly
+at the upper boundary can use `{boundary:'endOfDomain'}`.
+
+Success returns an existing complete `civilDateTimeSet` value bundle. Date origin
+and clamping history come from the anchor; clock origin and approximation history
+come from the clock. Pass only `result.value` to a date-time API, with that API's
+explicit profile/context. The anchoring response metadata retains its own profile.
+Neither metadata nor the numerical spelling invents a measurement interval.
+
+The playground has a Date anchoring lane, independent date/clock inputs, authored
+and derived examples, both-runtime comparison, live descriptions and explicit
+cross-lane buttons. A clock result can become an anchoring clock; a date result
+can become the anchor. An anchored bundle can continue in the date-time lane.
+Metadata stays attached and derived inputs default their origins to Undeclared.
+No API is called automatically merely by editing inputs.
+
+## Admission and evidence
+
+All eleven dimensions have independent trusted settings. Required work is date
+range count plus clock piece count; intermediate and output counts are clock
+piece count. Work/candidate budgets precede single-day eligibility; complete
+result-domain checks precede output-size failures. Reaching any guard produces
+a diagnostic with no value. Unknown configuration fields, malformed operands and
+noncanonical sets are not repaired. Trusted malformed limits are harness errors.
+
+Relative-day text is compared against bounded legal ordinal offsets before
+calendar conversion. Fraction text is retained without a common grid, powers of
+ten or rounding. Output strings have exact size plans and are rendered only after
+the successful-envelope byte guard. Native JSON graph traversal is bounded by
+logical bytes/depth; cycles are rejected. Existing eager native key enumeration,
+getters/proxies/subclasses, STDIO framing, browser preparation, heap/disk and
+whole-chain limits remain host/application concerns. No combined capacity floor
+or arbitrary host-object guarantee follows from the selected defaults.
+
+Run the complete mutable target with `npm run cts:anchor` or
+`npm run cts:anchor:python`. The wrapper accepts `--cts-root` and `--specs-root`,
+with `AEONIC_CTS_ROOT` and `AEONIC_ANCHOR_SPECS_ROOT` environment overrides.
+The pinned [working record](../conformance/anchor-working.json) retains actual
+JavaScript/Python provider runs and the verification scope. All 234 semantic cases
+are mandatory. This target is mutable: it does not establish a stable snapshot,
+a release, independent QA approval or general native capacity qualification.
+Timezone/WTC/leap/UTC and elapsed-time authority remain separate contracts.

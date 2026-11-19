@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "target": "aeonic-temporal-civil-anchor-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "semantic_execution": true,
+  "capability": "Aeonic.Operations.Temporal.CivilAnchor",
+  "operation_cases": 234,
+  "sut_executions": 234,
+  "assertions": 234,
+  "manifest_sha256": "47f828391ad174bd6885bb73421202b061e16aac9ed5e6c1050fa8146d5b8614",
+  "runner_sha256": "eadb534b4bddd28170ae36079e589bdd163855e32f6ce6c8dfa848396244a5a6",
+  "specification_revision": "ccb9ad62b549eb93f12f2d0d2337b8cffe895d3d",
+  "specification_source_sha256": "96c5af381adcbff3af3f641b19651f2908014b3b3990005462d3e984f863be22",
+  "specification_schema_sha256": "deab60bb0a536558d49c9af0600a2ab04fcdfb7e66783ad004ed324c27081fb2",
+  "helper_hashes": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_anchor_checks.py": "199c083f1c7298f34c3dffa66ce61a6bbdfd3f2a9f2a6ac31730f5410fe4f4b1"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputRanges": 128,
+    "maxInputPieces": 512,
+    "maxRelativeDayDigits": 256,
+    "maxFractionDigits": 256,
+    "maxWork": 16384,
+    "maxIntermediatePieces": 4096,
+    "maxOutputPieces": 512,
+    "maxResultBytes": 131072
+  },
+  "sut": "node scripts/temporal-civil-anchor-cts-adapter.mjs",
+  "cwd": ".",
+  "failures": [],
+  "runtime_observation": "Node 24.22.2",
+  "invocation_note": "Local executable/cwd paths normalized to portable provider labels; runtime recorded separately."
+}

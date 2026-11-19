@@ -1,5 +1,6 @@
 import { parseStrictJson, exceedsJsonDepth } from '../../src/json.js';
 export const LANES = Object.freeze({
+  anchor: { title: 'Date anchoring', status: 'Working target', profile: 'aeonic.operations.temporal.civil-anchor.v1', operations: ['anchor'] },
   clock: { title: 'Civil clocks', status: 'Working target', profile: 'aeonic.operations.temporal.civil-clock.v1', operations: ['shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   datetime: { title: 'Civil date-times', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-datetime.v1', operations: ['shift', 'shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   temporal: { title: 'Civil dates', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-date.v1', operations: ['shift', 'step', 'materialize', 'equal', 'compare', 'relate'] },
@@ -62,7 +63,9 @@ export function composerOutputPolicyText(fields, maxBytes = 16384) {
 export function buildRequest(lane, fields) {
   const operation = fields.operation;
   const input = { context: { profile: LANES[lane].profile } };
-  if (lane === 'clock') {
+  if (lane === 'anchor') {
+    input.anchor = temporalBundle(fields.left); input.clock = clockBundle(fields.right);
+  } else if (lane === 'clock') {
     if (UNARY.has(operation)) input.value = clockBundle(fields.left);
     else { input.left = clockBundle(fields.left); input.right = clockBundle(fields.right); }
     if (operation === 'shiftClock') input.amount = bundle({ category: fields.amountCategory ?? 'finiteNumber', value: fields.amountValue ?? '0.2', coefficient: fields.amountCoefficient ?? '2', exponent: fields.amountExponent ?? '-1', history: fields.amountHistory ?? 'none-declared' });
@@ -99,13 +102,16 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
   const strings = [LANES[lane].profile, fields.operation];
   for (const value of UNARY.has(fields.operation) ? [fields.left] : [fields.left, fields.right]) {
     strings.push(value.category);
-    if (lane === 'clock') strings.push(value.category === 'civilClockSet' ? value.pieces ?? '[]' : value.value, value.originClockForm ?? '', value.history ?? 'none-declared');
+    if (lane === 'anchor') {
+      if (value === fields.left) strings.push(value.category === 'civilDateSet' ? value.ranges ?? '' : value.value, value.originGranularity ?? '', value.history ?? 'none-declared');
+      else strings.push(value.category === 'civilClockSet' ? value.pieces ?? '[]' : value.value, value.originClockForm ?? '', value.history ?? 'none-declared');
+    } else if (lane === 'clock') strings.push(value.category === 'civilClockSet' ? value.pieces ?? '[]' : value.value, value.originClockForm ?? '', value.history ?? 'none-declared');
     else if (lane === 'datetime') strings.push(value.category === 'civilDateTimeSet' ? value.pieces ?? '[]' : value.value, value.originDateGranularity ?? '', value.originClockForm ?? '', value.clampingHistory ?? 'none-declared', value.approximationHistory ?? 'none-declared');
     else if (lane === 'temporal') strings.push(value.category === 'civilDateSet' ? value.ranges : value.value, value.originGranularity ?? '');
     else if (value.category.startsWith('exact')) strings.push(value.coefficient, value.exponent,
       ...(value.category === 'exactRational' ? [value.denominator] : []));
     else strings.push(value.value);
-    if (!['comparison', 'datetime', 'clock'].includes(lane)) strings.push(value.history);
+    if (!['comparison', 'datetime', 'clock', 'anchor'].includes(lane)) strings.push(value.history);
   }
   if (fields.operation === 'quantize') strings.push(fields.incrementCoefficient, fields.incrementExponent, fields.rounding);
   if (['temporal', 'datetime', 'clock'].includes(lane)) strings.push(fields.unit ?? '', fields.count ?? '', fields.granularity ?? '', fields.clockForm ?? '');
@@ -114,7 +120,7 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
   const reject = () => { throw new RangeError('Playground request exceeds the request budget.'); };
   let lowerBound = 0;
   for (const value of strings) { lowerBound += value.length; if (lowerBound > maxBytes) reject(); }
-  if (lane === 'temporal') for (const value of UNARY.has(fields.operation) ? [fields.left] : [fields.left, fields.right]) {
+  if (['temporal', 'anchor'].includes(lane)) for (const value of UNARY.has(fields.operation) ? [fields.left] : [fields.left, fields.right]) {
     if (value.category !== 'civilDateSet' || !value.ranges) continue;
     lowerBound += 20; if (lowerBound > maxBytes) reject();
     for (const ch of value.ranges) if (ch === '\n' && (lowerBound += 20) > maxBytes) reject();
@@ -156,6 +162,7 @@ export function reusableValue(runs, lane) {
   if (runs.some(run => stableJson(run.result) !== stableJson(runs[0].result))) return null;
   const value = runs[0].result.value;
   if (lane === 'clock') return ['civilClock', 'civilClockSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
+  if (lane === 'anchor') return value?.temporal?.category === 'civilDateTimeSet' ? structuredClone(value) : null;
   if (lane === 'datetime') return ['civilDateTime', 'civilDateTimeSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
   if (lane === 'temporal') return value?.temporal ? structuredClone(value) : null;
   if (!value?.number || (lane === 'finite' && value.number.category === 'exactRational')) return null;
@@ -191,7 +198,7 @@ function brief(value, fallback = 'unspecified', maximum = 80) {
   return result;
 }
 function operandDescription(lane, operand, fallback) {
-  const value = lane === 'comparison' ? operand : ['temporal', 'datetime', 'clock'].includes(lane) ? operand?.temporal : operand?.number;
+  const value = lane === 'comparison' ? operand : ['temporal', 'datetime', 'clock', 'anchor'].includes(lane) ? operand?.temporal : operand?.number;
   if (!value || typeof value !== 'object') return fallback;
   switch (value.category) {
     case 'civilClock':
@@ -234,10 +241,12 @@ export function describeRequest(lane, request, outputPolicy) {
     return 'Complete the operation and operands to describe the current request.';
   }
   const policy = input.policy ?? {};
-  const left = operandDescription(lane, UNARY.has(operation) ? input.value : input.left, 'the left operand');
-  const right = operandDescription(lane, input.right, 'the right operand');
+  const left = operandDescription(lane, lane === 'anchor' ? input.anchor : UNARY.has(operation) ? input.value : input.left, 'the left operand');
+  const right = operandDescription(lane, lane === 'anchor' ? input.clock : input.right, 'the right operand');
   let text;
-  if (lane === 'clock') {
+  if (lane === 'anchor') {
+    text = `Anchor ${right} to ${left}. Day 0 uses the anchor date; relative-day carry, exact boundaries and histories are retained.`;
+  } else if (lane === 'clock') {
     const clock = brief(policy.clockForm, 'selected clock form');
     if (operation === 'shiftClock') text = `Shift ${left} by ${operandDescription('finite', input.amount, 'the amount')} civil-coordinate seconds exactly, retaining relative-day carry across midnight.`;
     else if (operation === 'step') text = `Step ${left} by ${brief(policy.count, 'selected count')} complete ${clock} form(s). Exact coverage is required; relative days are retained.`;
@@ -285,7 +294,7 @@ export function describeRequest(lane, request, outputPolicy) {
       text += ` Then materialize in the ${brief(outputPolicy?.family, 'selected')} family.`;
     }
   }
-  const operands = UNARY.has(operation) ? [input.value] : [input.left, input.right];
+  const operands = lane === 'anchor' ? [input.anchor, input.clock] : UNARY.has(operation) ? [input.value] : [input.left, input.right];
   if (operands.some(value => value?.history === 'clamping-declared')) text += ' Declared clamping history is retained.';
   if (operands.some(value => value?.history === 'approximation-declared')) text += ' Declared approximation history is retained.';
   const zeroSign = outputPolicy?.zeroSign ?? (operation === 'materialize' && lane !== 'temporal' ? policy.zeroSign : undefined);

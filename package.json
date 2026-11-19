@@ -12,7 +12,8 @@
     "./convenience": "./src/convenience.js",
     "./temporal-civil-date": "./src/temporal-civil-date.js",
     "./temporal-civil-datetime": "./src/temporal-civil-datetime.js",
-    "./temporal-civil-clock": "./src/temporal-civil-clock.js"
+    "./temporal-civil-clock": "./src/temporal-civil-clock.js",
+    "./temporal-civil-anchor": "./src/temporal-civil-anchor.js"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -44,7 +45,9 @@
     "cts:clock": "python3 scripts/run-temporal-civil-clock-cts.py --sut \"node scripts/temporal-civil-clock-cts-adapter.mjs\"",
     "cts:clock:python": "python3 scripts/run-temporal-civil-clock-cts.py --sut \"python3 implementations/python/temporal_civil_clock.py\"",
     "cts:clock:next": "python3 scripts/run-temporal-civil-clock-cts.py --next --sut \"node scripts/temporal-civil-clock-cts-adapter.mjs\"",
-    "cts:clock:python:next": "python3 scripts/run-temporal-civil-clock-cts.py --next --sut \"python3 implementations/python/temporal_civil_clock.py\""
+    "cts:clock:python:next": "python3 scripts/run-temporal-civil-clock-cts.py --next --sut \"python3 implementations/python/temporal_civil_clock.py\"",
+    "cts:anchor": "python3 scripts/run-temporal-civil-anchor-cts.py --sut \"node scripts/temporal-civil-anchor-cts-adapter.mjs\"",
+    "cts:anchor:python": "python3 scripts/run-temporal-civil-anchor-cts.py --sut \"python3 implementations/python/temporal_civil_anchor.py\""
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",
