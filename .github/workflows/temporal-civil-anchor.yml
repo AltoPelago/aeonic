@@ -53,3 +53,7 @@ jobs:
         run: npm run cts:anchor -- --report conformance-ci/anchor-javascript.json
       - name: Complete Python mutable capability
         run: npm run cts:anchor:python -- --report conformance-ci/anchor-python.json
+      - name: JavaScript native default admission thresholds
+        run: python scripts/calibrate-temporal-civil-anchor-capacity.py --sut 'node scripts/temporal-civil-anchor-cts-adapter.mjs' --report conformance-ci/anchor-javascript-defaults.json
+      - name: Python native default admission thresholds
+        run: python scripts/calibrate-temporal-civil-anchor-capacity.py --sut 'python implementations/python/temporal_civil_anchor.py' --report conformance-ci/anchor-python-defaults.json

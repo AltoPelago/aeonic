@@ -81,3 +81,31 @@ JavaScript/Python provider runs and the verification scope. All 234 semantic cas
 are mandatory. This target is mutable: it does not establish a stable snapshot,
 a release, independent QA approval or general native capacity qualification.
 Timezone/WTC/leap/UTC and elapsed-time authority remain separate contracts.
+
+## Default admission qualification
+
+`scripts/calibrate-temporal-civil-anchor-capacity.py --sut 'command arguments'`
+executes 26 threshold probes against the explicitly supplied provider. Each of
+the eleven dimensions has an at-default and over-default observation; the
+dimension under test is omitted from trusted overrides. Companion limits isolate
+work, intermediate/output pieces, long temporal text and successful-envelope
+bytes. Structured and verbatim byte admission and raw fractional trailing-zero
+width have separate controls. The full observed result or exact diagnostic
+reason/stage/path must match; optional human-readable messages may differ.
+
+At the default date-range count, a valid 128-range set is admitted and reaches
+single-day ineligibility. At the default relative-day width, a canonical
+256-digit day is admitted and reaches the result-domain diagnostic. Those are
+later semantic diagnostics with no value. Other admitted controls produce exact
+values, including work 16384 and a successful envelope of exactly 131072 bytes.
+The next envelope, 131073 bytes, fails closed at the result-byte guard.
+
+The [qualification record](../conformance/anchor-default-capacities.json) retains
+all companion settings, actual provider reports and the exact calibrator/runtime
+fingerprints. The controller compares its source fingerprint before and after
+execution and fails qualification on a mismatch. Passing records qualify
+individual admission thresholds. They establish no Cartesian product,
+arbitrary native-object, framing, heap/disk, browser or
+whole-chain guarantee. Controller subprocess timeout/output-read limits do not
+constitute a provider disk quota. Capacity probes do not establish immutable CTS
+conformance, and no operation semantics or native defaults change in this step.
