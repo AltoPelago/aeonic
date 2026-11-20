@@ -10,7 +10,7 @@
   ],
   "specification_commit": "1433b69315d8cdcb6ede9c7fbdb348f9ba80dab9",
   "cts_commit": "4cdf710daaf7385e75f49b07097853aa8698339e",
-  "implementation_base_commit": "8ef0d8fc83874559f75d7522c8181b47d1d933c5",
+  "implementation_base_commit": "604fdf778b8de3099a066e05c6c77d86c18000a5",
   "artifact_sha256": {
     "manifest_sha256": "2512f3524c0bc0ba0dd561a769a7a4dc548c3c48fef72c4a945980193eca2b9b",
     "runner_sha256": "e88c06a22cee9a475b55bc0f64cb3186016e4dfd7f48734cc9aabf74b6874752",
@@ -57,7 +57,7 @@
     }
   },
   "implementation_files_sha256": {
-    "src/temporal-civil-anchor.js": "9871cff38c9c403e7fcaa7318e177b782263191179a91b7af18bfd4a5fac211e",
+    "src/temporal-civil-anchor.js": "367745abcbc782922aeed9ff3c7b03e01e98235b066535fda713e6dbd629666f",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
     "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
     "scripts/temporal-civil-anchor-cts-adapter.mjs": "cc7fefcb8ab0e19a2a34138221b70922cad8aee9812df4fa5ab3f4441a2deafd",
@@ -123,10 +123,26 @@
     "All 234 mandatory cases execute and pass with complete assertions against each real provider. No fixture replay is used as implementation evidence. Failed/check/incomplete/mutable runs cannot establish a stable claim.",
     "Local Node24.22.2 and Python3.9.6/3.14.3 verification. Hosted Node20/Python3.9 and Node24/Python3.14 matrix evidence is separate.",
     "All26 native default probes pass per runtime, isolating11 dimensions with recorded companions. Admitted controls may reach later eligibility/domain diagnostics. No combined Cartesian or arbitrary native-object/process/heap/disk/framing/browser/whole-chain guarantee.",
-    "Engine/API/adapter/calibrator/default bytes remain identical to merged qualified provider 8ef0d8fc83874559f75d7522c8181b47d1d933c5. Only consumer target selection, commands, CI, claim evidence and playground status text change.",
+    "2026-11-20: JavaScript anchoring native capability validation and fraction normalization are corrected after merged4efb42be227c1b1cd458a53155cebd51ffcc0154. Other source engines, Python, adapters, calibrator and default allowances retain their bytes. Fresh JavaScript frozen/next/capacity reports are retained; existing Python reports remain valid for unchanged source.",
     "Executable/cwd report paths are normalized for portability; actual commands used explicit local roots.",
     "Historical anchor-working.json and anchor-default-capacities.json retain the original mutable target and wrapper/package/UI fingerprints. Fresh frozen/next and capacity reports are retained separately here.",
-    "Existing frozen contract semantics and engines remain unchanged. Shared package metadata adds explicit next commands; playground edits change anchoring status text only. Existing claim fingerprints are refreshed only for those shared files.",
+    "Owning frozen contract semantics and allowances are unchanged. This correction changes JavaScript anchoring boundary validation/normalization only; shared consumer commands and playground retain the adopted snapshot behavior.",
     "Prior implementation and admission reviews do not independently review this consumer adoption. SANSA integration, timezone/WTC authority and releases remain separate."
-  ]
+  ],
+  "author_fix_verification": {
+    "verified_on": "2026-11-20",
+    "source_base": "604fdf778b8de3099a066e05c6c77d86c18000a5",
+    "origin": "Two SANSA reviews identified the same engine defects in the source adaptation.",
+    "changes": [
+      "Require exactly one present own anchoring entry; reject sparse and inherited-hole trusted selections.",
+      "Normalize authored trailing zeros with one backward scan; canonical derived fractions reject trailing zeroes with a final-digit check."
+    ],
+    "regression_test": "test/anchor-native-boundaries.test.js",
+    "checks": "Both native/text public APIs, sparse and inherited-hole controls, and65537-digit zero-prefix fractions under interpreted regex execution; exact authored normalization and canonical-derived rejection retained.",
+    "frozen_executions": 234,
+    "mutable_executions": 234,
+    "native_admission_probes": 26,
+    "scope": "JavaScript source fixes only. Python is unchanged and does not admit sparse lists; its existing rstrip normalization is linear. No independent QA closure or new combined capacity guarantee.",
+    "product_tests": 144
+  }
 }
