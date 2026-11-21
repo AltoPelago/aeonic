@@ -12,7 +12,7 @@ npm run playground
 ```
 
 Open **http://127.0.0.1:4176/tools/playground/**. Comparison, finite arithmetic,
-rational/rounding, civil-date and civil date-time modes include examples, guided operands, exact JSON requests,
+rational/rounding and temporal modes include examples, guided operands, exact JSON requests,
 diagnostics and direct result reuse. JavaScript runs from this checkout; optional
 Python comparison uses its independent standard-library implementation. No build
 or package installation is required. Snapshot and working targets stay distinct.
@@ -306,3 +306,22 @@ npm run cts:anchor:python
 npm run cts:anchor:next
 npm run cts:anchor:python:next
 ```
+
+
+## Known-offset coordinates — working target
+
+The [known-offset API](docs/temporal-known-offset.md) adds exact offset conversion
+and three symbolic relations in JavaScript and independent Python. Select
+`aeonic.operations.temporal.known-offset.v1` explicitly. Exact point/interval
+bundles retain the current frame, original offset claim, origins and histories
+for chaining. The ordinary 24-hour coordinate model does not verify physical
+UTC alignment or elapsed time; unknown offsets, leap seconds and temporal
+contexts remain deferred.
+
+The playground's **Known offsets** lane includes eight examples, both providers
+and **Convert result** reuse. `npm run cts:known-offset` and
+`npm run cts:known-offset:python` select the mutable development target only.
+[Working verification](conformance/known-offset-working.json) records complete
+and independent capability runs plus individual default-threshold probes.
+Dedicated CI pins matched sources and CTS on Node 20/Python 3.9 and Node 24/Python
+3.14. Existing frozen claims stay separate; this introduces no snapshot or release.

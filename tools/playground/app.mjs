@@ -4,7 +4,7 @@ import { parseStrictJson, exceedsJsonDepth } from '../../src/json.js';
 
 const $ = id => document.getElementById(id);
 const state = { lane: 'comparison', mode: 'compose', jsonDirty: false, outputDirty: false, serial: 0, running: false, controller: null, value: null, runs: [] };
-const categories = { civilClock: 'AEON clock', civilClockSet: 'Exact clock points and intervals', civilDateTime: 'AEON date-time', civilDateTimeSet: 'Exact points and intervals', civilDate: 'AEON date', civilDateSet: 'Exact date ranges', finiteNumber: 'Number', string: 'String', boolean: 'Boolean', symbol: 'Symbol', exactNumber: 'Derived decimal', exactRational: 'Derived rational' };
+const categories = { knownOffsetDateTime: 'AEON known-offset date-time', knownOffsetDateTimeSet: 'Exact known-offset points and intervals', civilClock: 'AEON clock', civilClockSet: 'Exact clock points and intervals', civilDateTime: 'AEON date-time', civilDateTimeSet: 'Exact points and intervals', civilDate: 'AEON date', civilDateSet: 'Exact date ranges', finiteNumber: 'Number', string: 'String', boolean: 'Boolean', symbol: 'Symbol', exactNumber: 'Derived decimal', exactRational: 'Derived rational' };
 const operands = {};
 for (const key of ['left', 'right']) {
   const node = $('operand-template').content.cloneNode(true);
@@ -27,7 +27,7 @@ function setOperand(key, fields) {
   if (fields.category === 'boolean') operands[key].querySelector('[name=boolean]').value = fields.value;
 }
 function formFields() {
-  return { operation: $('operation').value, left: operandFields('left'), right: operandFields('right'),
+  return { operation: $('operation').value, destinationOffset: $('destination-offset').value, left: operandFields('left'), right: operandFields('right'),
     symbolMode: $('symbol-mode').value, order: $('symbol-order').value, incrementCoefficient: $('increment-coefficient').value,
     incrementExponent: $('increment-exponent').value, rounding: $('rounding').value, family: $('family').value, zeroSign: $('zero-sign').value,
     outputQuantize: $('output-quantize').checked, unit: $('temporal-unit').value, count: $('temporal-count').value, granularity: $('temporal-granularity').value, clockForm: $('datetime-clock-form').value,
@@ -58,25 +58,26 @@ function updateDescription(composed) {
   }
 }
 function updateForm() {
-  const unary = UNARY.has($('operation').value), clock = state.lane === 'clock', anchoring = state.lane === 'anchor', datetime = state.lane === 'datetime', temporal = ['temporal', 'datetime', 'clock'].includes(state.lane);
+  const known = state.lane === 'offset', unary = UNARY.has($('operation').value), clock = state.lane === 'clock', anchoring = state.lane === 'anchor', datetime = state.lane === 'datetime' || known, temporal = ['temporal', 'datetime', 'clock'].includes(state.lane);
   $('right-operand').hidden = unary;
   for (const key of ['left', 'right']) {
     const box = operands[key], category = box.querySelector('[name=category]').value, derived = category.startsWith('exact');
     const clockOperand = clock || anchoring && key === 'right';
     box.querySelector('legend').textContent = anchoring ? key === 'left' ? 'Anchor date' : 'Clock' : key === 'left' ? unary ? 'Value' : 'Left operand' : 'Right operand';
-    box.querySelector('[data-field=value]').hidden = derived || category === 'boolean' || ['civilDateSet', 'civilDateTimeSet', 'civilClockSet'].includes(category);
+    box.querySelector('[data-field=value]').hidden = derived || category === 'boolean' || ['knownOffsetDateTimeSet', 'civilDateSet', 'civilDateTimeSet', 'civilClockSet'].includes(category);
     box.querySelector('[data-field=boolean]').hidden = category !== 'boolean';
     box.querySelector('[data-field=derived]').hidden = !derived;
     box.querySelector('[data-field=denominator]').hidden = category !== 'exactRational';
     box.querySelector('[data-field=ranges]').hidden = category !== 'civilDateSet';
     box.querySelector('[data-field=origin]').hidden = !(state.lane === 'temporal' || anchoring && key === 'left');
-    box.querySelector('[data-field=pieces]').hidden = !['civilDateTimeSet', 'civilClockSet'].includes(category);
+    box.querySelector('[data-field=pieces]').hidden = !['knownOffsetDateTimeSet', 'civilDateTimeSet', 'civilClockSet'].includes(category);
+    box.querySelector('[data-field=known-frame]').hidden = !known || category !== 'knownOffsetDateTimeSet';
     box.querySelector('[data-field=datetime-origin]').hidden = !(datetime || clockOperand);
     box.querySelector('[data-field=datetime-date-origin]').hidden = !datetime;
     box.querySelector('[data-field=datetime-history]').hidden = !datetime;
     for (const name of ['originDateGranularity', 'originClockForm']) {
       const select = box.querySelector(`[name=${name}]`), selected = select.value, infer = select.querySelector('option[value=""]');
-      if (['civilDateTimeSet', 'civilClockSet'].includes(category)) { infer?.remove(); select.value = selected || 'undeclared'; }
+      if (['knownOffsetDateTimeSet', 'civilDateTimeSet', 'civilClockSet'].includes(category)) { infer?.remove(); select.value = selected || 'undeclared'; }
       else if (!infer) { select.prepend(new Option(clockOperand ? 'Infer from authored clock' : 'Infer from authored date-time', '')); select.value = selected; }
     }
     const clockInfer = box.querySelector('[name=originClockForm] option[value=""]');
@@ -91,10 +92,11 @@ function updateForm() {
       origin.value = selectedOrigin;
     }
     box.querySelector('.history-label').textContent = (temporal && !clock || anchoring && key === 'left') ? 'Prior clamping' : 'Prior approximation';
-    box.querySelector('[data-field=history]').hidden = ['comparison', 'datetime'].includes(state.lane);
+    box.querySelector('[data-field=history]').hidden = ['comparison', 'datetime', 'offset'].includes(state.lane);
     box.querySelector('.reuse').hidden = state.lane === 'comparison' || anchoring;
     box.querySelector('.reuse').disabled = !state.value || state.running;
   }
+  $('offset-options').hidden = !known || $('operation').value !== 'convert';
   $('symbol-options').hidden = state.lane !== 'comparison';
   $('order-field').hidden = $('symbol-mode').value !== 'declared-order';
   $('result-mode-field').hidden = !['finite', 'rational'].includes(state.lane);
@@ -122,11 +124,12 @@ function updateForm() {
   $('compose-mode').setAttribute('aria-pressed', String(state.mode === 'compose'));
   $('json-mode').setAttribute('aria-pressed', String(state.mode === 'json'));
   $('chain-actions').hidden = !state.value || state.running;
-  $('materialize-result').hidden = anchoring;
+  $('materialize-result').hidden = anchoring || known;
+  $('convert-result').hidden = !known;
   $('anchor-result').hidden = !['clock', 'temporal'].includes(state.lane);
   $('datetime-result').hidden = !anchoring;
   $('quantize-result').hidden = state.lane !== 'rational';
-  $('clock-shift-result').hidden = !(datetime || clock);
+  $('clock-shift-result').hidden = known || !(datetime || clock);
   $('shift-result').hidden = !temporal || clock; $('step-result').hidden = !temporal;
 }
 function setBusy(busy) {
@@ -174,15 +177,16 @@ function loadExample(example) {
   $('lane-status').textContent = LANES[state.lane].status; $('lane-status').dataset.working = String(LANES[state.lane].status.startsWith('Working'));
   $('profile').textContent = LANES[state.lane].profile;
   $('operation').replaceChildren(...LANES[state.lane].operations.map(value => new Option(value[0].toUpperCase() + value.slice(1), value)));
-  const allowed = state.lane === 'clock' ? ['civilClock', 'civilClockSet'] : state.lane === 'datetime' ? ['civilDateTime', 'civilDateTimeSet'] : state.lane === 'temporal' ? ['civilDate', 'civilDateSet'] : state.lane === 'comparison' ? ['finiteNumber', 'string', 'boolean', 'symbol']
+  const allowed = state.lane === 'offset' ? ['knownOffsetDateTime', 'knownOffsetDateTimeSet'] : state.lane === 'clock' ? ['civilClock', 'civilClockSet'] : state.lane === 'datetime' ? ['civilDateTime', 'civilDateTimeSet'] : state.lane === 'temporal' ? ['civilDate', 'civilDateSet'] : state.lane === 'comparison' ? ['finiteNumber', 'string', 'boolean', 'symbol']
     : state.lane === 'finite' ? ['finiteNumber', 'exactNumber'] : ['finiteNumber', 'exactNumber', 'exactRational'];
   for (const key of ['left', 'right']) {
     operands[key].querySelector('[name=category]').replaceChildren(...(state.lane === 'anchor' ? key === 'left' ? ['civilDate', 'civilDateSet'] : ['civilClock', 'civilClockSet'] : allowed).map(value => new Option(categories[value], value)));
     operands[key].querySelector('[name=history]').replaceChildren(new Option('None declared', 'none-declared'), new Option('Declared', (state.lane === 'temporal' || state.lane === 'anchor' && key === 'left') ? 'clamping-declared' : 'approximation-declared'));
-    setOperand(key, { category: state.lane === 'clock' ? 'civilClock' : state.lane === 'datetime' ? 'civilDateTime' : state.lane === 'temporal' ? 'civilDate' : 'finiteNumber', value: state.lane === 'clock' ? '23:30:00' : state.lane === 'datetime' ? '2024-02T09:30' : state.lane === 'temporal' ? '2024-02' : '3', coefficient: '1', exponent: '0', denominator: '3', history: 'none-declared', ranges: '', originGranularity: '', pieces: '[]', originDateGranularity: '', originClockForm: '', clampingHistory: 'none-declared', approximationHistory: 'none-declared' });
+    setOperand(key, { category: state.lane === 'offset' ? 'knownOffsetDateTime' : state.lane === 'clock' ? 'civilClock' : state.lane === 'datetime' ? 'civilDateTime' : state.lane === 'temporal' ? 'civilDate' : 'finiteNumber', value: state.lane === 'offset' ? '2024-03-01T09:30+01:00' : state.lane === 'clock' ? '23:30:00' : state.lane === 'datetime' ? '2024-02T09:30' : state.lane === 'temporal' ? '2024-02' : '3', coefficient: '1', exponent: '0', denominator: '3', history: 'none-declared', ranges: '', originGranularity: '', pieces: '[]', offset: 'Z', originalOffset: 'undeclared', originDateGranularity: '', originClockForm: '', clampingHistory: 'none-declared', approximationHistory: 'none-declared' });
   }
   const { operation, input } = example.request, policy = input.policy ?? {};
   $('operation').value = operation;
+  $('destination-offset').value = policy.destinationOffset ?? 'Z';
   setOperand('left', fieldsForOperand(state.lane === 'anchor' ? input.anchor : UNARY.has(operation) ? input.value : input.left, state.lane === 'comparison'));
   if (state.lane === 'anchor') setOperand('right', fieldsForOperand(input.clock));
   if (input.right) setOperand('right', fieldsForOperand(input.right, state.lane === 'comparison'));
@@ -190,9 +194,9 @@ function loadExample(example) {
   $('datetime-clock-form').value = policy.clockForm ?? 'minute';
   const amount = fieldsForOperand(input.amount ?? { number: { category: 'finiteNumber', value: '0.2' }, history: 'none-declared' });
   for (const [id, field] of [['amount-category', 'category'], ['amount-value', 'value'], ['amount-coefficient', 'coefficient'], ['amount-exponent', 'exponent'], ['amount-history', 'history']]) $(id).value = amount[field];
-  $('aside-note-title').textContent = ['temporal', 'datetime', 'clock', 'anchor'].includes(state.lane) ? 'Precise possibilities' : 'Two stages';
-  $('aside-note-text').textContent = state.lane === 'anchor' ? 'Choose one exact calendar day. It becomes clock day 0, preserving carry and borrow across dates. No timezone is assigned.' : state.lane === 'clock' ? 'Day 0 is a calculation origin. Exact points and intervals retain signed day displacement through midnight and repeated operations.' : state.lane === 'datetime' ? 'Exact points and intervals preserve excluded boundaries and gaps. Calendar shifts and period stepping have distinct meanings. This capability follows civil date-time snapshot 0.1.' : state.lane === 'temporal' ? 'A date-wise shift retains its exact ranges. Stepping moves a complete period. Reuse the full bundle to keep the distinction.' : 'Calculate an exact value first. Choose an AEON Number representation when you materialize it.';
-  $('result-note-text').textContent = state.lane === 'anchor' ? 'Continue as a civil date-time with the complete result bundle to preserve exact endpoints, date and clock origins, clamping history and approximation history.' : state.lane === 'clock' ? 'Reuse the full bundle to retain relative days, origin and approximation history. Materialization requires exact coverage starting on day 0. This working target assigns no calendar date or timezone.' : state.lane === 'datetime' ? 'Keep the full point/interval bundle for chaining, including both origins and both histories. A containing display does not widen coverage. This profile performs no timezone resolution.' : state.lane === 'temporal' ? 'Keep the complete range bundle for chaining. A containing-period display does not widen its dates. Bare date text drops origin and clamping history.' : 'History travels with a successful value bundle. Saving only its Number representation discards that metadata.';
+  $('aside-note-title').textContent = ['offset', 'temporal', 'datetime', 'clock', 'anchor'].includes(state.lane) ? 'Precise possibilities' : 'Two stages';
+  $('aside-note-text').textContent = state.lane === 'offset' ? 'Convert exact coordinate sets between known offsets. This ordinary 24-hour coordinate model preserves authored claims without verifying physical UTC alignment.' : state.lane === 'anchor' ? 'Choose one exact calendar day. It becomes clock day 0, preserving carry and borrow across dates. No timezone is assigned.' : state.lane === 'clock' ? 'Day 0 is a calculation origin. Exact points and intervals retain signed day displacement through midnight and repeated operations.' : state.lane === 'datetime' ? 'Exact points and intervals preserve excluded boundaries and gaps. Calendar shifts and period stepping have distinct meanings. This capability follows civil date-time snapshot 0.1.' : state.lane === 'temporal' ? 'A date-wise shift retains its exact ranges. Stepping moves a complete period. Reuse the full bundle to keep the distinction.' : 'Calculate an exact value first. Choose an AEON Number representation when you materialize it.';
+  $('result-note-text').textContent = state.lane === 'offset' ? 'Reuse the full framed bundle to preserve exact endpoints, origins, histories and the original offset claim. Missing/unknown offsets, leap seconds and temporal contexts require separate capabilities.' : state.lane === 'anchor' ? 'Continue as a civil date-time with the complete result bundle to preserve exact endpoints, date and clock origins, clamping history and approximation history.' : state.lane === 'clock' ? 'Reuse the full bundle to retain relative days, origin and approximation history. Materialization requires exact coverage starting on day 0. This working target assigns no calendar date or timezone.' : state.lane === 'datetime' ? 'Keep the full point/interval bundle for chaining, including both origins and both histories. A containing display does not widen coverage. This profile performs no timezone resolution.' : state.lane === 'temporal' ? 'Keep the complete range bundle for chaining. A containing-period display does not widen its dates. Bare date text drops origin and clamping history.' : 'History travels with a successful value bundle. Saving only its Number representation discards that metadata.';
   $('symbol-mode').value = policy.symbols?.mode ?? 'string-profile';
   $('symbol-order').value = policy.symbols?.declaration?.order.map(value => value.value).join('\n') ?? 'low\nmedium\nhigh';
   const rounding = example.output?.quantize ?? policy;
@@ -230,10 +234,10 @@ function renderRun(run) {
       facts([...(result.step ? [['Failed step', result.step]] : []), ['Validation stage', String(result.context.stage)], ['Path', result.context.path ?? 'Operation root / no specific path']]));
   } else {
     const temporal = result.value.temporal;
-    const number = state.lane === 'comparison' || (['temporal', 'datetime', 'clock'].includes(state.lane) && !temporal) ? result.value : result.value.number;
+    const number = state.lane === 'comparison' || (['offset', 'temporal', 'datetime', 'clock'].includes(state.lane) && !temporal) ? result.value : result.value.number;
     const display = temporal ? displayTemporal(temporal) : displayNumber(number);
     box.append(element('p', display.length > 300 ? display.slice(0, 300) + '…' : display, 'result-value'),
-      element('p', { symbol: 'Symbolic comparison outcome', finiteNumber: 'Materialized AEON Number', exactNumber: 'Exact derived decimal', exactRational: 'Exact derived rational · no fraction literal introduced' }[number?.category] ?? (temporal?.category === 'civilClock' ? 'Materialized AEON clock · day 0 exact extent' : temporal?.category === 'civilClockSet' ? 'Exact derived clock set · relative days retained' : temporal?.category === 'civilDateTime' ? 'Materialized AEON date-time · exact extent' : temporal?.category === 'civilDateTimeSet' ? 'Exact derived date-time set' : temporal?.category === 'civilDate' ? 'Materialized AEON date · exact extent' : 'Exact derived date set'), 'result-kind'));
+      element('p', { symbol: 'Symbolic comparison outcome', finiteNumber: 'Materialized AEON Number', exactNumber: 'Exact derived decimal', exactRational: 'Exact derived rational · no fraction literal introduced' }[number?.category] ?? (temporal?.category === 'knownOffsetDateTimeSet' ? 'Exact derived known-offset set' : temporal?.category === 'civilClock' ? 'Materialized AEON clock · day 0 exact extent' : temporal?.category === 'civilClockSet' ? 'Exact derived clock set · relative days retained' : temporal?.category === 'civilDateTime' ? 'Materialized AEON date-time · exact extent' : temporal?.category === 'civilDateTimeSet' ? 'Exact derived date-time set' : temporal?.category === 'civilDate' ? 'Materialized AEON date · exact extent' : 'Exact derived date set'), 'result-kind'));
     const rows = [];
     if (result.metadata?.evaluation) rows.push(['Current operation', result.metadata.evaluation]);
     for (const step of result.metadata?.steps ?? []) rows.push([step.step, step.metadata.evaluation]);
@@ -251,6 +255,8 @@ function renderRun(run) {
       else if (origin) rows.push([label + ' date origin', origin.dateGranularity], [label + ' clock origin', origin.clockForm]);
     }
     if (rows.length) box.append(facts(rows));
+    if (result.metadata?.operandOriginalOffset) box.append(facts([['Left original offset', result.metadata.operandOriginalOffset.left], ['Right original offset', result.metadata.operandOriginalOffset.right]]));
+    if (result.value?.temporal?.category === 'knownOffsetDateTimeSet') box.append(facts([['Current frame', result.value.temporal.offset], ['Original offset claim', result.value.originalOffset]]));
     const policy = document.createElement('details'); policy.append(element('summary', result.metadata?.steps ? 'Step policies & evaluation' : 'Effective policy'),
       element('pre', JSON.stringify(result.metadata?.steps ?? result.metadata?.effectivePolicy, null, 2))); box.append(policy);
   }
@@ -320,6 +326,7 @@ $('datetime-result').addEventListener('click', () => {
   $('operation').value = 'shiftClock'; $('amount-value').value = '0'; $('amount-category').value = 'finiteNumber';
   setOperand('left', fieldsForOperand(saved)); edited();
 });
+$('convert-result').addEventListener('click', () => reuse('left', 'convert'));
 $('materialize-result').addEventListener('click', () => reuse('left', 'materialize')); $('quantize-result').addEventListener('click', () => reuse('left', 'quantize'));
 $('copy-request').addEventListener('click', () => copy(requestText())); $('copy-result').addEventListener('click', () => copy($('response-json').textContent));
 $('copy-output-policy').addEventListener('click', () => copy(outputText()));

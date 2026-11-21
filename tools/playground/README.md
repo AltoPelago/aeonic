@@ -10,7 +10,7 @@ Open **http://127.0.0.1:4176/tools/playground/**. `--port 4180` selects another
 port; `--port 0` chooses a free port and prints its URL. There are no npm
 dependencies, build step, CDN assets or AEON checkout requirements.
 
-The six modes expose the existing capabilities independently:
+The modes expose the existing capabilities independently:
 
 - **Comparison, snapshot 0.1:** numerical representation equality, exact large
   numbers, mixed-domain diagnostics, Boolean and symbol ordering, including
@@ -23,6 +23,11 @@ The six modes expose the existing capabilities independently:
 - **Civil clocks, working target:** exact point/interval sets on signed relative
   days, midnight carry/borrow, finite-decimal shifts, complete-form stepping,
   day-zero exact materialization and symbolic relations. No calendar date is assigned.
+- **Known offsets, working target:** exact conversion and symbolic relations with
+  explicit known frames, original offset claims and complete set reuse. No
+  physical UTC alignment or timezone resolution is asserted.
+- **Date anchoring, snapshot 0.1:** translate a clock set relative to one exact
+  calendar day, preserving day carry and histories in a date-time bundle.
 - **Civil date-times, snapshot 0.1:** exact point/interval sets, reduced
   dates and clocks, endpoint inclusion, calendar shifts, exact clock-coordinate
   shifts, complete-form stepping and materialization. Origins and clamping/
@@ -137,3 +142,11 @@ set. Its result preserves carry, endpoints, origins and both histories. Use
 successful anchor result. The latter selects the date-time profile explicitly;
 there is no automatic profile transfer. Mutable anchoring remains distinct from
 frozen date, clock and date-time targets.
+
+
+Known-offset results retain their current frame and independent original offset
+claim. **Convert result** reuses every point/interval and both histories as compact
+JSON, avoiding extra request bytes from indentation. Derived origin selectors
+omit inference and default to Undeclared. The operation description follows the
+current input and destination. Relation symbols and diagnostics have no reusable
+temporal bundle. See [the known-offset API](../../docs/temporal-known-offset.md).

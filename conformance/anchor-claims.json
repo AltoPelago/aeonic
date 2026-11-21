@@ -67,14 +67,14 @@
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
-    "package.json": "881e23413d7361dfe1b42d9c98d16167a89a24bc556c17975e52ac88444fe587",
-    "scripts/playground-worker.mjs": "f5bcc436373eeb89358880be8e3865cfc8ae42c2c9b261405451b2b54d9edc05",
-    "scripts/playground-evaluator.mjs": "146814d210d09b3fa3481ae4c0575e6f379f71e6f38bbeeec4757cbe77626183",
-    "scripts/playground.mjs": "7546e783f21d49a58d6b9863fe96149d96da2a15b8bbd61567b2f3973727155d",
-    "tools/playground/model.mjs": "883a9b2bffb5fdeec0b47b178850f77e70003cf840a6b57564eb212b7fb75c7d",
-    "tools/playground/app.mjs": "ea1c0b1656fed9262992f17134bcb7abe247e1e0b92d2dc7770290401357ef1e",
-    "tools/playground/examples.mjs": "3016a062ada7cfba622268744a81dd5c3e777040df2736afc175b464f5633b80",
-    "tools/playground/index.html": "4b8dc01d6b186f219f29f9b5a297bc87dd09107a40e62447d96daf9aaf6f4147",
+    "package.json": "66300764f193d5510c113f5c3930a3a42548b13a2878ea76ae8f20f9ed5ec4c3",
+    "scripts/playground-worker.mjs": "2498e7dbb0eeabaa9495ca5cc129eadfc4932e802f33fd9b0dacc667b1dcc569",
+    "scripts/playground-evaluator.mjs": "6709dd509773208150845ed888a4639ec7cbc13adf52b66960a618264a5b3266",
+    "scripts/playground.mjs": "c1d8c23ff3624f6cba1bd5f95ec6adcd95468c33e47aaad9d1a0bd0df0206572",
+    "tools/playground/model.mjs": "9c720c4e4a12081de6f33b51b57daf18f45c2e9619f192fc9b49ddcdb7d9ea42",
+    "tools/playground/app.mjs": "ee3941853ff66b2ea0340f2be8322470b1aecca4e3cc89a3663e8321f69fca79",
+    "tools/playground/examples.mjs": "fba30138d91d1a6af362428294852b31bdc53a68a96481954737959a06ddd707",
+    "tools/playground/index.html": "c1ace991a52417043c5e9f471401e100adf82fa60b55e6ad9df0c51892e45291",
     "scripts/calibrate-temporal-civil-anchor-capacity.py": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8"
   },
   "calibrator_sha256": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8",
@@ -144,5 +144,26 @@
     "native_admission_probes": 26,
     "scope": "JavaScript source fixes only. Python is unchanged and does not admit sparse lists; its existing rstrip normalization is linear. No independent QA closure or new combined capacity guarantee.",
     "product_tests": 144
+  },
+  "known_offset_integration_reverification": {
+    "verified_on": "2026-11-22",
+    "specification_commit": "cbcdfe24742a3041f173aa76a2e4cb0b19a6bc5a",
+    "cts_commit": "b3193d464ab8d53826b67b1d3b19ed964db2868d",
+    "changed_shared_files": [
+      "package.json",
+      "scripts/playground-worker.mjs",
+      "scripts/playground-evaluator.mjs",
+      "scripts/playground.mjs",
+      "tools/playground/model.mjs",
+      "tools/playground/app.mjs",
+      "tools/playground/examples.mjs",
+      "tools/playground/index.html"
+    ],
+    "reports": {
+      "javascript": "results/known-offset-regression-anchor-javascript.json",
+      "python39": "results/known-offset-regression-anchor-python39.json",
+      "python314": "results/known-offset-regression-anchor-python314.json"
+    },
+    "scope": "Fresh complete frozen capability runs on Node24/Python3.9/Python3.14 after adding the known-offset lane/export. Existing engines/adapters/limits and historical semantic/capacity evidence are unchanged. Shared file hashes above now identify this integration; this does not make the new known-offset working target immutable."
   }
 }

@@ -31,6 +31,7 @@
         <button type="button" data-lane="temporal" aria-pressed="false">Civil dates</button>
         <button type="button" data-lane="clock" aria-pressed="false">Civil clocks</button>
         <button type="button" data-lane="anchor" aria-pressed="false">Date anchoring</button>
+        <button type="button" data-lane="offset" aria-pressed="false">Known offsets</button>
         <button type="button" data-lane="datetime" aria-pressed="false">Civil date-times</button>
       </div>
       <span id="lane-status" class="pill">Snapshot 0.1</span>
@@ -59,6 +60,10 @@
         <form id="composer-form">
           <label class="operation-field" for="operation">Operation <select id="operation"></select></label>
           <div class="operands"><div id="left-operand"></div><div id="right-operand"></div></div>
+          <fieldset id="offset-options" hidden><legend>Destination frame</legend>
+            <label for="destination-offset">Destination offset <input id="destination-offset" value="Z" spellcheck="false"></label>
+            <small>Choose Z or a known whole-minute offset, including +00:00. Unknown -00:00 is ineligible. Conversion preserves the original offset claim.</small>
+          </fieldset>
           <fieldset id="symbol-options" hidden><legend>Symbol ordering</legend>
             <label for="symbol-mode">Order by <select id="symbol-mode"><option value="string-profile">Unicode scalar order</option><option value="declared-order">Declared order</option></select></label>
             <label id="order-field" for="symbol-order" hidden>One symbol per line, lowest first
@@ -110,14 +115,14 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
         <p id="result-state" class="result-state" role="status" aria-live="polite">Run an operation to see its value or diagnostic.</p>
         <div id="results"></div>
         <div id="chain-actions" class="chain-actions" hidden>
-          <span>Continue with the returned bundle</span><button type="button" id="anchor-result" hidden>Anchor this value</button><button type="button" id="datetime-result" hidden>Continue as date-time</button><button type="button" id="materialize-result">Materialize result</button><button type="button" id="shift-result" hidden>Shift result</button><button type="button" id="step-result" hidden>Step result</button><button type="button" id="clock-shift-result" hidden>Shift clock result</button><button type="button" id="quantize-result" hidden>Quantize result</button>
+          <span>Continue with the returned bundle</span><button type="button" id="anchor-result" hidden>Anchor this value</button><button type="button" id="datetime-result" hidden>Continue as date-time</button><button type="button" id="convert-result" hidden>Convert result</button><button type="button" id="materialize-result">Materialize result</button><button type="button" id="shift-result" hidden>Shift result</button><button type="button" id="step-result" hidden>Step result</button><button type="button" id="clock-shift-result" hidden>Shift clock result</button><button type="button" id="quantize-result" hidden>Quantize result</button>
         </div>
         <details id="raw-result" hidden><summary>Complete API response</summary><pre id="response-json"></pre><button type="button" id="copy-result" class="text-button">Copy response</button></details>
         <details id="executed-request" hidden><summary>Request used for this result</summary><pre id="executed-request-json"></pre></details>
         <div class="result-note"><strong>Diagnostics produce no value.</strong><p id="result-note-text">History travels with a successful value bundle. Saving only its Number representation discards that metadata.</p></div>
       </section>
     </div>
-    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2. Civil dates: snapshot 0.1. Civil date-times: snapshot 0.1. Civil clocks: working target. Date anchoring: snapshot 0.1.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
+    <footer><span>Comparison and finite arithmetic: snapshot 0.1. Rational arithmetic: snapshot 0.2. Civil dates: snapshot 0.1. Civil date-times: snapshot 0.1. Civil clocks: working target. Date anchoring: snapshot 0.1. Known offsets: working target.</span><span id="budget-info">Local evaluations use the implementation defaults.</span></footer>
   </main>
   <template id="operand-template">
     <fieldset class="operand"><legend></legend>
@@ -130,6 +135,11 @@ high</textarea><small>Spaces are significant. Blank lines are invalid.</small>
       <label data-field="denominator" hidden>Denominator <input name="denominator" value="3" spellcheck="false"></label>
       <label data-field="ranges" hidden>Inclusive ranges · one per line <textarea name="ranges" rows="4" spellcheck="false"></textarea><small>YYYY-MM-DD / YYYY-MM-DD. Sorted, disjoint and nonadjacent.</small></label>
       <label data-field="pieces" hidden>Exact points and intervals · JSON <textarea name="pieces" rows="7" spellcheck="false">[]</textarea><small>Canonical, sorted pieces. Endpoint inclusion is explicit. Gaps are preserved; inputs are never repaired automatically.</small></label>
+      <div data-field="known-frame" hidden>
+        <label>Current frame <input name="offset" value="Z" spellcheck="false"></label>
+        <label>Original offset claim <input name="originalOffset" value="undeclared" spellcheck="false"></label>
+        <small>The original claim is declared history, separate from the current coordinate frame.</small>
+      </div>
       <div data-field="datetime-origin" hidden>
         <label data-field="datetime-date-origin">Origin date granularity <select name="originDateGranularity"><option value="">Infer from authored date-time</option><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option><option value="undeclared">Undeclared</option></select></label>
         <label>Origin clock form <select name="originClockForm"><option value="">Infer from authored date-time</option><option value="hour">Hour</option><option value="minute">Minute</option><option value="second">Second</option><option value="undeclared">Undeclared</option></select></label>

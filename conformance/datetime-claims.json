@@ -80,7 +80,7 @@
     "scripts/temporal-civil-datetime-cts-adapter.mjs": "06b2758ce409914660a7ad4b8c876ede4ff282a7680c73a29166502ccc41b2eb",
     "scripts/run-temporal-civil-datetime-cts.py": "a9f0d36a1a67c6ef3c4213b3be053f17f2e88cc7c458884ac63a1452673c844f",
     "scripts/calibrate-temporal-civil-datetime-capacity.py": "16db1a8a4e763b658516230b0a4113e9b520dbb70fbdf7416530ddfd30a4f68f",
-    "package.json": "881e23413d7361dfe1b42d9c98d16167a89a24bc556c17975e52ac88444fe587"
+    "package.json": "66300764f193d5510c113f5c3930a3a42548b13a2878ea76ae8f20f9ed5ec4c3"
   },
   "verification_limits": [
     "Frozen combined reports pass 154 operation cases, four actual-result chains and one relation-law group: 355 SUT executions / 380 assertions. Failed, artifact-only or mutable runs cannot establish this claim.",
@@ -101,5 +101,19 @@
   "anchoring_addition_regression_reports": {
     "javascript": "results/anchor-regression-datetime-javascript.json",
     "python": "results/anchor-regression-datetime-python.json"
+  },
+  "known_offset_integration_reverification": {
+    "verified_on": "2026-11-22",
+    "specification_commit": "cbcdfe24742a3041f173aa76a2e4cb0b19a6bc5a",
+    "cts_commit": "b3193d464ab8d53826b67b1d3b19ed964db2868d",
+    "changed_shared_files": [
+      "package.json"
+    ],
+    "reports": {
+      "javascript": "results/known-offset-regression-datetime-javascript.json",
+      "python39": "results/known-offset-regression-datetime-python39.json",
+      "python314": "results/known-offset-regression-datetime-python314.json"
+    },
+    "scope": "Fresh complete frozen capability runs on Node24/Python3.9/Python3.14 after adding the known-offset lane/export. Existing engines/adapters/limits and historical semantic/capacity evidence are unchanged. Shared file hashes above now identify this integration; this does not make the new known-offset working target immutable."
   }
 }
