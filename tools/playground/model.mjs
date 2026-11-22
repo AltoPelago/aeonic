@@ -1,5 +1,6 @@
 import { parseStrictJson, exceedsJsonDepth } from '../../src/json.js';
 export const LANES = Object.freeze({
+  offset: { title: 'Known offsets', status: 'Working target', profile: 'aeonic.operations.temporal.known-offset.v1', operations: ['convert', 'equal', 'compare', 'relate'] },
   anchor: { title: 'Date anchoring', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-anchor.v1', operations: ['anchor'] },
   clock: { title: 'Civil clocks', status: 'Working target', profile: 'aeonic.operations.temporal.civil-clock.v1', operations: ['shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
   datetime: { title: 'Civil date-times', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-datetime.v1', operations: ['shift', 'shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
@@ -9,7 +10,7 @@ export const LANES = Object.freeze({
   rational: { title: 'Rational & rounding', status: 'Snapshot 0.2', profile: 'aeonic.operations.arithmetic.rational.v1', operations: ['add', 'subtract', 'multiply', 'divide', 'quantize', 'materialize'] },
 });
 export const ROUNDING_MODES = ['half-even', 'half-away-from-zero', 'half-toward-zero', 'toward-zero', 'away-from-zero', 'floor', 'ceiling'];
-export const UNARY = new Set(['quantize', 'materialize', 'shift', 'step', 'shiftClock']);
+export const UNARY = new Set(['convert', 'quantize', 'materialize', 'shift', 'step', 'shiftClock']);
 
 export function descriptor(fields) {
   if (fields.category === 'exactNumber' || fields.category === 'exactRational') {
@@ -60,10 +61,20 @@ export function composerOutputPolicyText(fields, maxBytes = 16384) {
   if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) reject();
   return text;
 }
+export function knownOffsetBundle(fields) {
+  const derived = fields.category === 'knownOffsetDateTimeSet';
+  const value = datetimeBundle({ ...fields, category: derived ? 'civilDateTimeSet' : 'civilDateTime' });
+  value.temporal.category = fields.category;
+  if (derived) { value.temporal.offset = fields.offset ?? 'Z'; value.originalOffset = fields.originalOffset ?? 'undeclared'; }
+  return value;
+}
 export function buildRequest(lane, fields) {
   const operation = fields.operation;
   const input = { context: { profile: LANES[lane].profile } };
-  if (lane === 'anchor') {
+  if (lane === 'offset') {
+    if (operation === 'convert') { input.value = knownOffsetBundle(fields.left); input.policy = { destinationOffset: fields.destinationOffset ?? 'Z' }; }
+    else { input.left = knownOffsetBundle(fields.left); input.right = knownOffsetBundle(fields.right); }
+  } else if (lane === 'anchor') {
     input.anchor = temporalBundle(fields.left); input.clock = clockBundle(fields.right);
   } else if (lane === 'clock') {
     if (UNARY.has(operation)) input.value = clockBundle(fields.left);
@@ -102,7 +113,12 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
   const strings = [LANES[lane].profile, fields.operation];
   for (const value of UNARY.has(fields.operation) ? [fields.left] : [fields.left, fields.right]) {
     strings.push(value.category);
-    if (lane === 'anchor') {
+    if (lane === 'offset') {
+      if (value.category === 'knownOffsetDateTimeSet') strings.push(value.pieces ?? '[]', value.offset ?? 'Z', value.originalOffset ?? 'undeclared');
+      else strings.push(value.value);
+      strings.push(value.originDateGranularity ?? '', value.originClockForm ?? '', value.clampingHistory ?? 'none-declared', value.approximationHistory ?? 'none-declared');
+    }
+    else if (lane === 'anchor') {
       if (value === fields.left) strings.push(value.category === 'civilDateSet' ? value.ranges ?? '' : value.value, value.originGranularity ?? '', value.history ?? 'none-declared');
       else strings.push(value.category === 'civilClockSet' ? value.pieces ?? '[]' : value.value, value.originClockForm ?? '', value.history ?? 'none-declared');
     } else if (lane === 'clock') strings.push(value.category === 'civilClockSet' ? value.pieces ?? '[]' : value.value, value.originClockForm ?? '', value.history ?? 'none-declared');
@@ -111,8 +127,9 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
     else if (value.category.startsWith('exact')) strings.push(value.coefficient, value.exponent,
       ...(value.category === 'exactRational' ? [value.denominator] : []));
     else strings.push(value.value);
-    if (!['comparison', 'datetime', 'clock', 'anchor'].includes(lane)) strings.push(value.history);
+    if (!['offset', 'comparison', 'datetime', 'clock', 'anchor'].includes(lane)) strings.push(value.history);
   }
+  if (lane === 'offset' && fields.operation === 'convert') strings.push(fields.destinationOffset ?? 'Z');
   if (fields.operation === 'quantize') strings.push(fields.incrementCoefficient, fields.incrementExponent, fields.rounding);
   if (['temporal', 'datetime', 'clock'].includes(lane)) strings.push(fields.unit ?? '', fields.count ?? '', fields.granularity ?? '', fields.clockForm ?? '');
   if (['datetime', 'clock'].includes(lane) && fields.operation === 'shiftClock') strings.push(fields.amountValue ?? '0.2', fields.amountCoefficient ?? '2', fields.amountExponent ?? '-1', fields.amountHistory ?? 'none-declared');
@@ -132,11 +149,18 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
     // Reject excessive rows before split/map can allocate the declaration graph.
     for (const character of fields.order) if (character === '\n' && (lowerBound += 24) > maxBytes) reject();
   }
-  const text = JSON.stringify(buildRequest(lane, fields), null, 2);
+  const text = JSON.stringify(buildRequest(lane, fields), null, lane === 'offset' ? 0 : 2);
   if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) reject();
   return text;
 }
 export function fieldsForOperand(value, comparison = false) {
+  if (['knownOffsetDateTime', 'knownOffsetDateTimeSet'].includes(value.temporal?.category)) return {
+    category: value.temporal.category, value: value.temporal.value ?? '', pieces: JSON.stringify(value.temporal.pieces ?? []),
+    offset: value.temporal.offset ?? 'Z', originalOffset: value.originalOffset ?? 'undeclared',
+    originDateGranularity: value.originDateGranularity ?? (value.temporal.category === 'knownOffsetDateTimeSet' ? 'undeclared' : ''),
+    originClockForm: value.originClockForm ?? (value.temporal.category === 'knownOffsetDateTimeSet' ? 'undeclared' : ''),
+    clampingHistory: value.history?.clamping ?? 'none-declared', approximationHistory: value.history?.approximation ?? 'none-declared',
+  };
   if (['civilClock', 'civilClockSet'].includes(value.temporal?.category)) return { category: value.temporal.category, value: value.temporal.value ?? '', pieces: JSON.stringify(value.temporal.pieces ?? [], null, 2), originClockForm: value.originClockForm ?? (value.temporal.category === 'civilClockSet' ? 'undeclared' : ''), history: value.history ?? 'none-declared' };
   if (['civilDateTime', 'civilDateTimeSet'].includes(value.temporal?.category)) return {
     category: value.temporal.category, value: value.temporal.value ?? '', pieces: JSON.stringify(value.temporal.pieces ?? [], null, 2),
@@ -161,6 +185,7 @@ export function reusableValue(runs, lane) {
   if (lane === 'comparison' || runs.length === 0 || runs.some(run => run.status !== 'completed' || run.result?.outcome !== 'value')) return null;
   if (runs.some(run => stableJson(run.result) !== stableJson(runs[0].result))) return null;
   const value = runs[0].result.value;
+  if (lane === 'offset') return ['knownOffsetDateTime', 'knownOffsetDateTimeSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
   if (lane === 'clock') return ['civilClock', 'civilClockSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
   if (lane === 'anchor') return value?.temporal?.category === 'civilDateTimeSet' ? structuredClone(value) : null;
   if (lane === 'datetime') return ['civilDateTime', 'civilDateTimeSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
@@ -177,6 +202,8 @@ export function displayNumber(number) {
 
 const clockCoordinate = c => `day ${c.day.startsWith('-') || c.day === '0' ? c.day : '+' + c.day} · ${c.time}`;
 export function displayTemporal(temporal) {
+  if (temporal.category === 'knownOffsetDateTimeSet') return displayTemporal({ ...temporal, category: 'civilDateTimeSet' }) + ' @ ' + temporal.offset;
+  if (temporal.category === 'knownOffsetDateTime') return temporal.value;
   if (temporal.category === 'civilClockSet') return temporal.pieces.slice(0, 4).map(p => p.kind === 'point' ? clockCoordinate(p.at) : `${p.includeStart ? '[' : '('}${clockCoordinate(p.start)}, ${clockCoordinate(p.end)}${p.includeEnd ? ']' : ')'}`).join(' ∪ ') + (temporal.pieces.length > 4 ? ` … (${temporal.pieces.length} exact pieces)` : '');
   if (['civilDate', 'civilDateTime', 'civilClock'].includes(temporal.category)) return temporal.value;
   if (temporal.category === 'civilDateTimeSet') return temporal.pieces.slice(0, 4).map(p => p.kind === 'point' ? p.at
@@ -198,9 +225,10 @@ function brief(value, fallback = 'unspecified', maximum = 80) {
   return result;
 }
 function operandDescription(lane, operand, fallback) {
-  const value = lane === 'comparison' ? operand : ['temporal', 'datetime', 'clock', 'anchor'].includes(lane) ? operand?.temporal : operand?.number;
+  const value = lane === 'comparison' ? operand : ['offset', 'temporal', 'datetime', 'clock', 'anchor'].includes(lane) ? operand?.temporal : operand?.number;
   if (!value || typeof value !== 'object') return fallback;
   switch (value.category) {
+    case 'knownOffsetDateTime':
     case 'civilClock':
     case 'civilDateTime':
     case 'civilDate': return brief(value.value, fallback);
@@ -210,10 +238,11 @@ function operandDescription(lane, operand, fallback) {
       const labels = value.pieces.slice(0, 2).map(p => p?.kind === 'point' ? at(p.at) : `${p?.includeStart ? '[' : '('}${at(p?.start)}, ${at(p?.end)}${p?.includeEnd ? ']' : ')'}`);
       return `exact clock set [${labels.join('; ')}${value.pieces.length > 2 ? '; …' : ''}] (${value.pieces.length} pieces)`;
     }
+    case 'knownOffsetDateTimeSet':
     case 'civilDateTimeSet': {
       if (!Array.isArray(value.pieces)) return 'date-time set';
       const labels = value.pieces.slice(0, 2).map(p => p?.kind === 'point' ? brief(p.at, 'point') : `${p?.includeStart ? '[' : '('}${brief(p?.start, 'start')}, ${typeof p?.end === 'object' ? 'end of domain' : brief(p?.end, 'end')}${p?.includeEnd ? ']' : ')'}`);
-      return `exact date-time set [${labels.join('; ')}${value.pieces.length > 2 ? '; …' : ''}] (${value.pieces.length} pieces)`;
+      return `exact date-time set [${labels.join('; ')}${value.pieces.length > 2 ? '; …' : ''}] (${value.pieces.length} pieces)${value.category === 'knownOffsetDateTimeSet' ? ' @ ' + brief(value.offset) : ''}`;
     }
     case 'civilDateSet': {
       if (!Array.isArray(value.ranges)) return 'date-set operand';
@@ -254,6 +283,11 @@ export function describeRequest(lane, request, outputPolicy) {
     else if (operation === 'equal') text = `Test exact set equality between ${left} and ${right}, including relative days. Origin and history remain separate.`;
     else if (operation === 'compare') text = `Compare ${left} and ${right} on the relative-day axis. Overlapping or interleaved sets can return |indeterminate|.`;
     else text = `Relate ${left} to ${right} as exact relative-day sets, preserving gaps and endpoint inclusion.`;
+  } else if (lane === 'offset') {
+    if (operation === 'convert') text = `Convert ${left} to offset ${brief(policy.destinationOffset, 'the selected frame')}, preserving exact coverage, histories and the original offset claim.`;
+    else if (operation === 'equal') text = `Test exact coordinate-set equality between ${left} and ${right} after accounting for offsets. Representations and histories remain separate.`;
+    else if (operation === 'compare') text = `Compare ${left} and ${right} across their offset frames. Overlapping or interleaved sets can return |indeterminate|.`;
+    else text = `Relate ${left} to ${right} as exact coordinate sets after accounting for offsets, including gaps and endpoint membership.`;
   } else if (lane === 'datetime') {
     const count = brief(policy.count, 'selected count'), grain = brief(policy.dateGranularity, 'selected date period'), clock = brief(policy.clockForm, 'selected clock form');
     if (operation === 'shiftClock') text = `Shift ${left} by ${operandDescription('finite', input.amount, 'the amount')} civil-coordinate seconds exactly. This does not assert elapsed time on a timezone timeline.`;

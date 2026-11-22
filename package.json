@@ -13,7 +13,8 @@
     "./temporal-civil-date": "./src/temporal-civil-date.js",
     "./temporal-civil-datetime": "./src/temporal-civil-datetime.js",
     "./temporal-civil-clock": "./src/temporal-civil-clock.js",
-    "./temporal-civil-anchor": "./src/temporal-civil-anchor.js"
+    "./temporal-civil-anchor": "./src/temporal-civil-anchor.js",
+    "./temporal-known-offset": "./src/temporal-known-offset.js"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -49,7 +50,9 @@
     "cts:anchor": "python3 scripts/run-temporal-civil-anchor-cts.py --sut \"node scripts/temporal-civil-anchor-cts-adapter.mjs\"",
     "cts:anchor:python": "python3 scripts/run-temporal-civil-anchor-cts.py --sut \"python3 implementations/python/temporal_civil_anchor.py\"",
     "cts:anchor:next": "python3 scripts/run-temporal-civil-anchor-cts.py --next --sut \"node scripts/temporal-civil-anchor-cts-adapter.mjs\"",
-    "cts:anchor:python:next": "python3 scripts/run-temporal-civil-anchor-cts.py --next --sut \"python3 implementations/python/temporal_civil_anchor.py\""
+    "cts:anchor:python:next": "python3 scripts/run-temporal-civil-anchor-cts.py --next --sut \"python3 implementations/python/temporal_civil_anchor.py\"",
+    "cts:known-offset": "python3 scripts/run-temporal-known-offset-cts.py --sut \"node scripts/temporal-known-offset-cts-adapter.mjs\"",
+    "cts:known-offset:python": "python3 scripts/run-temporal-known-offset-cts.py --sut \"python3 implementations/python/temporal_known_offset.py\""
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

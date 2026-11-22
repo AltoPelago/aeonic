@@ -85,14 +85,14 @@
     "scripts/temporal-civil-clock-cts-adapter.mjs": "fd0c968db9c9508e26a7f52023f693023e6b008ea521078770d385f340dbb56d",
     "scripts/run-temporal-civil-clock-cts.py": "43b91ad20ac728b0b0fb4753985a10a3550987c059b3502a31bf44e11bf84924",
     "scripts/calibrate-temporal-civil-clock-capacity.py": "6b2929e7c9c026ad973ef3cebb3a114ecc0121a4f3402a34b83627abf8c5eb0b",
-    "scripts/playground-worker.mjs": "f5bcc436373eeb89358880be8e3865cfc8ae42c2c9b261405451b2b54d9edc05",
-    "scripts/playground-evaluator.mjs": "146814d210d09b3fa3481ae4c0575e6f379f71e6f38bbeeec4757cbe77626183",
-    "scripts/playground.mjs": "7546e783f21d49a58d6b9863fe96149d96da2a15b8bbd61567b2f3973727155d",
-    "tools/playground/model.mjs": "883a9b2bffb5fdeec0b47b178850f77e70003cf840a6b57564eb212b7fb75c7d",
-    "tools/playground/app.mjs": "ea1c0b1656fed9262992f17134bcb7abe247e1e0b92d2dc7770290401357ef1e",
-    "tools/playground/examples.mjs": "3016a062ada7cfba622268744a81dd5c3e777040df2736afc175b464f5633b80",
-    "tools/playground/index.html": "4b8dc01d6b186f219f29f9b5a297bc87dd09107a40e62447d96daf9aaf6f4147",
-    "package.json": "881e23413d7361dfe1b42d9c98d16167a89a24bc556c17975e52ac88444fe587"
+    "scripts/playground-worker.mjs": "2498e7dbb0eeabaa9495ca5cc129eadfc4932e802f33fd9b0dacc667b1dcc569",
+    "scripts/playground-evaluator.mjs": "6709dd509773208150845ed888a4639ec7cbc13adf52b66960a618264a5b3266",
+    "scripts/playground.mjs": "c1d8c23ff3624f6cba1bd5f95ec6adcd95468c33e47aaad9d1a0bd0df0206572",
+    "tools/playground/model.mjs": "02efcee74cd7a45486a5eb76372f6591c34050643890a02d67bf1af9ba4998a9",
+    "tools/playground/app.mjs": "ee3941853ff66b2ea0340f2be8322470b1aecca4e3cc89a3663e8321f69fca79",
+    "tools/playground/examples.mjs": "fba30138d91d1a6af362428294852b31bdc53a68a96481954737959a06ddd707",
+    "tools/playground/index.html": "c1ace991a52417043c5e9f471401e100adf82fa60b55e6ad9df0c51892e45291",
+    "package.json": "66300764f193d5510c113f5c3930a3a42548b13a2878ea76ae8f20f9ed5ec4c3"
   },
   "verification_limits": [
     "Frozen combined reports pass180 operation cases,2 actual-result chains and1 law group:378 SUT executions/420 assertions. Failed, artifact-only or mutable results cannot establish this claim.",
@@ -120,5 +120,30 @@
   "anchoring_addition_regression_reports": {
     "javascript": "results/anchor-regression-clock-javascript.json",
     "python": "results/anchor-regression-clock-python.json"
+  },
+  "known_offset_integration_reverification": {
+    "verified_on": "2026-11-22",
+    "specification_commit": "cbcdfe24742a3041f173aa76a2e4cb0b19a6bc5a",
+    "cts_commit": "b3193d464ab8d53826b67b1d3b19ed964db2868d",
+    "changed_shared_files": [
+      "scripts/playground-worker.mjs",
+      "scripts/playground-evaluator.mjs",
+      "scripts/playground.mjs",
+      "tools/playground/model.mjs",
+      "tools/playground/app.mjs",
+      "tools/playground/examples.mjs",
+      "tools/playground/index.html",
+      "package.json"
+    ],
+    "reports": {
+      "javascript": "results/known-offset-regression-clock-javascript.json",
+      "python39": "results/known-offset-regression-clock-python39.json",
+      "python314": "results/known-offset-regression-clock-python314.json"
+    },
+    "scope": "Fresh complete frozen capability runs on Node24/Python3.9/Python3.14 after adding the known-offset lane/export. Existing engines/adapters/limits and historical semantic/capacity evidence are unchanged. Shared file hashes above now identify this integration; this does not make the new known-offset working target immutable."
+  },
+  "known_offset_qa_composer_reverification": {
+    "verified_on": "2026-11-22",
+    "scope": "Only the known-offset composer preparation branch changed to ignore hidden controls. Existing frozen engines, adapters, limits and composer branches are byte-identical; retained frozen provider reports remain applicable. Full product/playground regression checks verify shared integration. No new frozen semantic or capacity claim."
   }
 }

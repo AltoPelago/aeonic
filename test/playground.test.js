@@ -12,7 +12,7 @@ import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
-const expectedDiagnostics = { 'anchor-period-rejected': 'incompatible_operand', 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
+const expectedDiagnostics = { 'offset-unknown': 'unsupported_domain', 'offset-context': 'unsupported_domain', 'offset-domain': 'unrepresentable_result', 'anchor-period-rejected': 'incompatible_operand', 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
   'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result', 'datetime-partial-output': 'unrepresentable_result', 'clock-output-carry': 'unrepresentable_result' };
 
 test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
@@ -393,4 +393,57 @@ test('anchoring HTTP runs both implementations with its own profile and rejects 
   assert.equal(response.status,200);const body=await response.json();assert.equal(body.runs.length,2);
   assert.deepEqual(body.runs[0].result,body.runs[1].result);assert.equal(body.runs[0].result.value.temporal.pieces[0].at,'2024-02-29T01:30:00');
   assert.equal((await post(base,{lane:'anchor',runtime:'both',requestText:JSON.stringify(q),outputPolicyText:'{"family":"decimal"}'})).status,400);
+});
+
+test('known-offset composer chains retain the full frame, histories and original claim without indentation expansion', async () => {
+  const pieces = Array.from({ length: 320 }, (_, i) => {
+    const start = 9 * 3600 + i * 120, at = n => `2024-03-01T${String(Math.floor(n / 3600)).padStart(2, '0')}:${String(Math.floor(n / 60) % 60).padStart(2, '0')}:00`;
+    return { kind: 'interval', start: at(start), end: at(start + 60), includeStart: true, includeEnd: false };
+  });
+  const bundle = { temporal: { category: 'knownOffsetDateTimeSet', offset: 'Z', pieces }, originalOffset: '+01:00',
+    originDateGranularity: 'month', originClockForm: 'minute', history: { clamping: 'clamping-declared', approximation: 'approximation-declared' } };
+  const fields = { operation: 'convert', left: fieldsForOperand(bundle), destinationOffset: '+02:00' };
+  const text = composerRequestText('offset', fields);
+  assert.ok(Buffer.byteLength(text) < 65536); assert.ok(Buffer.byteLength(JSON.stringify(JSON.parse(text), null, 2)) > 65536);
+  for (const evaluate of [r => evaluateJavaScript('offset', r), r => evaluatePython('offset', r, python)]) {
+    const result = await evaluate(text); assert.equal(result.status, 'completed', result.error); assert.equal(result.result.outcome, 'value');
+    const value = reusableValue([result], 'offset'); assert.equal(value.temporal.pieces.length, 320); assert.equal(value.originalOffset, '+01:00');
+    assert.deepEqual(value.history, bundle.history); assert.equal(value.originDateGranularity, 'month');
+    const next = await evaluate(composerRequestText('offset', { operation: 'convert', left: fieldsForOperand(value), destinationOffset: 'Z' }));
+    assert.deepEqual(next.result.value.temporal, bundle.temporal); assert.equal(next.result.value.originalOffset, '+01:00');
+  }
+});
+
+test('known-offset descriptions track the selected frame and relation operands', () => {
+  const base = EXAMPLES.find(e => e.id === 'offset-convert').request;
+  const next = structuredClone(base); next.input.policy.destinationOffset = '-05:00';
+  assert.match(describeRequest('offset', next), /-05:00/); assert.doesNotMatch(describeRequest('offset', next), /\+02:00/);
+  const relation = EXAMPLES.find(e => e.id === 'offset-cross-equal').request;
+  assert.match(describeRequest('offset', relation), /09:00:00Z/);
+});
+
+test('known-offset sizing ignores hidden frame and destination fields but budgets active controls', () => {
+  const hidden = 'x'.repeat(262145);
+  const left = fieldsForOperand({ temporal: { category: 'knownOffsetDateTime', value: '2024-03-01T09:30Z' } });
+  const right = structuredClone(left);
+  for (const operation of ['convert', 'equal', 'compare', 'relate']) {
+    const clean = { operation, left, right, destinationOffset: '+01:00' };
+    const expected = composerRequestText('offset', clean), limit = Buffer.byteLength(expected);
+    const retained = { ...clean, left: { ...left, offset: hidden, originalOffset: hidden, pieces: hidden }, right: { ...right, offset: hidden, originalOffset: hidden, pieces: hidden } };
+    if (operation !== 'convert') retained.destinationOffset = hidden;
+    assert.equal(composerRequestText('offset', retained, limit), expected);
+  }
+  assert.throws(() => composerRequestText('offset', { operation: 'convert', left, destinationOffset: hidden }), RangeError);
+  const derived = fieldsForOperand({ temporal: { category: 'knownOffsetDateTimeSet', offset: 'Z', pieces: [] } });
+  for (const field of ['offset', 'originalOffset', 'pieces']) {
+    assert.throws(() => composerRequestText('offset', { operation: 'convert', left: { ...derived, [field]: hidden } }), RangeError);
+  }
+});
+
+test('known-offset HTTP dispatch uses both real APIs and rejects Number output policies', async t => {
+  const base = await serverFor(t, { python }), q = EXAMPLES.find(e => e.id === 'offset-convert').request;
+  const response = await post(base, { lane: 'offset', runtime: 'both', requestText: JSON.stringify(q) });
+  assert.equal(response.status, 200); const body = await response.json(); assert.deepEqual(body.runs[0].result, body.runs[1].result);
+  assert.equal(body.runs[0].result.value.temporal.offset, '+02:00'); assert.equal(body.runs[0].result.value.originalOffset, '+01:00');
+  assert.equal((await post(base, { lane: 'offset', runtime: 'both', requestText: JSON.stringify(q), outputPolicyText: '{"family":"decimal"}' })).status, 400);
 });
