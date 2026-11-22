@@ -40,6 +40,16 @@ class KnownOffsetTests(unittest.TestCase):
         self.assertEqual(evaluate(r,dict(maxRequestBytes=len(raw)))['reason'],'unsupported_domain')
         self.assertEqual(evaluate(r,dict(maxRequestBytes=len(raw)-1))['context']['stage'],1)
 
+    def test_native_number_spelling_bytes(self):
+        for value,spelling in ((1.0,'1.0'),(-0.0,'-0.0'),(1e20,'1e+20'),(10**5000,'1'+'0'*5000)):
+            r=request(dict(temporal=dict(category='container',n=value)))
+            raw=json.dumps(request(dict(temporal=dict(category='container',n=0))),separators=(',',':')).replace('"n":0','"n":'+spelling)
+            size=len(raw.encode())
+            self.assertEqual(evaluate(r,dict(maxRequestBytes=size))['reason'],'unsupported_domain')
+            self.assertEqual(evaluate(r,dict(maxRequestBytes=size-1))['context']['stage'],1)
+            self.assertEqual(text(raw,dict(maxRequestBytes=size))['reason'],'unsupported_domain')
+            self.assertEqual(text(raw,dict(maxRequestBytes=size-1))['context']['stage'],1)
+
     def test_exact_large_fraction_and_newline_grammar(self):
         f='0'*12000+'1';r=evaluate(request(authored('2024-03-01T10:30:00.'+f+'+01:00')),dict(maxTemporalCharacters=13000,maxFractionDigits=13000))
         self.assertEqual(r['value']['temporal']['pieces'][0]['at'],'2024-03-01T09:30:00.'+f)

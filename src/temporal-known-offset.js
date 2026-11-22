@@ -300,6 +300,18 @@ function evaluate(request, limits, available) {
 function structuredText(value, limits) {
   const stack = [{ value, depth: 1 }], active = new Set(), pieces = []; let bytes = 0;
   function append(text) { bytes += Buffer.byteLength(text, 'utf8'); if (bytes > limits.maxRequestBytes) stop('resource_limit', 1, null); pieces.push(text); }
+  function objectKeys(item) {
+    // An own member needs at least its unescaped key, two quotes, a colon and
+    // one value byte. Bound our key list before copying a wide native record.
+    const keys = []; let minimum = 1; // closing brace
+    for (const key in item) {
+      if (!Object.hasOwn(item, key)) continue;
+      minimum += key.length + 4 + (keys.length ? 1 : 0);
+      if (minimum > limits.maxRequestBytes - bytes) stop('resource_limit', 1, null);
+      keys.push(key);
+    }
+    return keys;
+  }
   while (stack.length) {
     const task = stack.pop();
     if (task.frame) {
@@ -312,20 +324,30 @@ function structuredText(value, limits) {
       stack.push({ ...task, index: index + 1 }, { value: property.value, depth: depth + 1 }); continue;
     }
     const item = task.value;
-    if (item !== null && typeof item === 'object' && nativeTypes.isProxy(item)) throw new TypeError('Structured ingress rejects proxies');
-    if (item instanceof RationalJsonNumber) { if (item.text.length > limits.maxRequestBytes) stop('resource_limit', 1, null); if (!/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$(?![\s\S])/u.test(item.text)) throw new TypeError('Invalid logical numeric token'); append(item.text); }
-    else if (item !== null && typeof item === 'object') {
+    const type = typeof item;
+    if (!['object', 'string', 'boolean', 'number'].includes(type)) throw new TypeError('Structured ingress requires JSON values');
+    if (item !== null && type === 'object') {
+      if (nativeTypes.isProxy(item)) throw new TypeError('Structured ingress rejects proxies');
+      const prototype = Object.getPrototypeOf(item);
+      if (prototype === RationalJsonNumber.prototype) {
+        const property = Object.getOwnPropertyDescriptor(item, 'text');
+        if (!property || !Object.hasOwn(property, 'value') || typeof property.value !== 'string') throw new TypeError('Invalid logical numeric token');
+        const token = property.value;
+        if (token.length > limits.maxRequestBytes) stop('resource_limit', 1, null);
+        if (!/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$(?![\s\S])/u.test(token)) throw new TypeError('Invalid logical numeric token');
+        append(token); continue;
+      }
+      const array = Array.isArray(item);
+      if (array ? prototype !== Array.prototype : ![Object.prototype, null].includes(prototype)) throw new TypeError('Structured ingress requires plain JSON containers');
       if (task.depth > limits.maxRequestDepth) stop('resource_limit', 1, null);
       if (active.has(item)) stop('invalid_operand', 2, null);
-      const array = Array.isArray(item);
-      if (!array && ![Object.prototype, null].includes(Object.getPrototypeOf(item))) throw new TypeError('Structured ingress requires JSON values');
       append(array ? '[' : '{'); active.add(item);
-      stack.push({ frame: true, item, array, keys: array ? null : Object.keys(item), index: 0, depth: task.depth });
+      stack.push({ frame: true, item, array, keys: array ? null : objectKeys(item), index: 0, depth: task.depth });
     } else {
-      if (typeof item === 'string' && !scalar(item)) stop('invalid_operand', 1, null);
-      if (typeof item === 'string' && item.length > limits.maxRequestBytes) stop('resource_limit', 1, null);
-      if (typeof item === 'number' && !Number.isFinite(item)) throw new TypeError('Structured ingress requires JSON values');
-      const text = JSON.stringify(item); if (text === undefined) throw new TypeError('Structured ingress requires JSON values'); append(text);
+      if (type === 'string' && !scalar(item)) stop('invalid_operand', 1, null);
+      if (type === 'string' && item.length > limits.maxRequestBytes) stop('resource_limit', 1, null);
+      if (type === 'number' && !Number.isFinite(item)) throw new TypeError('Structured ingress requires JSON values');
+      append(JSON.stringify(item));
     }
   }
   return pieces.join('');

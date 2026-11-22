@@ -113,7 +113,11 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
   const strings = [LANES[lane].profile, fields.operation];
   for (const value of UNARY.has(fields.operation) ? [fields.left] : [fields.left, fields.right]) {
     strings.push(value.category);
-    if (lane === 'offset') strings.push(value.category === 'knownOffsetDateTimeSet' ? value.pieces ?? '[]' : value.value, value.offset ?? 'Z', value.originalOffset ?? 'undeclared', value.originDateGranularity ?? '', value.originClockForm ?? '', value.clampingHistory ?? 'none-declared', value.approximationHistory ?? 'none-declared');
+    if (lane === 'offset') {
+      if (value.category === 'knownOffsetDateTimeSet') strings.push(value.pieces ?? '[]', value.offset ?? 'Z', value.originalOffset ?? 'undeclared');
+      else strings.push(value.value);
+      strings.push(value.originDateGranularity ?? '', value.originClockForm ?? '', value.clampingHistory ?? 'none-declared', value.approximationHistory ?? 'none-declared');
+    }
     else if (lane === 'anchor') {
       if (value === fields.left) strings.push(value.category === 'civilDateSet' ? value.ranges ?? '' : value.value, value.originGranularity ?? '', value.history ?? 'none-declared');
       else strings.push(value.category === 'civilClockSet' ? value.pieces ?? '[]' : value.value, value.originClockForm ?? '', value.history ?? 'none-declared');
@@ -125,7 +129,7 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
     else strings.push(value.value);
     if (!['offset', 'comparison', 'datetime', 'clock', 'anchor'].includes(lane)) strings.push(value.history);
   }
-  if (lane === 'offset') strings.push(fields.destinationOffset ?? 'Z');
+  if (lane === 'offset' && fields.operation === 'convert') strings.push(fields.destinationOffset ?? 'Z');
   if (fields.operation === 'quantize') strings.push(fields.incrementCoefficient, fields.incrementExponent, fields.rounding);
   if (['temporal', 'datetime', 'clock'].includes(lane)) strings.push(fields.unit ?? '', fields.count ?? '', fields.granularity ?? '', fields.clockForm ?? '');
   if (['datetime', 'clock'].includes(lane) && fields.operation === 'shiftClock') strings.push(fields.amountValue ?? '0.2', fields.amountCoefficient ?? '2', fields.amountExponent ?? '-1', fields.amountHistory ?? 'none-declared');

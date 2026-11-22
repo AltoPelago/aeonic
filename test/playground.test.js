@@ -422,6 +422,24 @@ test('known-offset descriptions track the selected frame and relation operands',
   assert.match(describeRequest('offset', relation), /09:00:00Z/);
 });
 
+test('known-offset sizing ignores hidden frame and destination fields but budgets active controls', () => {
+  const hidden = 'x'.repeat(262145);
+  const left = fieldsForOperand({ temporal: { category: 'knownOffsetDateTime', value: '2024-03-01T09:30Z' } });
+  const right = structuredClone(left);
+  for (const operation of ['convert', 'equal', 'compare', 'relate']) {
+    const clean = { operation, left, right, destinationOffset: '+01:00' };
+    const expected = composerRequestText('offset', clean), limit = Buffer.byteLength(expected);
+    const retained = { ...clean, left: { ...left, offset: hidden, originalOffset: hidden, pieces: hidden }, right: { ...right, offset: hidden, originalOffset: hidden, pieces: hidden } };
+    if (operation !== 'convert') retained.destinationOffset = hidden;
+    assert.equal(composerRequestText('offset', retained, limit), expected);
+  }
+  assert.throws(() => composerRequestText('offset', { operation: 'convert', left, destinationOffset: hidden }), RangeError);
+  const derived = fieldsForOperand({ temporal: { category: 'knownOffsetDateTimeSet', offset: 'Z', pieces: [] } });
+  for (const field of ['offset', 'originalOffset', 'pieces']) {
+    assert.throws(() => composerRequestText('offset', { operation: 'convert', left: { ...derived, [field]: hidden } }), RangeError);
+  }
+});
+
 test('known-offset HTTP dispatch uses both real APIs and rejects Number output policies', async t => {
   const base = await serverFor(t, { python }), q = EXAMPLES.find(e => e.id === 'offset-convert').request;
   const response = await post(base, { lane: 'offset', runtime: 'both', requestText: JSON.stringify(q) });

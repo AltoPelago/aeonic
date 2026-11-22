@@ -57,6 +57,20 @@ test('byte admission uses minimal UTF-8 and depth starts at one', () => {
   code(text(raw, { resourceLimits: { maxRequestBytes: bytes } }), 'resource_limit', 1);
 });
 
+test('native Number spelling determines bytes while explicit raw text retains its own tokens', () => {
+  for (const [value, spelling] of [[1.0, '1'], [-0, '0'], [1e20, '100000000000000000000']]) {
+    const r = request({ temporal: { category: 'container', n: value } });
+    const raw = JSON.stringify(r), bytes = Buffer.byteLength(raw);
+    assert.ok(raw.includes('"n":' + spelling + '}'));
+    code(evaluate(r, { resourceLimits: { maxRequestBytes: bytes } }), 'unsupported_domain', 5, '/input/value/temporal/category');
+    code(evaluate(r, { resourceLimits: { maxRequestBytes: bytes - 1 } }), 'resource_limit', 1);
+  }
+  const raw = JSON.stringify(request({ temporal: { category: 'container', n: 1 } })).replace('"n":1', '"n":1.0');
+  const bytes = Buffer.byteLength(raw);
+  code(text(raw, { resourceLimits: { maxRequestBytes: bytes } }), 'unsupported_domain', 5, '/input/value/temporal/category');
+  code(text(raw, { resourceLimits: { maxRequestBytes: bytes - 1 } }), 'resource_limit', 1);
+});
+
 test('raw admission rejects deep bodies before decoding and duplicate keys at stage 2', () => {
   code(text('['.repeat(1051) + '0' + ']'.repeat(1051), { resourceLimits: { maxRequestDepth: 1 } }), 'resource_limit', 1);
   code(text('{"operation":"convert","operation":"compare","input":{}}'), 'invalid_operand', 2);
@@ -84,4 +98,41 @@ test('native host boundaries reject effectful objects without invoking getters',
   let visits = 0; const value = { get input() { visits++; return {}; } };
   assert.throws(() => evaluate(value), TypeError); assert.equal(visits, 0);
   assert.throws(() => evaluate(new Proxy({}, { getPrototypeOf() { throw new Error('proxy trap'); } })), TypeError);
+});
+
+test('native object width is budgeted before collecting all keys or reading children', () => {
+  for (const width of [24, 48, 10000]) {
+    const wide = Object.fromEntries(Array.from({ length: width }, (_, i) => ['k' + i, 0]));
+    const original = { keys: Object.keys, hasOwn: Object.hasOwn, descriptor: Object.getOwnPropertyDescriptor };
+    let copied = 0, visited = 0, children = 0, result;
+    try {
+      Object.keys = value => { if (value === wide) copied++; return original.keys(value); };
+      Object.hasOwn = (value, key) => { if (value === wide) visited++; return original.hasOwn(value, key); };
+      Object.getOwnPropertyDescriptor = (value, key) => { if (value === wide) children++; return original.descriptor(value, key); };
+      result = evaluate(wide, { resourceLimits: { maxRequestBytes: 7 } });
+    } finally { Object.keys = original.keys; Object.hasOwn = original.hasOwn; Object.getOwnPropertyDescriptor = original.descriptor; }
+    code(result, 'resource_limit', 1);
+    assert.equal(copied, 0); assert.equal(visited, 1); assert.equal(children, 0);
+  }
+  const plain = Object.assign(Object.create(null), request(source));
+  assert.equal(evaluate(plain).outcome, 'value');
+});
+
+test('unsupported native values reject before serialization hooks, prototype traps or raw-token accessors', () => {
+  let effects = 0;
+  const fn = () => {};
+  Object.defineProperty(fn, 'toJSON', { get() { effects++; return () => request(source); } });
+  const token = new RationalJsonNumber('-0');
+  Object.defineProperty(token, 'text', { get() { effects++; return '-0'; } });
+  const inherited = Object.create(new Proxy({}, { getPrototypeOf() { effects++; throw new Error('prototype trap'); } }));
+  class CustomArray extends Array {}
+  class CustomToken extends RationalJsonNumber {}
+  const valid = evaluate(request(source)).value;
+  for (const value of [fn, Symbol('unsupported'), 1n, undefined, token, inherited, new CustomToken('-0')]) {
+    assert.throws(() => evaluate(request({ temporal: { category: 'container', value } })), TypeError);
+  }
+  valid.temporal.pieces = CustomArray.from(valid.temporal.pieces);
+  assert.throws(() => evaluate(request(valid)), TypeError);
+  assert.equal(effects, 0);
+  assert.equal(evaluate(request(evaluate(request(source)).value)).outcome, 'value');
 });

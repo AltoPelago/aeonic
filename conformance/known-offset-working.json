@@ -36,7 +36,7 @@
     "maxResultBytes": 262144
   },
   "implementation_files_sha256": {
-    "src/temporal-known-offset.js": "b5d39d790f1552ff5b7c75ceb84ff001b609e4405f9136230a29a57c369e824f",
+    "src/temporal-known-offset.js": "128cde18e0bdff8ce107bb025f5fdd77bf2b3a36edfae230181ad2c83716b268",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
     "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
     "scripts/temporal-known-offset-cts-adapter.mjs": "a37344a749a2fcd2ff3203b276905c127d043e706bc227c644287496280c2a07",
@@ -50,15 +50,16 @@
     "scripts/playground-worker.mjs": "2498e7dbb0eeabaa9495ca5cc129eadfc4932e802f33fd9b0dacc667b1dcc569",
     "scripts/playground-evaluator.mjs": "6709dd509773208150845ed888a4639ec7cbc13adf52b66960a618264a5b3266",
     "scripts/playground.mjs": "c1d8c23ff3624f6cba1bd5f95ec6adcd95468c33e47aaad9d1a0bd0df0206572",
-    "tools/playground/model.mjs": "9c720c4e4a12081de6f33b51b57daf18f45c2e9619f192fc9b49ddcdb7d9ea42",
+    "tools/playground/model.mjs": "02efcee74cd7a45486a5eb76372f6591c34050643890a02d67bf1af9ba4998a9",
     "tools/playground/app.mjs": "ee3941853ff66b2ea0340f2be8322470b1aecca4e3cc89a3663e8321f69fca79",
     "tools/playground/examples.mjs": "fba30138d91d1a6af362428294852b31bdc53a68a96481954737959a06ddd707",
     "tools/playground/index.html": "c1ace991a52417043c5e9f471401e100adf82fa60b55e6ad9df0c51892e45291",
-    "test/temporal-known-offset.test.js": "817d3f44e79395136abaef0b5280e4daeec483034a1e377024bdcb647b757015",
-    "implementations/python/test_temporal_known_offset.py": "e0825f5e02b9a37dd345478dee8c614a96aa98fbe87ed885936bf33d61dcd8e2",
+    "test/temporal-known-offset.test.js": "ed7e77fcdcc03f75751971358c7baa0dcbd36ed24f51fc45df99fbd192d94d16",
+    "implementations/python/test_temporal_known_offset.py": "7ddf4b0097f70683fa27d085f516ee1429d6d5e6e6f8ee9608878ddb30bc717b",
     "test/known-offset-target.test.js": "ff7f40d46dc58af6a6df4af459d83de38dd24189a1c7e0d6d1c8f7f82f14c8c2",
-    "test/playground.test.js": "00c3ea9239b69a1243ee376c322dce3003c5c741d0b5c4d5297fdd3aad291925",
-    ".github/workflows/temporal-known-offset.yml": "d280a0de82b883154c344e157a95aeff4980532a5578702e24e73be4b66f6008"
+    "test/playground.test.js": "503ba222136555d705b946c0495632e580568240a36001e51b70be4a4d72e65d",
+    ".github/workflows/temporal-known-offset.yml": "d280a0de82b883154c344e157a95aeff4980532a5578702e24e73be4b66f6008",
+    "docs/temporal-known-offset.md": "87c3bcb8593f9dd7b45250a3beea9e747c6a2d4cc8296114b24fda801c30ddb3"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
   "implementations": {
@@ -105,11 +106,11 @@
     },
     "native_default_probes": 19,
     "default_dimensions": 9,
-    "javascript_native_tests": 10,
-    "python_native_tests": 7,
+    "javascript_native_tests": 13,
+    "python_native_tests": 8,
     "runner_tests": 35,
     "browser": "Both actual providers: conversion, returned-bundle chaining, explicit destination edits, cross-frame equality and deferred unknown-offset diagnostics. Derived origins have no inference option; current/original offsets remain separate.",
-    "full_javascript_product_tests": 159
+    "full_javascript_product_tests": 163
   },
   "native_capacity_claim": false,
   "publication": "Private working implementation only; no immutable target, stable claim, package release or SANSA adoption.",
@@ -118,8 +119,31 @@
     "The mutable manifest uses a snapshot-shaped target identifier but explicitly declares working-next/stable false. These reports do not freeze it or establish stable conformance.",
     "Local runtimes are Node24.22.2 and Python3.9.6/3.14.3. Hosted Node20/Python3.9 and Node24/Python3.14 evidence is separate.",
     "Individual at-default/over-default probes cover nine settings with recorded companion limits. They do not promise a combined Cartesian capacity floor, arbitrary native-object, heap/disk, framing, browser-preparation or whole-chain budgets.",
-    "Plain native JSON data only; JavaScript proxies/accessors/holes/nonplain objects and Python container subclasses are rejected. Trusted configuration is application supplied; eager key enumeration and hostile mutation are not general sandbox guarantees.",
+    "Plain native JSON data only; JavaScript proxies/accessors/holes/nonplain objects and Python container subclasses are rejected. Trusted configuration is application supplied; engine-internal enumeration storage and hostile mutation are not general sandbox guarantees.",
     "Executable/cwd fields are normalized for portability. Actual runs used explicit local merged CTS/specification roots and the runtime executables recorded above.",
     "Existing frozen engines, adapters and limits retain their bytes. Twelve fresh frozen temporal regression runs reverify shared package/playground integration; their evidence is attached to the affected existing claims without changing historical working records."
-  ]
+  ],
+  "author_qa_fix_verification": {
+    "verified_on": "2026-11-22",
+    "reviewed_base": "55e0484afcc9b38fc6e816c55baf9571bc1444a5",
+    "reviewed_head": "01e4c75244f4d94406ed7173d34f8548767dd7b0",
+    "finding_count": 4,
+    "scope": "Author remediation only; independent QA fix verification remains separate. JavaScript structured ingress and known-offset composer sizing changed. Python implementation, adapters, semantic contract, limits and all earlier engines retain their bytes.",
+    "regressions": [
+      "Wide-object key collection stops at a minimum byte bound before reading children; engine-internal enumeration storage remains outside this user-space allocation guard.",
+      "Functions/symbols/bigints, array subclasses, proxy prototypes and accessor-backed raw tokens reject without serialization hooks or getters.",
+      "Only active authored/derived frame and destination controls count toward known-offset composer preparation; active oversized controls still reject.",
+      "Native numerical byte spelling checked in both providers, including Python integers beyond the process digit-string allowance, without changing that allowance."
+    ],
+    "product_tests": 163,
+    "python_native_tests_per_version": 8,
+    "javascript_cts_reexecuted": {
+      "combined_executions": 274,
+      "combined_assertions": 334,
+      "conversion_executions": 147,
+      "relations_executions": 135,
+      "default_capacity_checks": 19,
+      "report_note": "Fresh runs against the changed JavaScript provider reproduce the committed normalized reports exactly; Python provider bytes and prior conformance reports are unchanged."
+    }
+  }
 }

@@ -92,14 +92,38 @@ errors; valid logical operation failures return diagnostic envelopes.
 
 Structured input uses plain JSON data: objects/dictionaries, arrays/lists,
 strings, Booleans, null and finite JSON numbers. JavaScript rejects proxies,
-accessor properties, array holes and nonplain objects; Python rejects arbitrary
+accessor properties, array holes, array subclasses and nonplain objects; Python rejects arbitrary
 container subclasses. Logical raw-number wrappers used by the CTS adapters
 preserve token spellings such as `-0`. This API does not invoke native getters
 or implicit coercion to construct values. Cycles fail, and repeated shared
-subtrees count toward the serialized request allowance.
+subtrees count toward the serialized request allowance. JavaScript bounds its
+own enumerable-key collection using a minimum encoded member size before reading
+child descriptors. Engine-internal enumeration storage is outside this native
+allocation guard; it is not a general heap or time quota.
 
 Structured byte accounting uses compact JSON, minimal escaping and literal
 non-ASCII UTF-8. The root container has depth 1; scalar children add no depth.
+Native numbers use their provider's spelling: JavaScript finite `Number` values
+use `JSON.stringify` (including `-0` becoming `0`); Python `int` values use all
+their decimal integer digits and finite `float` values use `json.dumps` spelling
+(including a decimal point for `1.0` and retention of `-0.0`). Python integer
+conversion does not change the process's integer-string limit. These native
+spellings can differ for the same mathematical value:
+
+| Native numerical value | JavaScript bytes | Python float bytes |
+| --- | --- | --- |
+| 1.0 | `1` | `1.0` |
+| Negative zero | `0` | `-0.0` |
+| 1e20 | `100000000000000000000` | `1e+20` |
+
+For example, a deferred payload containing native `1.0` needs two more request
+bytes in Python than in JavaScript. A host-independent spelling and byte
+boundary requires the same explicit logical JSON text through the text API,
+or the token-preserving raw-number wrappers at the CTS structured binding.
+The wrappers' own text data property supplies the token; accessor properties
+and subclasses are rejected by the JavaScript ingress. AEON numerical operands
+continue to use their explicit descriptor text rather than native JSON numbers.
+
 Raw-text ingress counts the actual supplied UTF-8 bytes and checks depth before
 decoding. Duplicate keys are rejected. Fractional precision remains exact and
 resource-bounded; exceeding capacity never rounds or truncates.
