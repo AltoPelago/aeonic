@@ -1,5 +1,5 @@
 {
-  "verified_on": "2026-11-22",
+  "verified_on": "2026-11-23",
   "target": "aeonic-temporal-known-offset-cts-v1-snapshot-0.1",
   "target_status": "mutable-working",
   "stable_conformance_claim": false,
@@ -36,13 +36,13 @@
     "maxResultBytes": 262144
   },
   "implementation_files_sha256": {
-    "src/temporal-known-offset.js": "128cde18e0bdff8ce107bb025f5fdd77bf2b3a36edfae230181ad2c83716b268",
+    "src/temporal-known-offset.js": "8b1a95cca0bfbc64bfb8c3248963cd17dc007167458c6504bbdaf0ea5c52ba72",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
     "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
     "scripts/temporal-known-offset-cts-adapter.mjs": "a37344a749a2fcd2ff3203b276905c127d043e706bc227c644287496280c2a07",
     "scripts/run-temporal-known-offset-cts.py": "9703f5cf19c0c5405102e03f6763dce749bb1b76b1af3ef9e0c688697e8327a3",
     "scripts/calibrate-temporal-known-offset-capacity.py": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
-    "implementations/python/temporal_known_offset.py": "f5c940a3f338f75838e3a5aa431e6453c5841ce91b9b1cf599df5fb5b8b3b6c2",
+    "implementations/python/temporal_known_offset.py": "92ca6cd878f233a1dd2edf7f28ed1b4ee281404155a4fd0f3d037869b9701d0a",
     "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
@@ -54,12 +54,12 @@
     "tools/playground/app.mjs": "ee3941853ff66b2ea0340f2be8322470b1aecca4e3cc89a3663e8321f69fca79",
     "tools/playground/examples.mjs": "fba30138d91d1a6af362428294852b31bdc53a68a96481954737959a06ddd707",
     "tools/playground/index.html": "c1ace991a52417043c5e9f471401e100adf82fa60b55e6ad9df0c51892e45291",
-    "test/temporal-known-offset.test.js": "ed7e77fcdcc03f75751971358c7baa0dcbd36ed24f51fc45df99fbd192d94d16",
-    "implementations/python/test_temporal_known_offset.py": "7ddf4b0097f70683fa27d085f516ee1429d6d5e6e6f8ee9608878ddb30bc717b",
+    "test/temporal-known-offset.test.js": "c59b90f6a1e05aee23add48ba92bf018dd03b042780762adeec95876eb96ab5a",
+    "implementations/python/test_temporal_known_offset.py": "ff1272764f92894e92fa1d68752657d70e6e7085751c45f80270f5c0a9a5aa18",
     "test/known-offset-target.test.js": "ff7f40d46dc58af6a6df4af459d83de38dd24189a1c7e0d6d1c8f7f82f14c8c2",
     "test/playground.test.js": "503ba222136555d705b946c0495632e580568240a36001e51b70be4a4d72e65d",
     ".github/workflows/temporal-known-offset.yml": "d280a0de82b883154c344e157a95aeff4980532a5578702e24e73be4b66f6008",
-    "docs/temporal-known-offset.md": "87c3bcb8593f9dd7b45250a3beea9e747c6a2d4cc8296114b24fda801c30ddb3"
+    "docs/temporal-known-offset.md": "568caa5bacb4e111b4eed115d714fbd9870a83fcb3d4d08cb4e589a4cfe81769"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
   "implementations": {
@@ -106,11 +106,11 @@
     },
     "native_default_probes": 19,
     "default_dimensions": 9,
-    "javascript_native_tests": 13,
-    "python_native_tests": 8,
+    "javascript_native_tests": 14,
+    "python_native_tests": 9,
     "runner_tests": 35,
     "browser": "Both actual providers: conversion, returned-bundle chaining, explicit destination edits, cross-frame equality and deferred unknown-offset diagnostics. Derived origins have no inference option; current/original offsets remain separate.",
-    "full_javascript_product_tests": 163
+    "full_javascript_product_tests": 164
   },
   "native_capacity_claim": false,
   "publication": "Private working implementation only; no immutable target, stable claim, package release or SANSA adoption.",
@@ -119,7 +119,7 @@
     "The mutable manifest uses a snapshot-shaped target identifier but explicitly declares working-next/stable false. These reports do not freeze it or establish stable conformance.",
     "Local runtimes are Node24.22.2 and Python3.9.6/3.14.3. Hosted Node20/Python3.9 and Node24/Python3.14 evidence is separate.",
     "Individual at-default/over-default probes cover nine settings with recorded companion limits. They do not promise a combined Cartesian capacity floor, arbitrary native-object, heap/disk, framing, browser-preparation or whole-chain budgets.",
-    "Plain native JSON data only; JavaScript proxies/accessors/holes/nonplain objects and Python container subclasses are rejected. Trusted configuration is application supplied; engine-internal enumeration storage and hostile mutation are not general sandbox guarantees.",
+    "Plain native JSON data only; JavaScript proxies/accessors/holes/nonplain objects and Python container/scalar subclasses are rejected. Trusted configuration is application supplied; engine-internal enumeration storage and hostile mutation are not general sandbox guarantees.",
     "Executable/cwd fields are normalized for portability. Actual runs used explicit local merged CTS/specification roots and the runtime executables recorded above.",
     "Existing frozen engines, adapters and limits retain their bytes. Twelve fresh frozen temporal regression runs reverify shared package/playground integration; their evidence is attached to the affected existing claims without changing historical working records."
   ],
@@ -144,6 +144,31 @@
       "relations_executions": 135,
       "default_capacity_checks": 19,
       "report_note": "Fresh runs against the changed JavaScript provider reproduce the committed normalized reports exactly; Python provider bytes and prior conformance reports are unchanged."
+    }
+  },
+  "author_native_followup_verification": {
+    "verified_on": "2026-11-23",
+    "reviewed_head": "c474b1a6291ef29df3bf23827463126b9a955215",
+    "finding_count": 2,
+    "scope": "Author remediation, not independent QA closure. Known-offset native ingress changes only; adapters, contract, limits, playground and frozen engines retain their bytes.",
+    "regressions": [
+      "Ordinary foreign-realm piece arrays match local-array and explicit-text results. Foreign subclasses and proxy prototypes still reject without hooks.",
+      "Python request keys, scalar values, raw-token spellings and text ingress require exact built-in types, rejecting subclasses and spoofed __class__ attributes without invoking them. Exact RawNumber wrappers and ordinary scalars retain byte-spelling behavior."
+    ],
+    "python_native_tests_per_version": 9,
+    "product_tests": 164,
+    "cts_reexecuted": {
+      "runtimes": [
+        "Node 24.22.2",
+        "Python 3.9.6",
+        "Python 3.14.3"
+      ],
+      "combined_executions_per_runtime": 274,
+      "combined_assertions_per_runtime": 334,
+      "conversion_executions_per_runtime": 147,
+      "relations_executions_per_runtime": 135,
+      "default_capacity_checks_per_runtime": 19,
+      "report_note": "Fresh runs against both changed native ingress implementations reproduce all committed normalized conformance/capacity reports exactly."
     }
   }
 }

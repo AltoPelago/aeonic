@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluateKnownOffset as evaluate, evaluateKnownOffsetText as text, TEMPORAL_KNOWN_OFFSET_PROFILE as profile } from '../src/temporal-known-offset.js';
 import { RationalJsonNumber } from '../src/rational-json.js';
+import { runInNewContext } from 'node:vm';
 const authored = value => ({ temporal: { category: 'knownOffsetDateTime', value } });
 const request = (value, destinationOffset = 'Z') => ({ operation: 'convert', input: { value, policy: { profile, destinationOffset } } });
 const source = authored('2024-03-01T10:30:00.1000+01:00');
@@ -135,4 +136,22 @@ test('unsupported native values reject before serialization hooks, prototype tra
   assert.throws(() => evaluate(request(valid)), TypeError);
   assert.equal(effects, 0);
   assert.equal(evaluate(request(evaluate(request(source)).value)).outcome, 'value');
+});
+
+test('ordinary foreign-realm arrays retain admission without accepting foreign subclasses or proxy prototypes', () => {
+  const bundle = evaluate(request(source)).value;
+  const foreign = runInNewContext('Array.from(pieces)', { pieces: bundle.temporal.pieces });
+  assert.notEqual(Object.getPrototypeOf(foreign), Array.prototype);
+  const input = request({ ...bundle, temporal: { ...bundle.temporal, pieces: foreign } });
+  assert.deepEqual(evaluate(input), text(JSON.stringify(input)));
+  assert.deepEqual(evaluate(input), evaluate(request(bundle)));
+  const empty = runInNewContext('[]');
+  code(evaluate(request({ temporal: { category: 'container', empty } })), 'unsupported_domain', 5, '/input/value/temporal/category');
+  const subclass = runInNewContext('class Custom extends Array {}; Custom.from(pieces)', { pieces: bundle.temporal.pieces });
+  assert.throws(() => evaluate(request({ ...bundle, temporal: { ...bundle.temporal, pieces: subclass } })), TypeError);
+  let effects = 0;
+  const bad = [...bundle.temporal.pieces];
+  Object.setPrototypeOf(bad, new Proxy([], { getPrototypeOf() { effects++; throw new Error('prototype trap'); } }));
+  assert.throws(() => evaluate(request({ ...bundle, temporal: { ...bundle.temporal, pieces: bad } })), TypeError);
+  assert.equal(effects, 0);
 });

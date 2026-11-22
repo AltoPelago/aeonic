@@ -338,7 +338,10 @@ function structuredText(value, limits) {
         append(token); continue;
       }
       const array = Array.isArray(item);
-      if (array ? prototype !== Array.prototype : ![Object.prototype, null].includes(prototype)) throw new TypeError('Structured ingress requires plain JSON containers');
+      // Each realm's intrinsic Array.prototype is itself an array. A normal
+      // subclass prototype is not; inspect the brand without invoking hooks.
+      if (array ? prototype === null || nativeTypes.isProxy(prototype) || !Array.isArray(prototype)
+        : ![Object.prototype, null].includes(prototype)) throw new TypeError('Structured ingress requires plain JSON containers');
       if (task.depth > limits.maxRequestDepth) stop('resource_limit', 1, null);
       if (active.has(item)) stop('invalid_operand', 2, null);
       append(array ? '[' : '{'); active.add(item);

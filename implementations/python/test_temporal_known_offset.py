@@ -63,4 +63,33 @@ class KnownOffsetTests(unittest.TestCase):
             with self.assertRaises(TypeError):evaluate(r,capabilities=caps)
         self.assertEqual(evaluate(r,capabilities=['relations'])['reason'],'unsupported_operation')
 
+    def test_native_subclasses_reject_without_hooks(self):
+        effects=[]
+        def hook(*args,**kwargs):
+            effects.append('called')
+            raise AssertionError('native hook executed')
+        class Text(str):
+            __len__=__iter__=__bool__=encode=hook
+        class Integer(int):
+            __lt__=__abs__=bit_length=hook
+        class Float(float):
+            __float__=__repr__=hook
+        class Token(RawNumber):
+            __getattribute__=hook
+        class Pretend:
+            __class__=property(hook)
+        class Dictionary(dict):
+            items=get=__iter__=hook
+        class List(list):
+            __iter__=__len__=hook
+        wrapped=RawNumber('-0');wrapped.__dict__=Dictionary()
+        for value in (Text('2024-03-01T09:30Z'),Integer(1),Float(1),Token('-0'),Pretend(),Dictionary(),List(),RawNumber(Text('-0')),wrapped):
+            with self.assertRaises(TypeError):evaluate(request(dict(temporal=dict(category='container',value=value))))
+        key=Text('value')
+        with self.assertRaises(TypeError):evaluate({key:0})
+        with self.assertRaises(TypeError):text(Text('{}'))
+        with self.assertRaises(TypeError):evaluate(Text('{}'))
+        self.assertEqual(effects,[])
+        self.assertEqual(evaluate(request(authored('2024-03-01T09:30Z')))['outcome'],'value')
+
 if __name__=='__main__':unittest.main()

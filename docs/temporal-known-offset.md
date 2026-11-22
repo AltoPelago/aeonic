@@ -92,10 +92,16 @@ errors; valid logical operation failures return diagnostic envelopes.
 
 Structured input uses plain JSON data: objects/dictionaries, arrays/lists,
 strings, Booleans, null and finite JSON numbers. JavaScript rejects proxies,
-accessor properties, array holes, array subclasses and nonplain objects; Python rejects arbitrary
-container subclasses. Logical raw-number wrappers used by the CTS adapters
-preserve token spellings such as `-0`. This API does not invoke native getters
-or implicit coercion to construct values. Cycles fail, and repeated shared
+accessor properties, array holes, array subclasses and nonplain objects. Ordinary
+arrays from other Node realms are accepted; this does not admit foreign object
+prototypes or subclass instances. Python requires exact built-in `dict`, `list`,
+`str`, `int`, `float` and `bool` values (or `None`), including exact `str` keys
+and text-API inputs; their subclasses are rejected before host operations.
+Logical raw-number wrappers used by the CTS adapters preserve token spellings
+such as `-0`; Python requires the exact `RawNumber` class with an exact `str`
+spelling. During request admission the APIs do not invoke native getters or
+implicit coercion to construct values. Trusted configuration is application
+supplied and is outside this untrusted request-data boundary. Cycles fail, and repeated shared
 subtrees count toward the serialized request allowance. JavaScript bounds its
 own enumerable-key collection using a minimum encoded member size before reading
 child descriptors. Engine-internal enumeration storage is outside this native

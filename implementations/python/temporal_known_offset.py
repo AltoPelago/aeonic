@@ -291,6 +291,7 @@ def evaluate(request,limits,available):
     return finish(dict(outcome='value',value=value,metadata=meta),limits)
 
 def native_quote(text):
+    if type(text) is not str:raise TypeError('Structured ingress requires ordinary text')
     if not scalar(text):stop('invalid_operand',1,None)
     return json.dumps(text,ensure_ascii=False,allow_nan=False)
 
@@ -312,43 +313,46 @@ def structured_text(value, limits):
             try:
                 key, child = next(entries)
             except StopIteration:
-                append("}" if isinstance(container, dict) else "]")
+                append("}" if type(container) is dict else "]")
                 active.remove(id(container))
                 continue
             if not first:
                 append(",")
-            if isinstance(container, dict):
-                if not isinstance(key, str):
-                    raise TypeError("JSON object keys must be text")
+            if type(container) is dict:
+                if type(key) is not str:
+                    raise TypeError("JSON object keys must be ordinary text")
                 if len(key) > limits["maxRequestBytes"]:
                     stop("resource_limit", 1, None)
                 append(native_quote(key)); append(":")
             pending.extend([("frame", (container, entries, False), depth), ("value", child, depth+1)])
-        elif isinstance(item, (dict, list)):
-            if type(item) not in (dict,list):raise TypeError('Structured ingress requires ordinary JSON containers')
+        elif type(item) is dict or type(item) is list:
             if depth > limits["maxRequestDepth"]:
                 stop("resource_limit", 1, None)
             if id(item) in active:
                 stop("invalid_operand", 2, None)
-            append("{" if isinstance(item, dict) else "[")
+            append("{" if type(item) is dict else "[")
             active.add(id(item))
-            entries = iter(item.items()) if isinstance(item, dict) else enumerate(item)
+            entries = iter(item.items()) if type(item) is dict else enumerate(item)
             pending.append(("frame", (item, entries, True), depth))
         else:
-            if isinstance(item, str):
+            if type(item) is str:
                 if len(item) > limits["maxRequestBytes"]:
                     stop("resource_limit", 1, None)
                 text = native_quote(item)
-            elif isinstance(item, RawNumber):
-                if len(item.spelling) > limits["maxRequestBytes"]:
+            elif type(item) is RawNumber:
+                state = vars(item)
+                if type(state) is not dict:raise TypeError('Invalid logical numeric token')
+                token = state.get('spelling', _MISSING)
+                if type(token) is not str:raise TypeError('Invalid logical numeric token')
+                if len(token) > limits["maxRequestBytes"]:
                     stop("resource_limit", 1, None)
-                if re.fullmatch(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?',item.spelling) is None:raise TypeError('Invalid logical numeric token')
-                text = item.spelling
+                if re.fullmatch(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?',token) is None:raise TypeError('Invalid logical numeric token')
+                text = token
             elif type(item) is int:
                 if item.bit_length() > 4*limits["maxRequestBytes"]:
                     stop("resource_limit", 1, None)
                 text = spelling(item)
-            elif item is None or type(item) in (bool, float):
+            elif item is None or type(item) is bool or type(item) is float:
                 text = json.dumps(item, ensure_ascii=True, allow_nan=False)
             else:
                 raise TypeError("Structured ingress requires JSON values")
@@ -358,8 +362,8 @@ def structured_text(value, limits):
 
 def evaluate_known_offset_text(text, resource_limits=_MISSING, capabilities=("conversion", "relations")):
     limits, available = configured(resource_limits, capabilities)
-    if not isinstance(text, str):
-        raise TypeError("requestText must be text")
+    if type(text) is not str:
+        raise TypeError("requestText must be ordinary text")
     try:
         if not scalar(text):
             stop("invalid_operand", 1, None)
