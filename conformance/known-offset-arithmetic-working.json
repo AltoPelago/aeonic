@@ -1,0 +1,145 @@
+{
+  "verified_on": "2026-12-09",
+  "target": "aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.KnownOffset.Arithmetic"
+  ],
+  "implementation_base_commit": "c1d248eadbb6b7c13d7b7840cff9b759d33a42fc",
+  "specification_commit": "2464815c86ee576a678b799a18b5f3b46a3caccd",
+  "specification_checkout_commit": "abfb5048e6566ffbb699cd5ef43b223492cae2a2",
+  "cts_commit": "a63ef0dcd5bf46dea88451458e6adedde8b490d3",
+  "artifact_sha256": {
+    "manifest_sha256": "8da6070eea763f16b7d13edc432a1656033fd9fac27adfc1723e9877ae9989ed",
+    "runner_sha256": "54af478b99c0d2675d43b2280963bec7ee68ccf59554a4c2f699de9b04557dc0",
+    "specification_source_sha256": "ba349b7433080039e68eca7fa6895cfd6ef1528e867b8c0883553f9585e1372e",
+    "specification_schema_sha256": "d4ef6c568d05b59ddf0f97b77455655544611b039f8e6968360a84807909ceee"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/run_aeonic_temporal_known_offset.py": "cee9aa6588aa5a4866c150be95152c3fb8933713fda296a8b3c0767461f1fae1",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+    "runners/temporal_known_offset_checks.py": "9f9c14ed5ea0ec6cff8528443a42bdfbf2b3ef0eeae7748fdd286fab638ab4ae",
+    "runners/temporal_known_offset_arithmetic_checks.py": "8816ff96ddd759bca85519962d9b779916df1caad113e382f091fa440f96ada1"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 1024,
+    "maxIntermediatePieces": 1024,
+    "maxOutputPieces": 1024,
+    "maxWork": 2048,
+    "maxFractionDigits": 256,
+    "maxResultBytes": 262144,
+    "maxNumericCharacters": 4096,
+    "maxCoefficientDigits": 1024,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "verification": "author-executed-current-provider",
+      "report": "results/offset-arithmetic-javascript-working.json",
+      "capacity_report": "results/offset-arithmetic-javascript-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-arithmetic-javascript-civil-date.json",
+        "datetime": "results/offset-arithmetic-javascript-datetime.json",
+        "clock": "results/offset-arithmetic-javascript-clock.json",
+        "anchor": "results/offset-arithmetic-javascript-anchor.json",
+        "offset": "results/offset-arithmetic-javascript-offset.json"
+      }
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "verification": "author-executed-current-provider",
+      "report": "results/offset-arithmetic-python39-working.json",
+      "capacity_report": "results/offset-arithmetic-python39-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-arithmetic-python39-civil-date.json",
+        "datetime": "results/offset-arithmetic-python39-datetime.json",
+        "clock": "results/offset-arithmetic-python39-clock.json",
+        "anchor": "results/offset-arithmetic-python39-anchor.json",
+        "offset": "results/offset-arithmetic-python39-offset.json"
+      }
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "verification": "author-executed-current-provider",
+      "report": "results/offset-arithmetic-python314-working.json",
+      "capacity_report": "results/offset-arithmetic-python314-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-arithmetic-python314-civil-date.json",
+        "datetime": "results/offset-arithmetic-python314-datetime.json",
+        "clock": "results/offset-arithmetic-python314-clock.json",
+        "anchor": "results/offset-arithmetic-python314-anchor.json",
+        "offset": "results/offset-arithmetic-python314-offset.json"
+      }
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-known-offset-arithmetic.js": "2f4dec70a12e79a26f00d5806331239d07d33d7b022ff796a08e80ceb0fcb8ec",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/temporal_known_offset_arithmetic.py": "b94f9013b3ea80313768618ccfa4e53f9ca40a51614d1d3fb5e8f38625b043cf",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/temporal-known-offset-arithmetic-cts-adapter.mjs": "cf3630bffe8134c94f666bedb25a0afc305ceb229b35c200fe432474b81c3bbe",
+    "scripts/run-temporal-known-offset-arithmetic-cts.py": "70ce8a1c8fede3456e894b7644d3792d8414ca3df7ab04ca2d14abf44abc6284",
+    "scripts/calibrate-temporal-known-offset-arithmetic-capacity.py": "a6470d785ba98de2d7e9d773c9962c9248b98caad529c161f9aacb22e64fcc30",
+    "scripts/playground-worker.mjs": "12b570f371c6c1d21cb06dabcea4517dbcb7a164681b5f09ef0593678eef8226",
+    "scripts/playground-evaluator.mjs": "28ae579ac6f3f51ee269ec82992cfab195ca35989e420669b2131a15a806aea4",
+    "scripts/playground.mjs": "c0fb9f2b4b58a90598c4b018b1ab608c4572eb03fc2c1fc01f1fd4bdf6eabcc6",
+    "tools/playground/model.mjs": "b9d45ff7d96f61669652c512a8993a37f66ddb724da14bb1ebf231ae5dc403ab",
+    "tools/playground/app.mjs": "b762a9f093f08c85baaaade3f36bd4d75f0ed02682f973996dc0467109bd60bf",
+    "tools/playground/examples.mjs": "892e84ed2713caf75874d422738f07e5493ad9768ce801cdd6b691f98ca673cb",
+    "tools/playground/index.html": "6d01cf931ec1def8ae9baa6a3a0b1e9339f7f8a546b08a16621f03197b5ce93a",
+    "tools/playground/README.md": "e364905050ae190efbe4eaf4b6934bdbc90b0a2158f39f8d7b4973991003f772",
+    "package.json": "c4936528ce62fc5ebe8ca89903263dad779b46d0a09f8cd080be028df8a020b4",
+    "README.md": "a25f2fa91badeb46a806b3e105198035ff0f91b1df200847a742d487b7c2f7c3",
+    "docs/temporal-known-offset-arithmetic.md": "02404dc401d8f56cb63a8a31b633af97ea3d30cc94f748101f4c68c82c64e68e",
+    "test/temporal-known-offset-arithmetic.test.js": "99aa3d4a609fa030b95b64ee4242c0b6c221c3c424229dc0f4d92c53151ef4f7",
+    "test/known-offset-arithmetic-target.test.js": "534f4bea5a0fcf0ae23465b24f11865925b4ce4ede980b7a8c7a09b123f31a41",
+    "test/playground.test.js": "654887bbe1d51302de08e3387aa093aaa9c43d4c5240667b97978ffa7d63a6fb",
+    "implementations/python/test_temporal_known_offset_arithmetic.py": "42c0085f642fc3a2038e8094c97255c8a4f6337f1090fbaba4665d84f74ac713",
+    ".github/workflows/temporal-known-offset-arithmetic.yml": "782ce6d3467e65660b38e4435045d16d7ccc3352456b4c4784b41210034e8ddc"
+  },
+  "calibrator_sha256": "a6470d785ba98de2d7e9d773c9962c9248b98caad529c161f9aacb22e64fcc30",
+  "report_sha256": {
+    "results/offset-arithmetic-javascript-anchor.json": "1e062ad66a8ed5f70cc8ddfdd5310ed3e848f1ec5d03110a6315b8c209fa67e6",
+    "results/offset-arithmetic-javascript-capacity.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "results/offset-arithmetic-javascript-civil-date.json": "b8667d49d7fa915f11be70e18702beaeae60c0c0358bfaffddada12082b1715c",
+    "results/offset-arithmetic-javascript-clock.json": "53c0bb29bd3bbd66c1221365f592c17b1c2e7f92af63936a6dd623c47f4d6735",
+    "results/offset-arithmetic-javascript-datetime.json": "1ef772c3894d36191d86080d67677dff253aa5407481731232e7887ac86b37f3",
+    "results/offset-arithmetic-javascript-offset.json": "e487fea6b6b129d26b5ff4b7664738cfb86b13334aca8acf6f77c24c492f01ef",
+    "results/offset-arithmetic-javascript-working.json": "37f442e674bcf81eb6e3e20c6a0203d00f9d61219f2e74191c6c4999bbdaffb0",
+    "results/offset-arithmetic-python314-anchor.json": "aa084ebc2593057fa9140e199af46b22097ce0877ab9c3fac9ca6143049c4af7",
+    "results/offset-arithmetic-python314-capacity.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "results/offset-arithmetic-python314-civil-date.json": "e7fac86fc7f327e0df0e7c7c48a2b090b45e3bcccf24722aeb97e1dfa51408bc",
+    "results/offset-arithmetic-python314-clock.json": "590a380ecbde8f8950a7c3485847b9393b0d0caf3bd8372851322ade4b3a38ca",
+    "results/offset-arithmetic-python314-datetime.json": "cd8f339c680c7e25199d7545a87d36359703516be95b2ec07741f850b1e2169e",
+    "results/offset-arithmetic-python314-offset.json": "d47f87b2300c2806fa586063a800b47edbd0a6b6acfa4669f22d47ff20049bc9",
+    "results/offset-arithmetic-python314-working.json": "f3a62d0cec4cae8ad1d88c6667d79008eb4aa2da174c49410cf07271bf5b1d91",
+    "results/offset-arithmetic-python39-anchor.json": "aa084ebc2593057fa9140e199af46b22097ce0877ab9c3fac9ca6143049c4af7",
+    "results/offset-arithmetic-python39-capacity.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "results/offset-arithmetic-python39-civil-date.json": "e7fac86fc7f327e0df0e7c7c48a2b090b45e3bcccf24722aeb97e1dfa51408bc",
+    "results/offset-arithmetic-python39-clock.json": "590a380ecbde8f8950a7c3485847b9393b0d0caf3bd8372851322ade4b3a38ca",
+    "results/offset-arithmetic-python39-datetime.json": "cd8f339c680c7e25199d7545a87d36359703516be95b2ec07741f850b1e2169e",
+    "results/offset-arithmetic-python39-offset.json": "d47f87b2300c2806fa586063a800b47edbd0a6b6acfa4669f22d47ff20049bc9",
+    "results/offset-arithmetic-python39-working.json": "f3a62d0cec4cae8ad1d88c6667d79008eb4aa2da174c49410cf07271bf5b1d91"
+  },
+  "verification_limits": [
+    "Working mutable contract only. Each actual provider passes all303 operation cases,4 actual-result chains and1 law group:328 executions/412 assertions including64 arithmetic-law assertions. Raw reports deliberately keep semantic_execution, provider_execution_verified and stable_conformance_claim false. Author execution and source inspection are separate from independent implementation QA, which remains pending.",
+    "29 native-default threshold probes per provider isolate all13 dimensions with recorded companion limits. No Cartesian-product, arbitrary native-object, process/heap/disk/framing, transport, browser or whole-chain guarantee.",
+    "Verified locally with Node24.22.2 and Python3.9.6/3.14.3. Hosted Node20/Python3.9 and Node24/Python3.14 matrix evidence is separate after execution.",
+    "All five predecessor temporal frozen combined suites passed again in all three runtimes. Their engines, adapters, bindings and default capacities remain byte-identical. Only shared asset fingerprints are refreshed; historical working and original qualification reports remain untouched.",
+    "Browser verification exercised both providers for fractional midnight shift, cross-frame scalar difference, difference-to-shift continuation and explicit separate offset conversion, preserving original offset metadata. Composer/HTTP tests cover compact wide bundles, active controls and dynamic descriptions. Other capabilities and package release remain separate.",
+    "Reports normalize executable and cwd paths for portability only. Exact target/helper fingerprints, limits, counters, flags and failures are retained. Mutable naming uses snapshot-style target identity without an immutable claim."
+  ]
+}

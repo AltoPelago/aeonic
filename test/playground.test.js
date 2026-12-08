@@ -12,7 +12,7 @@ import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
-const expectedDiagnostics = { 'offset-unknown': 'unsupported_domain', 'offset-context': 'unsupported_domain', 'offset-domain': 'unrepresentable_result', 'anchor-period-rejected': 'incompatible_operand', 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
+const expectedDiagnostics = { 'offset-arithmetic-nonsingleton': 'incompatible_operand', 'offset-arithmetic-domain': 'unrepresentable_result', 'offset-unknown': 'unsupported_domain', 'offset-context': 'unsupported_domain', 'offset-domain': 'unrepresentable_result', 'anchor-period-rejected': 'incompatible_operand', 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
   'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result', 'datetime-partial-output': 'unrepresentable_result', 'clock-output-carry': 'unrepresentable_result' };
 
 test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
@@ -446,4 +446,46 @@ test('known-offset HTTP dispatch uses both real APIs and rejects Number output p
   assert.equal(response.status, 200); const body = await response.json(); assert.deepEqual(body.runs[0].result, body.runs[1].result);
   assert.equal(body.runs[0].result.value.temporal.offset, '+02:00'); assert.equal(body.runs[0].result.value.originalOffset, '+01:00');
   assert.equal((await post(base, { lane: 'offset', runtime: 'both', requestText: JSON.stringify(q), outputPolicyText: '{"family":"decimal"}' })).status, 400);
+});
+
+test('offset arithmetic composer preserves bundles and reuses differences as exact amounts', async () => {
+  const sample = EXAMPLES.find(e => e.id === 'offset-arithmetic-difference');
+  const difference = await evaluateJavaScript('offsetArithmetic', JSON.stringify(sample.request));
+  assert.equal(difference.result.value.number.coefficient, '125');
+  const value = reusableValue([difference], 'offsetArithmetic');
+  const q = { operation: 'shiftClock', left: fieldsForOperand(sample.request.input.right),
+    amountCategory: value.number.category, amountCoefficient: value.number.coefficient,
+    amountExponent: value.number.exponent, amountHistory: value.history };
+  const composed = composerRequestText('offsetArithmetic', q);
+  assert.deepEqual(JSON.parse(composed).input.amount, value);
+  for (const evaluate of [text => evaluateJavaScript('offsetArithmetic', text), text => evaluatePython('offsetArithmetic', text, python)]) {
+    const result = await evaluate(composed); assert.equal(result.status, 'completed');
+    assert.equal(result.result.value.temporal.pieces[0].at, '2024-03-01T09:00:00.125');
+    assert.equal(result.result.value.temporal.offset, 'Z');
+  }
+});
+
+test('offset arithmetic sizing ignores hidden controls and retains compact wide bundles', () => {
+  const hidden = 'x'.repeat(262145), value = fieldsForOperand({ temporal: { category: 'knownOffsetDateTime', value: '2024-03-01T09:00:00Z' } });
+  const clean = { operation: 'shiftClock', left: value, amountCategory: 'finiteNumber', amountValue: '0.2' };
+  const expected = composerRequestText('offsetArithmetic', clean);
+  assert.equal(composerRequestText('offsetArithmetic', { ...clean, destinationOffset: hidden,
+    left: { ...value, offset: hidden, originalOffset: hidden, pieces: hidden }, right: { value: hidden }, amountCoefficient: hidden, amountExponent: hidden }, Buffer.byteLength(expected)), expected);
+  const pieces = Array.from({ length: 320 }, (_, i) => ({ kind: 'interval', start: `2024-03-01T${String(i / 3600 | 0).padStart(2, '0')}:${String(i / 60 % 60 | 0).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}.1`, end: `2024-03-01T${String(i / 3600 | 0).padStart(2, '0')}:${String(i / 60 % 60 | 0).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}.2`, includeStart: true, includeEnd: false }));
+  const bundle = { temporal: { category: 'knownOffsetDateTimeSet', offset: '+01:00', pieces }, originalOffset: 'Z', originDateGranularity: 'undeclared', originClockForm: 'minute', history: { clamping: 'clamping-declared', approximation: 'none-declared' } };
+  const wide = composerRequestText('offsetArithmetic', { ...clean, left: fieldsForOperand(bundle) });
+  assert.ok(Buffer.byteLength(wide) < 65536); assert.equal(JSON.parse(wide).input.value.temporal.pieces.length, 320);
+  assert.ok(Buffer.byteLength(JSON.stringify(JSON.parse(wide), null, 2)) > 65536);
+});
+
+test('offset arithmetic descriptions follow current inputs and real HTTP dispatch rejects output policies', async t => {
+  const base = await serverFor(t, { python }), q = structuredClone(EXAMPLES.find(e => e.id === 'offset-arithmetic-shift').request);
+  q.input.amount.number.value = '-2.5';
+  assert.match(describeRequest('offsetArithmetic', q), /-2\.5/);
+  assert.match(describeRequest('offsetArithmetic', q), /current offset frame/);
+  assert.match(describeRequest('offsetArithmetic', q), /2024-03-01T23:59:59\.9\+01:00/u);
+  const response = await post(base, { lane: 'offsetArithmetic', runtime: 'both', requestText: JSON.stringify(q) });
+  assert.equal(response.status, 200); const data = await response.json();
+  assert.deepEqual(data.runs[0].result, data.runs[1].result); assert.equal(data.runs[0].result.value.temporal.offset, '+01:00');
+  assert.equal((await post(base, { lane: 'offsetArithmetic', runtime: 'both', requestText: JSON.stringify(q), outputPolicyText: '{"family":"decimal"}' })).status, 400);
 });

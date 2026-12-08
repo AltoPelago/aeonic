@@ -155,3 +155,12 @@ Known-offset default CTS commands select frozen snapshot 0.1. Explicit
 `cts:known-offset:next` and `cts:known-offset:python:next` commands select mutable
 0.2 as advisory evidence. The playground evaluates the same unchanged engines;
 labels identify the adopted contract, not a conformance run of each UI request.
+
+**Offset arithmetic** uses the separately selected working arithmetic profile.
+Shift complete sets in their current frame or subtract two singleton coordinates.
+A difference returns exact signed coordinate seconds: **Use as shift amount**
+keeps its numerical history; **Use Number in arithmetic** opens finite arithmetic.
+Temporal result continuation preserves full compact bundles, and **Convert result**
+explicitly switches to the independent Known offsets lane. Per-operand provenance
+is displayed separately from the reusable Number. This is ordinary coordinate
+arithmetic; it does not assert physical elapsed time or resolve timezone authority.
