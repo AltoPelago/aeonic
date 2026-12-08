@@ -100,8 +100,10 @@ prototypes or subclass instances. Python requires exact built-in `dict`, `list`,
 `str`, `int`, `float` and `bool` values (or `None`), including exact `str` keys
 and text-API inputs; their subclasses are rejected before host operations.
 Logical raw-number wrappers used by the CTS adapters preserve token spellings
-such as `-0`; Python requires the exact `RawNumber` class with an exact `str`
-spelling. During request admission the APIs do not invoke native getters or
+such as `-0`; Python requires the exact `RawNumber` class with an exact `dict`
+state containing only the exact `str` key `spelling` and an exact `str` token.
+Malformed wrapper state is rejected without invoking key hash or equality hooks.
+During request admission the APIs do not invoke native getters or
 implicit coercion to construct values. Trusted configuration is application
 supplied and is outside this untrusted request-data boundary. Cycles fail, and repeated shared
 subtrees count toward the serialized request allowance. JavaScript bounds its

@@ -341,8 +341,11 @@ def structured_text(value, limits):
                 text = native_quote(item)
             elif type(item) is RawNumber:
                 state = vars(item)
-                if type(state) is not dict:raise TypeError('Invalid logical numeric token')
-                token = state.get('spelling', _MISSING)
+                # Inspect the sole entry without a lookup: unvalidated keys can
+                # run caller-defined equality even in an exact built-in dict.
+                if type(state) is not dict or len(state) != 1:raise TypeError('Invalid logical numeric token')
+                key, token = next(iter(state.items()))
+                if type(key) is not str or key != 'spelling':raise TypeError('Invalid logical numeric token')
                 if type(token) is not str:raise TypeError('Invalid logical numeric token')
                 if len(token) > limits["maxRequestBytes"]:
                     stop("resource_limit", 1, None)
