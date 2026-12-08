@@ -11,7 +11,7 @@
   ],
   "specification_commit": "a6948968e4e2741f2342249024b266ca6adbfeb7",
   "cts_commit": "1700c93ac0c773898977e5fde1fb59ca725f522c",
-  "implementation_base_commit": "c1d07812ae904342264de34c418b2d0d5d86d450",
+  "implementation_base_commit": "d091b7d32f917cca0ee2ac8491625ba16cb2fd6a",
   "reviewed_runtime_commit": "a92ad017ea7d6268c76b27570edeab8db0b225a9",
   "helper_sha256": {
     "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
@@ -66,7 +66,7 @@
       "capacity_report": "results/known-offset-python39-snapshot-0.1-capacity.json",
       "qualification": {
         "basis": "source-inspected-and-controlled-provider-execution",
-        "assessment": "Author qualification; independent QA of this adoption remains separate.",
+        "assessment": "Author qualification refreshed for the Python native admission fix; independent review of this fix remains separate.",
         "source_fingerprints": "implementation_files_sha256",
         "report_sha256": {
           "results/known-offset-python39-all-snapshot-0.1.json": "40256a6fcd73b1b26cceb9c89684b7564f06a142ace8c6e5935b9f543ecd3566",
@@ -89,7 +89,7 @@
       "capacity_report": "results/known-offset-python314-snapshot-0.1-capacity.json",
       "qualification": {
         "basis": "source-inspected-and-controlled-provider-execution",
-        "assessment": "Author qualification; independent QA of this adoption remains separate.",
+        "assessment": "Author qualification refreshed for the Python native admission fix; independent review of this fix remains separate.",
         "source_fingerprints": "implementation_files_sha256",
         "report_sha256": {
           "results/known-offset-python314-all-snapshot-0.1.json": "40256a6fcd73b1b26cceb9c89684b7564f06a142ace8c6e5935b9f543ecd3566",
@@ -126,7 +126,7 @@
     "scripts/temporal-known-offset-cts-adapter.mjs": "a37344a749a2fcd2ff3203b276905c127d043e706bc227c644287496280c2a07",
     "scripts/run-temporal-known-offset-cts.py": "e582a3005055a8f7d3ce276963a8d3689b8f4772c121be1bb3f3bdf49ea6bdc8",
     "scripts/calibrate-temporal-known-offset-capacity.py": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
-    "implementations/python/temporal_known_offset.py": "92ca6cd878f233a1dd2edf7f28ed1b4ee281404155a4fd0f3d037869b9701d0a",
+    "implementations/python/temporal_known_offset.py": "d1893f0b1f6de095a7672b8365c59b32b3e241ce4376c9ddf4e801b3f6b51eb7",
     "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
@@ -139,11 +139,11 @@
     "tools/playground/examples.mjs": "fba30138d91d1a6af362428294852b31bdc53a68a96481954737959a06ddd707",
     "tools/playground/index.html": "75690352f0f53c1c5754e9a9b797497a4c1fbfb0e36c8a808cc241677c4c4755",
     "test/temporal-known-offset.test.js": "c59b90f6a1e05aee23add48ba92bf018dd03b042780762adeec95876eb96ab5a",
-    "implementations/python/test_temporal_known_offset.py": "ff1272764f92894e92fa1d68752657d70e6e7085751c45f80270f5c0a9a5aa18",
-    "test/known-offset-target.test.js": "7bad2b56755188ea3cd1bbb84a4e73d71001a9075e1058ea8b4ed94eb34ddd2a",
+    "implementations/python/test_temporal_known_offset.py": "0c59c5757280c5ddd6415edeb50aa85b38e7a2a99d10c3ed65c4548cd288b9b8",
+    "test/known-offset-target.test.js": "5cf666e48ed902c2703d14d220a1aea081b9e7da67be326f90536ee3b9f9a9c9",
     "test/playground.test.js": "503ba222136555d705b946c0495632e580568240a36001e51b70be4a4d72e65d",
     ".github/workflows/temporal-known-offset.yml": "3e28f4e14e004b7ddc1a26a032f8f4b11d89fcbcd2552ca04d33b712e177c7d0",
-    "docs/temporal-known-offset.md": "75abf3ab4019f84c269775f970a21d399a9681643de58dda7be053ac9193eb00",
+    "docs/temporal-known-offset.md": "01bcd11ef5071fcda32d00ca42327101ca9a18b6ecaeb208a54f24f3cea6102f",
     "README.md": "86f449efc3e217ec809ae0fa16abde5580bbb595457801678f0f78700bf93b49",
     "tools/playground/README.md": "20594d041b69288476b5d3457be5cce117d3752550db33ced6de0ebb91b96033"
   },
@@ -199,11 +199,32 @@
   },
   "publication": "Source snapshot adoption only; private unpublished package, no release.",
   "verification_limits": [
-    "JavaScript and Python engines/adapters/calibrator retain the bytes of the QA-reviewed merged implementation. Driver, commands, documentation and UI status labels adopt the frozen contract without changing runtime semantics or profile defaults.",
-    "Actual Node/Python commands used explicit source/CTS roots at the pinned merged revisions. Source fingerprints were checked before and after every provider command group. Report executable/cwd paths are normalized for portability.",
+    "Python native structured admission changes for exact raw-number handling only; logical contract, diagnostics, profile defaults, adapters and JavaScript provider remain unchanged. Current source fingerprints are refreshed after author verification.",
+    "Python commands use explicit interpreters and exact CTS/specification roots at the pinned revisions. Normalized reports reproduce committed evidence; raw reports/logs retained in the private author fix-verification record. Earlier JavaScript qualification remains tied to unchanged source bytes.",
     "Complete genuine frozen Conversion and Relations executions are qualified externally from raw protocol reports, which retain false semantic/stable/provider-execution flags. Mutable, capacity, artifact-only, incomplete and replay results cannot establish this claim.",
     "All 19 default-threshold probes isolate nine dimensions with recorded companion allowances. No Cartesian, arbitrary native-graph/process/heap/disk/browser/framing/whole-chain guarantee.",
     "Historical known-offset-working.json and its reports retain their original mutable identity and source/UI/command fingerprints. They do not claim current frozen compatibility.",
-    "Other frozen engines, adapters and limits retain their bytes. Their records refresh only shared package/label fingerprints; semantic reports and capacities remain unchanged. Independent adoption QA, SANSA integration, timezone/WTC/physical UTC authority, and publication remain separate."
-  ]
+    "Other frozen engines, adapters and limits retain their bytes. Independent review of this Python fix, SANSA integration, timezone/WTC/physical UTC authority, and publication remain separate."
+  ],
+  "author_fix_verification": {
+    "verified_on": "2026-12-08",
+    "scope": "Author remediation, not independent fix closure. Exact RawNumber state is inspected without dictionary lookup; only a single exact spelling key/token is accepted.",
+    "regression": "Final seven-state native regression fails on base (five subtest failures), passes on both Python versions with no key hooks; valid -0 byte accounting remains covered.",
+    "python_native_tests_per_version": 10,
+    "cts_reexecuted": {
+      "runtimes": [
+        "Python 3.9.6",
+        "Python 3.14.3"
+      ],
+      "frozen_combined_executions": 274,
+      "frozen_combined_assertions": 334,
+      "frozen_conversion_executions": 147,
+      "frozen_relations_executions": 135,
+      "mutable_combined_executions": 274,
+      "mutable_combined_assertions": 334,
+      "capacity_checks": 19,
+      "reports": "All freshly executed Python reports match committed evidence exactly after only executable/cwd normalization; capacities match without normalization."
+    },
+    "unchanged": "JavaScript source/adapter/semantic reports and historical mutable records retain their bytes."
+  }
 }

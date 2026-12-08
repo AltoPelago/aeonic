@@ -63,6 +63,40 @@ class KnownOffsetTests(unittest.TestCase):
             with self.assertRaises(TypeError):evaluate(r,capabilities=caps)
         self.assertEqual(evaluate(r,capabilities=['relations'])['reason'],'unsupported_operation')
 
+    def test_raw_number_state_rejects_without_key_hooks(self):
+        effects = []
+        class Key:
+            def __init__(self, equal):self.equal = equal
+            def __hash__(self):
+                effects.append('hash')
+                return hash('spelling')
+            def __eq__(self, other):
+                effects.append('equality')
+                return self.equal
+        class Text(str):
+            def __hash__(self):
+                effects.append('text hash')
+                return hash('spelling')
+            def __eq__(self, other):
+                effects.append('text equality')
+                return True
+        # Build caller-owned state before measuring admission's effects.
+        states = [
+            {Key(True): '-0'}, {Key(False): '-0'},
+            {Text('spelling'): '-0'}, {}, {'other': '-0'},
+            {'spelling': '-0', 'extra': True},
+            {'spelling': '-0', Key(False): '-0'},
+        ]
+        for index, state in enumerate(states):
+            with self.subTest(state=index):
+                wrapped = RawNumber('-0')
+                wrapped.__dict__ = state
+                effects.clear()
+                with self.assertRaises(TypeError):
+                    evaluate(request(dict(temporal=dict(category='container', value=wrapped))))
+                self.assertEqual(effects, [])
+        self.assertEqual(evaluate(request(dict(temporal=dict(category='container', value=RawNumber('-0')))))['reason'], 'unsupported_domain')
+
     def test_native_subclasses_reject_without_hooks(self):
         effects=[]
         def hook(*args,**kwargs):

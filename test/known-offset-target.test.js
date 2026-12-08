@@ -64,10 +64,9 @@ test('historical known-offset working evidence retains its earlier target and so
   const historical = read('conformance/known-offset-working.json');
   assert.equal(historical.stable_conformance_claim, false);
   assert.equal(historical.target_status, 'mutable-working');
-  // Command/UI fingerprints describe that earlier checkout, not this adoption.
-  for (const file of ['src/temporal-known-offset.js', 'implementations/python/temporal_known_offset.py']) {
-    assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), historical.implementation_files_sha256[file]);
-  }
+  // Pin the historical engine bytes; later native fixes must not rewrite history.
+  assert.equal(historical.implementation_files_sha256['src/temporal-known-offset.js'], '8b1a95cca0bfbc64bfb8c3248963cd17dc007167458c6504bbdaf0ea5c52ba72');
+  assert.equal(historical.implementation_files_sha256['implementations/python/temporal_known_offset.py'], '92ca6cd878f233a1dd2edf7f28ed1b4ee281404155a4fd0f3d037869b9701d0a');
   for (const impl of Object.values(historical.implementations)) {
     for (const file of Object.values(impl.reports)) {
       const r = read('conformance/' + file);
