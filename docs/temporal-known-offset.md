@@ -1,10 +1,12 @@
-# Known-offset coordinates — working target
+# Known-offset coordinates — snapshot 0.1
 
 The JavaScript and independent standard-library Python implementations support
 exact offset conversion and symbolic relations. Select
 `aeonic.operations.temporal.known-offset.v1` explicitly through `input.policy`
-or `input.context`. This is a mutable development contract, with no immutable
-snapshot or stable conformance claim. See the [verification record](../conformance/known-offset-working.json).
+or `input.context`. The default conformance target is immutable
+snapshot 0.1. See the [source-bound qualification](../conformance/known-offset-claims.json);
+historical working reports remain separate. Raw protocol completeness does not
+by itself establish genuine implementation execution or a stable claim.
 
 ```js
 import { evaluateKnownOffset, TEMPORAL_KNOWN_OFFSET_PROFILE as profile }
@@ -156,11 +158,13 @@ probes are separate evidence and do not establish a combined capacity floor.
 ## Verification
 
 With shared runner dependencies installed, run `npm run cts:known-offset` and
-`npm run cts:known-offset:python`. These select mutable `.next.json` only.
+`npm run cts:known-offset:python`. These select frozen snapshot 0.1. The corresponding `:next` commands select
+mutable 0.2 explicitly and cannot establish a stable claim.
 `--cts-root`, `--specs-root`, `AEONIC_CTS_ROOT` and
 `AEONIC_KNOWN_OFFSET_SPECS_ROOT` support separate worktrees (the latter falls
 back to `AEONIC_SPECS_ROOT`). Runner and adapter must both receive the selected
 `--capability-set` when testing a restricted provider. The dedicated CI workflow
 pins a matching merged specification/CTS pair, exercises both complete and
 independent capabilities, and runs native unit and default-threshold probes.
-It does not freeze or publish a snapshot.
+Snapshot adoption pins the merged owning source/schema and immutable CTS,
+without changing runtime semantics or publishing the private package.

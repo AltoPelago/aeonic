@@ -308,7 +308,7 @@ npm run cts:anchor:python:next
 ```
 
 
-## Known-offset coordinates — working target
+## Known-offset coordinates — snapshot 0.1
 
 The [known-offset API](docs/temporal-known-offset.md) adds exact offset conversion
 and three symbolic relations in JavaScript and independent Python. Select
@@ -320,8 +320,12 @@ contexts remain deferred.
 
 The playground's **Known offsets** lane includes eight examples, both providers
 and **Convert result** reuse. `npm run cts:known-offset` and
-`npm run cts:known-offset:python` select the mutable development target only.
-[Working verification](conformance/known-offset-working.json) records complete
-and independent capability runs plus individual default-threshold probes.
-Dedicated CI pins matched sources and CTS on Node 20/Python 3.9 and Node 24/Python
-3.14. Existing frozen claims stay separate; this introduces no snapshot or release.
+`npm run cts:known-offset:python` select immutable snapshot 0.1 by default. Explicit `:next` commands select mutable
+0.2 as advisory development evidence. [Snapshot qualification](conformance/known-offset-claims.json)
+binds genuine JavaScript/Python runs to source fingerprints and raw protocol
+reports; raw runner completeness alone does not establish semantic conformance.
+Combined and independently restricted capabilities are verified separately from
+individual default-capacity probes. Historical working reports remain unchanged.
+Required CI pins the owning specification and CTS on Node 20/Python 3.9 and
+Node 24/Python 3.14; a separate advisory next job cannot replace frozen failures.
+This adoption changes no runtime semantics or profile defaults and publishes no package.
