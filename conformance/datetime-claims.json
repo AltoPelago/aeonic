@@ -80,7 +80,7 @@
     "scripts/temporal-civil-datetime-cts-adapter.mjs": "06b2758ce409914660a7ad4b8c876ede4ff282a7680c73a29166502ccc41b2eb",
     "scripts/run-temporal-civil-datetime-cts.py": "a9f0d36a1a67c6ef3c4213b3be053f17f2e88cc7c458884ac63a1452673c844f",
     "scripts/calibrate-temporal-civil-datetime-capacity.py": "16db1a8a4e763b658516230b0a4113e9b520dbb70fbdf7416530ddfd30a4f68f",
-    "package.json": "66300764f193d5510c113f5c3930a3a42548b13a2878ea76ae8f20f9ed5ec4c3"
+    "package.json": "33718a71d8dcf7513354849a821412e4b7b0724899b8dc567e516f527cb1696e"
   },
   "verification_limits": [
     "Frozen combined reports pass 154 operation cases, four actual-result chains and one relation-law group: 355 SUT executions / 380 assertions. Failed, artifact-only or mutable runs cannot establish this claim.",
@@ -115,5 +115,15 @@
       "python314": "results/known-offset-regression-datetime-python314.json"
     },
     "scope": "Fresh complete frozen capability runs on Node24/Python3.9/Python3.14 after adding the known-offset lane/export. Existing engines/adapters/limits and historical semantic/capacity evidence are unchanged. Shared file hashes above now identify this integration; this does not make the new known-offset working target immutable."
+  },
+  "known_offset_snapshot_adoption": {
+    "verified_on": "2026-12-08",
+    "changed_shared_files": {
+      "package.json": {
+        "previous_sha256": "66300764f193d5510c113f5c3930a3a42548b13a2878ea76ae8f20f9ed5ec4c3",
+        "sha256": "33718a71d8dcf7513354849a821412e4b7b0724899b8dc567e516f527cb1696e"
+      }
+    },
+    "scope": "Only known-offset CTS commands and the known-offset playground status/footer changed in these shared files. Existing engines, adapters, profile defaults, limits and other composer branches retain their bytes; retained semantic/capacity reports remain applicable. Product regressions verify shared integration. No new capability or semantic claim for this older surface."
   }
 }

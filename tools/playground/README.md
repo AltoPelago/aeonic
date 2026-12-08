@@ -23,7 +23,7 @@ The modes expose the existing capabilities independently:
 - **Civil clocks, working target:** exact point/interval sets on signed relative
   days, midnight carry/borrow, finite-decimal shifts, complete-form stepping,
   day-zero exact materialization and symbolic relations. No calendar date is assigned.
-- **Known offsets, working target:** exact conversion and symbolic relations with
+- **Known offsets, snapshot 0.1:** exact conversion and symbolic relations with
   explicit known frames, original offset claims and complete set reuse. No
   physical UTC alignment or timezone resolution is asserted.
 - **Date anchoring, snapshot 0.1:** translate a clock set relative to one exact
@@ -150,3 +150,8 @@ JSON, avoiding extra request bytes from indentation. Derived origin selectors
 omit inference and default to Undeclared. The operation description follows the
 current input and destination. Relation symbols and diagnostics have no reusable
 temporal bundle. See [the known-offset API](../../docs/temporal-known-offset.md).
+
+Known-offset default CTS commands select frozen snapshot 0.1. Explicit
+`cts:known-offset:next` and `cts:known-offset:python:next` commands select mutable
+0.2 as advisory evidence. The playground evaluates the same unchanged engines;
+labels identify the adopted contract, not a conformance run of each UI request.
