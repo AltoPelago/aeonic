@@ -72,7 +72,7 @@ export function createPlaygroundServer({ python = process.env.AEONIC_PLAYGROUND_
         const body = parseStrictJson(text);
         if (!body || typeof body !== 'object' || Array.isArray(body) ||
             Object.keys(body).some(k => !['lane', 'runtime', 'requestText', 'outputPolicyText'].includes(k)) ||
-            !['offset', 'comparison', 'finite', 'rational', 'temporal', 'datetime', 'clock', 'anchor'].includes(body.lane) || !['javascript', 'python', 'both'].includes(body.runtime) ||
+            !['offsetArithmetic', 'offset', 'comparison', 'finite', 'rational', 'temporal', 'datetime', 'clock', 'anchor'].includes(body.lane) || !['javascript', 'python', 'both'].includes(body.runtime) ||
             typeof body.requestText !== 'string') return reply(400, { error: 'Expected lane, runtime and requestText.' });
         const combined = Object.hasOwn(body, 'outputPolicyText');
         if (combined && (!['finite', 'rational'].includes(body.lane) || typeof body.outputPolicyText !== 'string')) return reply(400, { error: 'Output policy text is available only for arithmetic.' });

@@ -329,3 +329,19 @@ individual default-capacity probes. Historical working reports remain unchanged.
 Required CI pins the owning specification and CTS on Node 20/Python 3.9 and
 Node 24/Python 3.14; a separate advisory next job cannot replace frozen failures.
 This adoption changes no runtime semantics or profile defaults and publishes no package.
+
+## Known-offset coordinate arithmetic
+
+The [coordinate arithmetic API](docs/temporal-known-offset-arithmetic.md) adds
+`@altopelago/aeonic/temporal-known-offset-arithmetic` and an independent Python
+module. Explicit profile `aeonic.operations.temporal.known-offset-arithmetic.v1`
+requires the complete `shiftClock`/`difference` capability. Shifts preserve the
+current frame and complete exact set; singleton differences return reusable exact
+Number/history bundles with separate temporal metadata. No rounding, clipping or
+physical elapsed-time assertion is implicit.
+
+The local playground's **Offset arithmetic** lane supports both providers,
+returned-value shifts, numerical continuation and separate explicit conversion.
+`npm run cts:known-offset-arithmetic` and `:python` select the new mutable target;
+source execution and native-capacity evidence remain distinct from a future
+snapshot or independent implementation qualification.

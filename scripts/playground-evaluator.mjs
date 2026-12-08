@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
-const adapters = { offset: ['temporal_known_offset.py', 'aeonic-temporal-known-offset'], anchor: ['temporal_civil_anchor.py', 'aeonic-temporal-civil-anchor'], clock: ['temporal_civil_clock.py', 'aeonic-temporal-civil-clock'], datetime: ['temporal_civil_datetime.py', 'aeonic-temporal-civil-datetime'], temporal: ['temporal_civil_date.py', 'aeonic-temporal-civil-date'], comparison: ['aeonic.py', 'aeonic-operations'], finite: ['arithmetic.py', 'aeonic-arithmetic'],
+const adapters = { offsetArithmetic: ['temporal_known_offset_arithmetic.py', 'aeonic-temporal-known-offset-arithmetic'], offset: ['temporal_known_offset.py', 'aeonic-temporal-known-offset'], anchor: ['temporal_civil_anchor.py', 'aeonic-temporal-civil-anchor'], clock: ['temporal_civil_clock.py', 'aeonic-temporal-civil-clock'], datetime: ['temporal_civil_datetime.py', 'aeonic-temporal-civil-datetime'], temporal: ['temporal_civil_date.py', 'aeonic-temporal-civil-date'], comparison: ['aeonic.py', 'aeonic-operations'], finite: ['arithmetic.py', 'aeonic-arithmetic'],
   rational: ['rational_arithmetic.py', 'aeonic-rational-arithmetic'] };
 export const PLAYGROUND_LIMITS = Object.freeze({ maxRequestBytes: 262144, maxTransportBytes: 2097152,
   maxResultBytes: 1048576, timeoutMs: 4000, maxConcurrentRequests: 2 });

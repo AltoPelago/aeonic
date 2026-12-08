@@ -1,5 +1,6 @@
 import { parseStrictJson, exceedsJsonDepth } from '../../src/json.js';
 export const LANES = Object.freeze({
+  offsetArithmetic: { title: 'Offset arithmetic', status: 'Working target', profile: 'aeonic.operations.temporal.known-offset-arithmetic.v1', operations: ['shiftClock', 'difference'] },
   offset: { title: 'Known offsets', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.known-offset.v1', operations: ['convert', 'equal', 'compare', 'relate'] },
   anchor: { title: 'Date anchoring', status: 'Snapshot 0.1', profile: 'aeonic.operations.temporal.civil-anchor.v1', operations: ['anchor'] },
   clock: { title: 'Civil clocks', status: 'Working target', profile: 'aeonic.operations.temporal.civil-clock.v1', operations: ['shiftClock', 'step', 'materialize', 'equal', 'compare', 'relate'] },
@@ -71,7 +72,10 @@ export function knownOffsetBundle(fields) {
 export function buildRequest(lane, fields) {
   const operation = fields.operation;
   const input = { context: { profile: LANES[lane].profile } };
-  if (lane === 'offset') {
+  if (lane === 'offsetArithmetic') {
+    if (operation === 'shiftClock') { input.value = knownOffsetBundle(fields.left); input.amount = bundle({ category: fields.amountCategory ?? 'finiteNumber', value: fields.amountValue ?? '0.2', coefficient: fields.amountCoefficient ?? '2', exponent: fields.amountExponent ?? '-1', history: fields.amountHistory ?? 'none-declared' }); }
+    else { input.left = knownOffsetBundle(fields.left); input.right = knownOffsetBundle(fields.right); }
+  } else if (lane === 'offset') {
     if (operation === 'convert') { input.value = knownOffsetBundle(fields.left); input.policy = { destinationOffset: fields.destinationOffset ?? 'Z' }; }
     else { input.left = knownOffsetBundle(fields.left); input.right = knownOffsetBundle(fields.right); }
   } else if (lane === 'anchor') {
@@ -113,7 +117,7 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
   const strings = [LANES[lane].profile, fields.operation];
   for (const value of UNARY.has(fields.operation) ? [fields.left] : [fields.left, fields.right]) {
     strings.push(value.category);
-    if (lane === 'offset') {
+    if (['offset', 'offsetArithmetic'].includes(lane)) {
       if (value.category === 'knownOffsetDateTimeSet') strings.push(value.pieces ?? '[]', value.offset ?? 'Z', value.originalOffset ?? 'undeclared');
       else strings.push(value.value);
       strings.push(value.originDateGranularity ?? '', value.originClockForm ?? '', value.clampingHistory ?? 'none-declared', value.approximationHistory ?? 'none-declared');
@@ -127,12 +131,16 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
     else if (value.category.startsWith('exact')) strings.push(value.coefficient, value.exponent,
       ...(value.category === 'exactRational' ? [value.denominator] : []));
     else strings.push(value.value);
-    if (!['offset', 'comparison', 'datetime', 'clock', 'anchor'].includes(lane)) strings.push(value.history);
+    if (!['offset', 'offsetArithmetic', 'comparison', 'datetime', 'clock', 'anchor'].includes(lane)) strings.push(value.history);
   }
   if (lane === 'offset' && fields.operation === 'convert') strings.push(fields.destinationOffset ?? 'Z');
   if (fields.operation === 'quantize') strings.push(fields.incrementCoefficient, fields.incrementExponent, fields.rounding);
   if (['temporal', 'datetime', 'clock'].includes(lane)) strings.push(fields.unit ?? '', fields.count ?? '', fields.granularity ?? '', fields.clockForm ?? '');
-  if (['datetime', 'clock'].includes(lane) && fields.operation === 'shiftClock') strings.push(fields.amountValue ?? '0.2', fields.amountCoefficient ?? '2', fields.amountExponent ?? '-1', fields.amountHistory ?? 'none-declared');
+  if (['offsetArithmetic', 'datetime', 'clock'].includes(lane) && fields.operation === 'shiftClock') {
+    strings.push(fields.amountCategory ?? 'finiteNumber', fields.amountHistory ?? 'none-declared');
+    if ((fields.amountCategory ?? 'finiteNumber') === 'finiteNumber') strings.push(fields.amountValue ?? '0.2');
+    else strings.push(fields.amountCoefficient ?? '2', fields.amountExponent ?? '-1');
+  }
   else if (!['temporal', 'datetime', 'clock'].includes(lane) && fields.operation === 'materialize') strings.push(fields.family, fields.zeroSign);
   const reject = () => { throw new RangeError('Playground request exceeds the request budget.'); };
   let lowerBound = 0;
@@ -149,7 +157,7 @@ export function composerRequestText(lane, fields, maxBytes = 262144) {
     // Reject excessive rows before split/map can allocate the declaration graph.
     for (const character of fields.order) if (character === '\n' && (lowerBound += 24) > maxBytes) reject();
   }
-  const text = JSON.stringify(buildRequest(lane, fields), null, lane === 'offset' ? 0 : 2);
+  const text = JSON.stringify(buildRequest(lane, fields), null, ['offset', 'offsetArithmetic'].includes(lane) ? 0 : 2);
   if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) reject();
   return text;
 }
@@ -185,6 +193,7 @@ export function reusableValue(runs, lane) {
   if (lane === 'comparison' || runs.length === 0 || runs.some(run => run.status !== 'completed' || run.result?.outcome !== 'value')) return null;
   if (runs.some(run => stableJson(run.result) !== stableJson(runs[0].result))) return null;
   const value = runs[0].result.value;
+  if (lane === 'offsetArithmetic') return value?.temporal?.category === 'knownOffsetDateTimeSet' || value?.number?.category === 'exactNumber' ? structuredClone(value) : null;
   if (lane === 'offset') return ['knownOffsetDateTime', 'knownOffsetDateTimeSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
   if (lane === 'clock') return ['civilClock', 'civilClockSet'].includes(value?.temporal?.category) ? structuredClone(value) : null;
   if (lane === 'anchor') return value?.temporal?.category === 'civilDateTimeSet' ? structuredClone(value) : null;
@@ -225,7 +234,7 @@ function brief(value, fallback = 'unspecified', maximum = 80) {
   return result;
 }
 function operandDescription(lane, operand, fallback) {
-  const value = lane === 'comparison' ? operand : ['offset', 'temporal', 'datetime', 'clock', 'anchor'].includes(lane) ? operand?.temporal : operand?.number;
+  const value = lane === 'comparison' ? operand : ['offset', 'offsetArithmetic', 'temporal', 'datetime', 'clock', 'anchor'].includes(lane) ? operand?.temporal : operand?.number;
   if (!value || typeof value !== 'object') return fallback;
   switch (value.category) {
     case 'knownOffsetDateTime':
@@ -283,6 +292,9 @@ export function describeRequest(lane, request, outputPolicy) {
     else if (operation === 'equal') text = `Test exact set equality between ${left} and ${right}, including relative days. Origin and history remain separate.`;
     else if (operation === 'compare') text = `Compare ${left} and ${right} on the relative-day axis. Overlapping or interleaved sets can return |indeterminate|.`;
     else text = `Relate ${left} to ${right} as exact relative-day sets, preserving gaps and endpoint inclusion.`;
+  } else if (lane === 'offsetArithmetic') {
+    text = operation === 'shiftClock' ? `Shift ${left} by ${operandDescription('finite', input.amount, 'the amount')} coordinate seconds, preserving its current offset frame. Conversion is separate.`
+      : `Subtract ${right} from ${left} after accounting for both offsets. Each operand must cover one coordinate; return exact signed coordinate seconds.`;
   } else if (lane === 'offset') {
     if (operation === 'convert') text = `Convert ${left} to offset ${brief(policy.destinationOffset, 'the selected frame')}, preserving exact coverage, histories and the original offset claim.`;
     else if (operation === 'equal') text = `Test exact coordinate-set equality between ${left} and ${right} after accounting for offsets. Representations and histories remain separate.`;
