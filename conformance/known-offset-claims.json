@@ -130,11 +130,11 @@
     "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
-    "package.json": "c4936528ce62fc5ebe8ca89903263dad779b46d0a09f8cd080be028df8a020b4",
+    "package.json": "6422c581d8dc1e0efc635e687953837b9f93a30e9f90a42c73bfbc3955908d0e",
     "scripts/playground-worker.mjs": "12b570f371c6c1d21cb06dabcea4517dbcb7a164681b5f09ef0593678eef8226",
     "scripts/playground-evaluator.mjs": "28ae579ac6f3f51ee269ec82992cfab195ca35989e420669b2131a15a806aea4",
     "scripts/playground.mjs": "c0fb9f2b4b58a90598c4b018b1ab608c4572eb03fc2c1fc01f1fd4bdf6eabcc6",
-    "tools/playground/model.mjs": "b9d45ff7d96f61669652c512a8993a37f66ddb724da14bb1ebf231ae5dc403ab",
+    "tools/playground/model.mjs": "9468f9bed9fcbf827242d7019e54ce8ca0ba2fcadd65d9df62331993d7bf622a",
     "tools/playground/app.mjs": "b762a9f093f08c85baaaade3f36bd4d75f0ed02682f973996dc0467109bd60bf",
     "tools/playground/examples.mjs": "892e84ed2713caf75874d422738f07e5493ad9768ce801cdd6b691f98ca673cb",
     "tools/playground/index.html": "6d01cf931ec1def8ae9baa6a3a0b1e9339f7f8a546b08a16621f03197b5ce93a",
@@ -144,8 +144,8 @@
     "test/playground.test.js": "654887bbe1d51302de08e3387aa093aaa9c43d4c5240667b97978ffa7d63a6fb",
     ".github/workflows/temporal-known-offset.yml": "3e28f4e14e004b7ddc1a26a032f8f4b11d89fcbcd2552ca04d33b712e177c7d0",
     "docs/temporal-known-offset.md": "01bcd11ef5071fcda32d00ca42327101ca9a18b6ecaeb208a54f24f3cea6102f",
-    "README.md": "a25f2fa91badeb46a806b3e105198035ff0f91b1df200847a742d487b7c2f7c3",
-    "tools/playground/README.md": "e364905050ae190efbe4eaf4b6934bdbc90b0a2158f39f8d7b4973991003f772"
+    "README.md": "58361cd0a90a00f1e808933965a78ef54a04f240c66261ac9c7efb053f8688fe",
+    "tools/playground/README.md": "642975817b3266e4c55c16dc3559c40672b4e6d704987e60d5219982e5511659"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
   "artifact_sha256": {
@@ -205,7 +205,8 @@
     "All 19 default-threshold probes isolate nine dimensions with recorded companion allowances. No Cartesian, arbitrary native-graph/process/heap/disk/browser/framing/whole-chain guarantee.",
     "Historical known-offset-working.json and its reports retain their original mutable identity and source/UI/command fingerprints. They do not claim current frozen compatibility.",
     "Other frozen engines, adapters and limits retain their bytes. Independent review of this Python fix, SANSA integration, timezone/WTC/physical UTC authority, and publication remain separate.",
-    "2026-12-09: separate known-offset coordinate arithmetic API and playground lane update shared package/UI/document fingerprints only. Existing frozen engines, adapters, defaults and bindings retain their bytes. Complete frozen runs passed on Node24.22.2 and Python3.9.6/3.14.3; see known_offset_arithmetic_addition_regression_reports. Earlier independent capability/capacity reports remain historical."
+    "2026-12-09: separate known-offset coordinate arithmetic API and playground lane update shared package/UI/document fingerprints only. Existing frozen engines, adapters, defaults and bindings retain their bytes. Complete frozen runs passed on Node24.22.2 and Python3.9.6/3.14.3; see known_offset_arithmetic_addition_regression_reports. Earlier independent capability/capacity reports remain historical.",
+    "2026-12-09: known-offset coordinate arithmetic snapshot adoption refreshes shared command/package/UI/document/test fingerprints only. Existing runtime engines, adapters, profiles and limits retain their bytes. Five predecessor temporal frozen suites pass again in all three runtimes; fresh reports are recorded in known-offset-arithmetic-claims.json. Earlier qualifications and working records remain historical."
   ],
   "author_fix_verification": {
     "verified_on": "2026-12-08",

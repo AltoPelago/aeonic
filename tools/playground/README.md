@@ -23,6 +23,9 @@ The modes expose the existing capabilities independently:
 - **Civil clocks, working target:** exact point/interval sets on signed relative
   days, midnight carry/borrow, finite-decimal shifts, complete-form stepping,
   day-zero exact materialization and symbolic relations. No calendar date is assigned.
+- **Offset arithmetic, snapshot 0.1:** frame-preserving exact shifts and singleton
+  differences returning reusable exact Number/history bundles. Offset conversion
+  remains an explicit operation in its own lane.
 - **Known offsets, snapshot 0.1:** exact conversion and symbolic relations with
   explicit known frames, original offset claims and complete set reuse. No
   physical UTC alignment or timezone resolution is asserted.
@@ -156,7 +159,7 @@ Known-offset default CTS commands select frozen snapshot 0.1. Explicit
 0.2 as advisory evidence. The playground evaluates the same unchanged engines;
 labels identify the adopted contract, not a conformance run of each UI request.
 
-**Offset arithmetic** uses the separately selected working arithmetic profile.
+**Offset arithmetic** uses the separately selected snapshot 0.1 arithmetic profile.
 Shift complete sets in their current frame or subtract two singleton coordinates.
 A difference returns exact signed coordinate seconds: **Use as shift amount**
 keeps its numerical history; **Use Number in arithmetic** opens finite arithmetic.
@@ -164,3 +167,7 @@ Temporal result continuation preserves full compact bundles, and **Convert resul
 explicitly switches to the independent Known offsets lane. Per-operand provenance
 is displayed separately from the reusable Number. This is ordinary coordinate
 arithmetic; it does not assert physical elapsed time or resolve timezone authority.
+
+Its default CTS commands select frozen 0.1; explicit `cts:known-offset-arithmetic:next`
+and `cts:known-offset-arithmetic:python:next` select mutable 0.2. The label identifies
+the adopted contract, not a conformance run of each playground request.
