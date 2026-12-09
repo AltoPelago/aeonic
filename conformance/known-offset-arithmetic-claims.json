@@ -1,0 +1,275 @@
+{
+  "verified_on": "2026-12-09",
+  "target": "aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-temporal-known-offset-arithmetic-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.KnownOffset.Arithmetic"
+  ],
+  "specification_commit": "33166ba21274f062d291e3b47756cbc36f38408e",
+  "cts_commit": "e10628e5fa694ee63364490a06172c0fcdd592d4",
+  "implementation_base_commit": "7fd18b5cbbdcf67e48c60a45c3ca5cf95a2e63c2",
+  "reviewed_runtime_commit": "6d1840ff4a10bcaa1bc382c3f3489450dd0767be",
+  "implementation_qa": {
+    "scope": "Independent implementation review at the reviewed runtime head before merge; not independent review of this adoption."
+  },
+  "owning_snapshot_qa": {
+    "scope": "Independent review of the owning snapshot/runner PR heads before merge; no actionable findings. Consumer adoption review remains separate."
+  },
+  "artifact_sha256": {
+    "manifest_sha256": "a2ff4d290cbb4d561a9f8e9d7cca955cc1edc4f8a04926bf939d93a5220288b3",
+    "runner_sha256": "b4e03830a26131166daf1fb867c15db253f94a9a6c77c5dd5d5dad1e41928236",
+    "specification_source_sha256": "c69616e9422c3f744373a49e723c9e1f670e7ebf422af66823d44ec45e5e87f2",
+    "specification_schema_sha256": "a1b5586eb2a5d1c054a8dfcc8443352c2f77ce3acee6f877d18d0a23acfeec0a"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/run_aeonic_temporal_known_offset.py": "cee9aa6588aa5a4866c150be95152c3fb8933713fda296a8b3c0767461f1fae1",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+    "runners/temporal_known_offset_checks.py": "9f9c14ed5ea0ec6cff8528443a42bdfbf2b3ef0eeae7748fdd286fab638ab4ae",
+    "runners/temporal_known_offset_arithmetic_checks.py": "8816ff96ddd759bca85519962d9b779916df1caad113e382f091fa440f96ada1"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 1024,
+    "maxIntermediatePieces": 1024,
+    "maxOutputPieces": 1024,
+    "maxWork": 2048,
+    "maxFractionDigits": 256,
+    "maxResultBytes": 262144,
+    "maxNumericCharacters": 4096,
+    "maxCoefficientDigits": 1024,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096
+  },
+  "frozen_artifacts": {
+    "binding_schema": "snapshots/0.1/cts-binding.schema.json",
+    "binding_schema_sha256": "b088c1003743decea0a3a16e9194609eb1c613e50aa45f81ab0fd6acea8ee33a",
+    "suites": [
+      {
+        "id": "01-shifts",
+        "file": "snapshots/0.1/suites/01-shifts.json",
+        "content_sha256": "64f4e388af5cdf43950f481274aa7a1f46a57f359bc8fff6a3a9928411fc8d72"
+      },
+      {
+        "id": "02-differences",
+        "file": "snapshots/0.1/suites/02-differences.json",
+        "content_sha256": "caac58a5e41faea3fb0221e4b64678b3f67bc84e78f5eb6fac70101b479d9a14"
+      },
+      {
+        "id": "03-operands",
+        "file": "snapshots/0.1/suites/03-operands.json",
+        "content_sha256": "3ede0dd8ed9b9863a976d73eed0e0dbee28ca2c04942242e46e1f8ea3929cff5"
+      },
+      {
+        "id": "04-policy-precedence",
+        "file": "snapshots/0.1/suites/04-policy-precedence.json",
+        "content_sha256": "5db0de77f6e57e5d48d8dcc0ce1ccdc288fe11d541d464bff9c06db454602c51"
+      },
+      {
+        "id": "05-resources-transport",
+        "file": "snapshots/0.1/suites/05-resources-transport.json",
+        "content_sha256": "28ab2eccf0e1ad324b64cfc7a0edd881147ffb3cad6f3c1314dfc8b3a26f3c67"
+      },
+      {
+        "id": "06-chains-laws",
+        "file": "snapshots/0.1/suites/06-chains-laws.json",
+        "content_sha256": "dca1ea03695ed3089995bd4cabe42642231205da5576bd1878d54304e635d55a"
+      }
+    ]
+  },
+  "mutable_target": {
+    "target": "aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.2",
+    "artifact_sha256": {
+      "manifest_sha256": "c40a3d8be1fcf43d98a72362560bce88a35b51207ad253785a7d32995241182c",
+      "runner_sha256": "b4e03830a26131166daf1fb867c15db253f94a9a6c77c5dd5d5dad1e41928236",
+      "specification_source_sha256": "c610487b8fed0bd82affb673b84461c0b6c46ae73bf648d02ae252b86432f714",
+      "specification_schema_sha256": "cb2f215f1ab5108612f81466fcfc1faaeac747140ef965c8399b7fb10e9b77c2"
+    }
+  },
+  "calibrator_sha256": "a6470d785ba98de2d7e9d773c9962c9248b98caad529c161f9aacb22e64fcc30",
+  "implementations": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "reports": {
+        "all": "results/offset-arithmetic-javascript-all-snapshot-0.1.json",
+        "arithmetic": "results/offset-arithmetic-javascript-arithmetic-snapshot-0.1.json"
+      },
+      "mutable_report": "results/offset-arithmetic-javascript-all-next-0.2.json",
+      "capacity_report": "results/offset-arithmetic-javascript-snapshot-0.1-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-arithmetic-adoption-javascript-civil-date.json",
+        "datetime": "results/offset-arithmetic-adoption-javascript-datetime.json",
+        "clock": "results/offset-arithmetic-adoption-javascript-clock.json",
+        "anchor": "results/offset-arithmetic-adoption-javascript-anchor.json",
+        "offset": "results/offset-arithmetic-adoption-javascript-offset.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of unchanged reviewed engines through the updated driver; independent adoption QA remains separate.",
+        "source_fingerprints": "implementation_files_sha256",
+        "report_sha256": {
+          "results/offset-arithmetic-javascript-all-snapshot-0.1.json": "f52d9846b7b88b370c09bb59e08ba4073987f10e21ade0d0a8c58dd07c06d823",
+          "results/offset-arithmetic-javascript-arithmetic-snapshot-0.1.json": "b73af187abecd192574cbacc350cfd5a37ae5b8520cfac2de112bdaa6b49da59"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete executions against the recognized frozen target and selected resource limits. Raw protocol, artifact-only, replay, mutable and capacity reports do not establish this qualification."
+      }
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "reports": {
+        "all": "results/offset-arithmetic-python39-all-snapshot-0.1.json",
+        "arithmetic": "results/offset-arithmetic-python39-arithmetic-snapshot-0.1.json"
+      },
+      "mutable_report": "results/offset-arithmetic-python39-all-next-0.2.json",
+      "capacity_report": "results/offset-arithmetic-python39-snapshot-0.1-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-arithmetic-adoption-python39-civil-date.json",
+        "datetime": "results/offset-arithmetic-adoption-python39-datetime.json",
+        "clock": "results/offset-arithmetic-adoption-python39-clock.json",
+        "anchor": "results/offset-arithmetic-adoption-python39-anchor.json",
+        "offset": "results/offset-arithmetic-adoption-python39-offset.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of unchanged reviewed engines through the updated driver; independent adoption QA remains separate.",
+        "source_fingerprints": "implementation_files_sha256",
+        "report_sha256": {
+          "results/offset-arithmetic-python39-all-snapshot-0.1.json": "87a24d8b24ef4cb2eeeb56d25c863a7e999d2131f68875735b17863801421966",
+          "results/offset-arithmetic-python39-arithmetic-snapshot-0.1.json": "c62ed90f98ecfd5358de1e23baa0a11eb2ec3f4b003bc22e8853bfbb92177f60"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete executions against the recognized frozen target and selected resource limits. Raw protocol, artifact-only, replay, mutable and capacity reports do not establish this qualification."
+      }
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "reports": {
+        "all": "results/offset-arithmetic-python314-all-snapshot-0.1.json",
+        "arithmetic": "results/offset-arithmetic-python314-arithmetic-snapshot-0.1.json"
+      },
+      "mutable_report": "results/offset-arithmetic-python314-all-next-0.2.json",
+      "capacity_report": "results/offset-arithmetic-python314-snapshot-0.1-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-arithmetic-adoption-python314-civil-date.json",
+        "datetime": "results/offset-arithmetic-adoption-python314-datetime.json",
+        "clock": "results/offset-arithmetic-adoption-python314-clock.json",
+        "anchor": "results/offset-arithmetic-adoption-python314-anchor.json",
+        "offset": "results/offset-arithmetic-adoption-python314-offset.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of unchanged reviewed engines through the updated driver; independent adoption QA remains separate.",
+        "source_fingerprints": "implementation_files_sha256",
+        "report_sha256": {
+          "results/offset-arithmetic-python314-all-snapshot-0.1.json": "87a24d8b24ef4cb2eeeb56d25c863a7e999d2131f68875735b17863801421966",
+          "results/offset-arithmetic-python314-arithmetic-snapshot-0.1.json": "c62ed90f98ecfd5358de1e23baa0a11eb2ec3f4b003bc22e8853bfbb92177f60"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete executions against the recognized frozen target and selected resource limits. Raw protocol, artifact-only, replay, mutable and capacity reports do not establish this qualification."
+      }
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-known-offset-arithmetic.js": "2f4dec70a12e79a26f00d5806331239d07d33d7b022ff796a08e80ceb0fcb8ec",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/temporal_known_offset_arithmetic.py": "b94f9013b3ea80313768618ccfa4e53f9ca40a51614d1d3fb5e8f38625b043cf",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/temporal-known-offset-arithmetic-cts-adapter.mjs": "cf3630bffe8134c94f666bedb25a0afc305ceb229b35c200fe432474b81c3bbe",
+    "scripts/run-temporal-known-offset-arithmetic-cts.py": "3189b645b76ac6114f82ae3e6ff859a1fc71308a4a4e0a55df80750a8ce4ccf8",
+    "scripts/calibrate-temporal-known-offset-arithmetic-capacity.py": "a6470d785ba98de2d7e9d773c9962c9248b98caad529c161f9aacb22e64fcc30",
+    "scripts/playground-worker.mjs": "12b570f371c6c1d21cb06dabcea4517dbcb7a164681b5f09ef0593678eef8226",
+    "scripts/playground-evaluator.mjs": "28ae579ac6f3f51ee269ec82992cfab195ca35989e420669b2131a15a806aea4",
+    "scripts/playground.mjs": "c0fb9f2b4b58a90598c4b018b1ab608c4572eb03fc2c1fc01f1fd4bdf6eabcc6",
+    "tools/playground/model.mjs": "9468f9bed9fcbf827242d7019e54ce8ca0ba2fcadd65d9df62331993d7bf622a",
+    "tools/playground/app.mjs": "b762a9f093f08c85baaaade3f36bd4d75f0ed02682f973996dc0467109bd60bf",
+    "tools/playground/examples.mjs": "892e84ed2713caf75874d422738f07e5493ad9768ce801cdd6b691f98ca673cb",
+    "tools/playground/index.html": "6d01cf931ec1def8ae9baa6a3a0b1e9339f7f8a546b08a16621f03197b5ce93a",
+    "tools/playground/README.md": "642975817b3266e4c55c16dc3559c40672b4e6d704987e60d5219982e5511659",
+    "package.json": "6422c581d8dc1e0efc635e687953837b9f93a30e9f90a42c73bfbc3955908d0e",
+    "README.md": "58361cd0a90a00f1e808933965a78ef54a04f240c66261ac9c7efb053f8688fe",
+    "docs/temporal-known-offset-arithmetic.md": "f958a67891112654ee3f32530a2669957835e4b8ab98af33c120ec4e297527db",
+    "test/temporal-known-offset-arithmetic.test.js": "99aa3d4a609fa030b95b64ee4242c0b6c221c3c424229dc0f4d92c53151ef4f7",
+    "test/known-offset-arithmetic-target.test.js": "ca9573e84b721aeb2401fd3b8728aaf4e0e2dabf241f8e6556e525e76999f07d",
+    "test/playground.test.js": "654887bbe1d51302de08e3387aa093aaa9c43d4c5240667b97978ffa7d63a6fb",
+    "implementations/python/test_temporal_known_offset_arithmetic.py": "42c0085f642fc3a2038e8094c97255c8a4f6337f1090fbaba4665d84f74ac713",
+    ".github/workflows/temporal-known-offset-arithmetic.yml": "cbc1144e50a5131cdabeaf49db6d325ea0f357c916b83b5a3250a05c9c221eb0"
+  },
+  "report_sha256": {
+    "results/offset-arithmetic-javascript-all-snapshot-0.1.json": "f52d9846b7b88b370c09bb59e08ba4073987f10e21ade0d0a8c58dd07c06d823",
+    "results/offset-arithmetic-javascript-arithmetic-snapshot-0.1.json": "b73af187abecd192574cbacc350cfd5a37ae5b8520cfac2de112bdaa6b49da59",
+    "results/offset-arithmetic-javascript-all-next-0.2.json": "2cdfa9acbb178677ff20a47b8b14b66e41db1f2375538e1a998c3c6559fdfee8",
+    "results/offset-arithmetic-javascript-snapshot-0.1-capacity.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "results/offset-arithmetic-adoption-javascript-civil-date.json": "b8667d49d7fa915f11be70e18702beaeae60c0c0358bfaffddada12082b1715c",
+    "results/offset-arithmetic-adoption-javascript-datetime.json": "1ef772c3894d36191d86080d67677dff253aa5407481731232e7887ac86b37f3",
+    "results/offset-arithmetic-adoption-javascript-clock.json": "53c0bb29bd3bbd66c1221365f592c17b1c2e7f92af63936a6dd623c47f4d6735",
+    "results/offset-arithmetic-adoption-javascript-anchor.json": "1e062ad66a8ed5f70cc8ddfdd5310ed3e848f1ec5d03110a6315b8c209fa67e6",
+    "results/offset-arithmetic-adoption-javascript-offset.json": "e487fea6b6b129d26b5ff4b7664738cfb86b13334aca8acf6f77c24c492f01ef",
+    "results/offset-arithmetic-python39-all-snapshot-0.1.json": "87a24d8b24ef4cb2eeeb56d25c863a7e999d2131f68875735b17863801421966",
+    "results/offset-arithmetic-python39-arithmetic-snapshot-0.1.json": "c62ed90f98ecfd5358de1e23baa0a11eb2ec3f4b003bc22e8853bfbb92177f60",
+    "results/offset-arithmetic-python39-all-next-0.2.json": "2a07b841522df2c110cbae2f50ffff72a708c81ed3f9cc87cc953a19c3a20c35",
+    "results/offset-arithmetic-python39-snapshot-0.1-capacity.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "results/offset-arithmetic-adoption-python39-civil-date.json": "e7fac86fc7f327e0df0e7c7c48a2b090b45e3bcccf24722aeb97e1dfa51408bc",
+    "results/offset-arithmetic-adoption-python39-datetime.json": "cd8f339c680c7e25199d7545a87d36359703516be95b2ec07741f850b1e2169e",
+    "results/offset-arithmetic-adoption-python39-clock.json": "590a380ecbde8f8950a7c3485847b9393b0d0caf3bd8372851322ade4b3a38ca",
+    "results/offset-arithmetic-adoption-python39-anchor.json": "aa084ebc2593057fa9140e199af46b22097ce0877ab9c3fac9ca6143049c4af7",
+    "results/offset-arithmetic-adoption-python39-offset.json": "d47f87b2300c2806fa586063a800b47edbd0a6b6acfa4669f22d47ff20049bc9",
+    "results/offset-arithmetic-python314-all-snapshot-0.1.json": "87a24d8b24ef4cb2eeeb56d25c863a7e999d2131f68875735b17863801421966",
+    "results/offset-arithmetic-python314-arithmetic-snapshot-0.1.json": "c62ed90f98ecfd5358de1e23baa0a11eb2ec3f4b003bc22e8853bfbb92177f60",
+    "results/offset-arithmetic-python314-all-next-0.2.json": "2a07b841522df2c110cbae2f50ffff72a708c81ed3f9cc87cc953a19c3a20c35",
+    "results/offset-arithmetic-python314-snapshot-0.1-capacity.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "results/offset-arithmetic-adoption-python314-civil-date.json": "e7fac86fc7f327e0df0e7c7c48a2b090b45e3bcccf24722aeb97e1dfa51408bc",
+    "results/offset-arithmetic-adoption-python314-datetime.json": "cd8f339c680c7e25199d7545a87d36359703516be95b2ec07741f850b1e2169e",
+    "results/offset-arithmetic-adoption-python314-clock.json": "590a380ecbde8f8950a7c3485847b9393b0d0caf3bd8372851322ade4b3a38ca",
+    "results/offset-arithmetic-adoption-python314-anchor.json": "aa084ebc2593057fa9140e199af46b22097ce0877ab9c3fac9ca6143049c4af7",
+    "results/offset-arithmetic-adoption-python314-offset.json": "d47f87b2300c2806fa586063a800b47edbd0a6b6acfa4669f22d47ff20049bc9"
+  },
+  "verification_limits": [
+    "Source snapshot adoption only. Engines, adapters, profiles, logical schemas, native ingress and all 13 default limits retain reviewed bytes; driver defaults, command aliases, CI, documentation and the playground contract label change. No package release or deployment.",
+    "Each genuine frozen all/arithmetic and mutable-next provider execution covers 303 operation cases, 4 actual-result chains and 1 non-vacuous law group: 328 calls/412 assertions including 64 arithmetic-law assertions. Raw semantic_execution, provider_execution_verified and stable_conformance_claim remain false; source-bound author qualification is separate.",
+    "29 native-default threshold probes per provider isolate 13 dimensions with recorded companion limits. Capacity evidence is separate from semantic conformance; no Cartesian-product, arbitrary caller-object, OS process/heap/disk/framing/browser/whole-chain guarantee.",
+    "Fresh local Node 24.22.2 and Python 3.9.6/3.14.3 runs; hosted Node 20/Python 3.9 and Node 24/Python 3.14 evidence is reported separately after execution.",
+    "All five predecessor frozen temporal combined suites re-executed in all three runtimes against unchanged engines. Shared package/UI/document fingerprints refresh only; historical mutable working records/reports retain their original bytes.",
+    "Retained reports normalize only executable/cwd paths. Exact artifact/helper hashes, values, limits, flags and counters are preserved. The playground label identifies the selected contract rather than qualifying every UI request.",
+    "Independent runtime and owning snapshot QA are historical facts at their recorded heads. This adoption is author-verified; independent adoption review, SANSA integration, timezone/WTC authority and physical elapsed-time semantics remain separate.",
+    "The malformed-native scalar/byte diagnostic ambiguity retained by implementation QA is not resolved by this metadata-only adoption; no broader native diagnostic guarantee is asserted."
+  ],
+  "commands": {
+    "frozen": "npm run cts:known-offset-arithmetic; npm run cts:known-offset-arithmetic:python",
+    "next": "npm run cts:known-offset-arithmetic:next; npm run cts:known-offset-arithmetic:python:next",
+    "selection": "Driver --cts-root/--specs-root used for exact merged checkouts; --capability-set all and arithmetic executed separately. Python providers and runners use explicit 3.9.6/3.14.3 interpreters.",
+    "report_normalization": "Only executable/cwd paths are normalized; every raw report flag, count, hash, limit and failure is preserved."
+  },
+  "author_checks": {
+    "javascript_product_tests": 185,
+    "python_product_tests_per_version": 67,
+    "pinned_arithmetic_runner_tests_per_version": 51,
+    "python_versions": [
+      "3.9.6",
+      "3.14.3"
+    ],
+    "frozen_provider_runs": 6,
+    "mutable_provider_runs": 3,
+    "calls_per_arithmetic_run": 328,
+    "assertions_per_arithmetic_run": 412,
+    "arithmetic_law_assertions_per_run": 64,
+    "capacity_probes_per_runtime": 29,
+    "capacity_dimensions": 13,
+    "predecessor_frozen_runs": 15,
+    "result": "passed",
+    "scope": "Author verification of this adoption; hosted checks and independent adoption QA remain separate."
+  }
+}

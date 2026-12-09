@@ -330,7 +330,7 @@ Required CI pins the owning specification and CTS on Node 20/Python 3.9 and
 Node 24/Python 3.14; a separate advisory next job cannot replace frozen failures.
 This adoption changes no runtime semantics or profile defaults and publishes no package.
 
-## Known-offset coordinate arithmetic
+## Known-offset coordinate arithmetic — snapshot 0.1
 
 The [coordinate arithmetic API](docs/temporal-known-offset-arithmetic.md) adds
 `@altopelago/aeonic/temporal-known-offset-arithmetic` and an independent Python
@@ -342,6 +342,10 @@ physical elapsed-time assertion is implicit.
 
 The local playground's **Offset arithmetic** lane supports both providers,
 returned-value shifts, numerical continuation and separate explicit conversion.
-`npm run cts:known-offset-arithmetic` and `:python` select the new mutable target;
-source execution and native-capacity evidence remain distinct from a future
-snapshot or independent implementation qualification.
+`npm run cts:known-offset-arithmetic` and `:python` select frozen snapshot 0.1.
+The corresponding `:next` commands explicitly select mutable 0.2 as advisory.
+[Snapshot evidence](conformance/known-offset-arithmetic-claims.json) binds genuine
+complete executions to exact source/CTS fingerprints, separately from native
+capacity and raw protocol reports. Required CI pins the merged owning commits;
+next cannot replace a frozen failure. Engines, public APIs and limits retain their
+reviewed bytes. The package remains private and unpublished.

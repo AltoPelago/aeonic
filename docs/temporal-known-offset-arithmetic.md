@@ -3,9 +3,10 @@
 The explicitly selected profile is
 `aeonic.operations.temporal.known-offset-arithmetic.v1`. One complete capability,
 `Aeonic.Operations.Temporal.KnownOffset.Arithmetic`, provides `shiftClock` and
-`difference`. Its owning source/schema and mutable CTS are merged; this implementation
-prepares working evidence, with independent implementation QA and a later snapshot
-still separate. Existing Conversion/Relations keep their own profile and APIs.
+`difference`. It adopts the merged immutable specification/schema and CTS snapshot
+0.1. The unchanged runtime implementation passed independent QA before snapshot
+capture; independent review of this adoption remains separate. Existing
+Conversion/Relations keep their own profile and APIs.
 
 ```js
 import { evaluateKnownOffsetArithmetic } from '@altopelago/aeonic/temporal-known-offset-arithmetic';
@@ -114,12 +115,18 @@ configuration, outside logical operand admission.
 
 ## CTS and playground
 
-`npm run cts:known-offset-arithmetic` and its `:python` counterpart select mutable
-next. The driver accepts `--cts-root`, `--specs-root` and forwarded runner arguments;
+`npm run cts:known-offset-arithmetic` and its `:python` counterpart select frozen
+snapshot 0.1. Explicit `:next` commands select independently mutable 0.2. The driver
+accepts `--next`, `--cts-root`, `--specs-root` and forwarded runner arguments;
 `AEONIC_CTS_ROOT`, `AEONIC_KNOWN_OFFSET_ARITHMETIC_SPECS_ROOT` (or fallback
-`AEONIC_SPECS_ROOT`) select sibling checkouts independently. The manifest's identity
-uses repository snapshot-style naming, while its conformance status remains
-mutable and all stable-claim flags remain false.
+`AEONIC_SPECS_ROOT`) select sibling checkouts independently.
+[Snapshot qualification](../conformance/known-offset-arithmetic-claims.json) binds
+genuine complete frozen executions to source and artifact fingerprints. Raw runner
+reports retain false semantic/provider/stable flags; mutable and capacity evidence
+remain separate. Historical working evidence is preserved without rewriting it.
+Required CI pins the merged owning commits on Node 20/Python 3.9 and Node 24/Python
+3.14. A separate advisory next job cannot replace a frozen failure. This source
+adoption publishes no package and changes no numerical or temporal behavior.
 
 Run `npm run playground` and choose **Offset arithmetic**. Compare JavaScript and
 Python, shift whole sets, subtract singleton coordinates and inspect per-operand

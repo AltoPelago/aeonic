@@ -1,4 +1,4 @@
-"""Locate the mutable known-offset arithmetic CTS; no frozen target is implied."""
+"""Locate frozen known-offset arithmetic CTS by default; mutable next is explicit."""
 import argparse
 import os
 from pathlib import Path
@@ -9,7 +9,9 @@ workspace=repository.parents[1]
 parser=argparse.ArgumentParser(add_help=False,allow_abbrev=False)
 parser.add_argument('--cts-root',type=Path,default=Path(os.environ.get('AEONIC_CTS_ROOT',workspace/'aeonite-org/aeonite-cts')))
 parser.add_argument('--specs-root',type=Path,default=Path(os.environ.get('AEONIC_KNOWN_OFFSET_ARITHMETIC_SPECS_ROOT',os.environ.get('AEONIC_SPECS_ROOT',workspace/'aeonite-org/aeonite-specs'))))
+parser.add_argument('--next',action='store_true')
 selection,forwarded=parser.parse_known_args()
-manifest=selection.cts_root/'cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.next.json'
+target='next' if selection.next else 'snapshot-0.1'
+manifest=selection.cts_root/('cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.'+target+'.json')
 command=[sys.executable,str(selection.cts_root/'runners/run_aeonic_temporal_known_offset_arithmetic.py'),'--manifest',str(manifest),'--specs-root',str(selection.specs_root),'--cwd',str(repository),*forwarded]
 sys.exit(subprocess.call(command))
