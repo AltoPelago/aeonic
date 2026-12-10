@@ -73,7 +73,7 @@
     "scripts/temporal-civil-date-cts-adapter.mjs": "0af7d1f53d5af4643553b15bc4398b36dc2f87d8b45635e010ca33cd2eb096f7",
     "scripts/run-temporal-civil-date-cts.py": "5e685061c9fb3670e78a472c48ee059ee7764419a989e4fd60d11310d1373dd4",
     "scripts/calibrate-temporal-civil-date-capacity.py": "f07262a4520608a693a00837a6118a2b92f58241bdc2135d16db33061f48fa76",
-    "package.json": "6422c581d8dc1e0efc635e687953837b9f93a30e9f90a42c73bfbc3955908d0e"
+    "package.json": "5fca2a38232375768b07f5d6a148f71a4f2188dab6a07bbc7713b185c06b5e70"
   },
   "verification_limits": [
     "Each frozen combined report passes 181 operation cases, two actual-result chains and one law group: 296 SUT executions / 310 assertions. Artifact-only checks, mutable runs and failures cannot establish this claim.",
@@ -127,5 +127,16 @@
     "javascript": "results/offset-arithmetic-javascript-civil-date.json",
     "python39": "results/offset-arithmetic-python39-civil-date.json",
     "python314": "results/offset-arithmetic-python314-civil-date.json"
-  }
+  },
+  "integration_maintenance": [
+    {
+      "date": "2026-12-10",
+      "change": "Add separate exact known-offset materialization API and playground lane",
+      "updated_shared_files": [
+        "package.json"
+      ],
+      "evidence": "known-offset-materialization-working.json",
+      "scope": "Only shared package/UI/document/test fingerprints refreshed. Existing engines, adapters, defaults and owning snapshot pins remain byte-identical. All six frozen temporal combined suites were re-executed on Node 24.22.2 and Python 3.9.6/3.14.3; original qualification and historical reports remain unchanged. Independent QA of the new implementation remains pending."
+    }
+  ]
 }

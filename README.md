@@ -349,3 +349,9 @@ complete executions to exact source/CTS fingerprints, separately from native
 capacity and raw protocol reports. Required CI pins the merged owning commits;
 next cannot replace a frozen failure. Engines, public APIs and limits retain their
 reviewed bytes. The package remains private and unpublished.
+
+Exact [known-offset materialization](docs/temporal-known-offset-materialization.md)
+is available as a separate working profile and playground lane. Choose explicit
+date and clock forms; success returns the canonical literal alongside the complete
+bundle in its current offset frame. Exact extent matching preserves gaps,
+endpoints, origins and histories. Conversion remains a separate operation.

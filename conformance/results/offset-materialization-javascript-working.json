@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "target": "aeonic-temporal-known-offset-materialization-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "semantic_execution": false,
+  "protocol_execution": true,
+  "provider_execution_verified": false,
+  "complete_passing_execution": true,
+  "capabilities": [
+    "materialization"
+  ],
+  "excluded_unclaimed_capability_cases": 0,
+  "selector_combinations": 9,
+  "operation_cases": 248,
+  "chains": 10,
+  "sut_attempts": 268,
+  "sut_executions": 268,
+  "assertions": 268,
+  "manifest_sha256": "be14bbebba1dc57ddd05577eb26ac1b8ef31d3a4f701740b88b5ceca6f1ac867",
+  "runner_sha256": "118a9dc42f8495427c7529505a9753c54361b06a135acb6150133c649d74a4e5",
+  "helper_hashes": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/run_aeonic_temporal_known_offset.py": "cee9aa6588aa5a4866c150be95152c3fb8933713fda296a8b3c0767461f1fae1",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+    "runners/temporal_known_offset_checks.py": "9f9c14ed5ea0ec6cff8528443a42bdfbf2b3ef0eeae7748fdd286fab638ab4ae",
+    "runners/temporal_known_offset_materialization_checks.py": "281a8f572a7c03d7f881124cc7fe09ce709b0044ddcc4d54a615540796cb8dad"
+  },
+  "specification_source_sha256": "96ffff4a51ba73e5a92370b9f14d61fdd46df99ba52446bd4ba4744f0c1bb3de",
+  "specification_schema_sha256": "cd4f75281b9bd3e2850ad4fd86bb2e9a37a1989059005c9207fa8c178c6f73f7",
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 1024,
+    "maxIntermediatePieces": 1024,
+    "maxOutputPieces": 1024,
+    "maxWork": 2048,
+    "maxFractionDigits": 256,
+    "maxResultBytes": 262144,
+    "maxOutputCharacters": 1024
+  },
+  "sut": "node scripts/temporal-known-offset-materialization-cts-adapter.mjs",
+  "cwd": ".",
+  "failures": []
+}

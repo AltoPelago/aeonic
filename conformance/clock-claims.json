@@ -85,14 +85,14 @@
     "scripts/temporal-civil-clock-cts-adapter.mjs": "fd0c968db9c9508e26a7f52023f693023e6b008ea521078770d385f340dbb56d",
     "scripts/run-temporal-civil-clock-cts.py": "43b91ad20ac728b0b0fb4753985a10a3550987c059b3502a31bf44e11bf84924",
     "scripts/calibrate-temporal-civil-clock-capacity.py": "6b2929e7c9c026ad973ef3cebb3a114ecc0121a4f3402a34b83627abf8c5eb0b",
-    "scripts/playground-worker.mjs": "12b570f371c6c1d21cb06dabcea4517dbcb7a164681b5f09ef0593678eef8226",
-    "scripts/playground-evaluator.mjs": "28ae579ac6f3f51ee269ec82992cfab195ca35989e420669b2131a15a806aea4",
-    "scripts/playground.mjs": "c0fb9f2b4b58a90598c4b018b1ab608c4572eb03fc2c1fc01f1fd4bdf6eabcc6",
-    "tools/playground/model.mjs": "9468f9bed9fcbf827242d7019e54ce8ca0ba2fcadd65d9df62331993d7bf622a",
-    "tools/playground/app.mjs": "b762a9f093f08c85baaaade3f36bd4d75f0ed02682f973996dc0467109bd60bf",
-    "tools/playground/examples.mjs": "892e84ed2713caf75874d422738f07e5493ad9768ce801cdd6b691f98ca673cb",
-    "tools/playground/index.html": "6d01cf931ec1def8ae9baa6a3a0b1e9339f7f8a546b08a16621f03197b5ce93a",
-    "package.json": "6422c581d8dc1e0efc635e687953837b9f93a30e9f90a42c73bfbc3955908d0e"
+    "scripts/playground-worker.mjs": "33763bf6e81dbab3253dffe4eb8780cc6fb46773a50b74e1a85bad2fe490fddf",
+    "scripts/playground-evaluator.mjs": "c29318118dc6c2efb75494e4760db57dc6e108a49f5e0028bad83861771d0904",
+    "scripts/playground.mjs": "a67a4ddba2114f91ede92ee02331b49421924e892b975694f9fa29d5c84382f8",
+    "tools/playground/model.mjs": "f8b83669506ddc4a21791d6f5189e5e64d68253006547db2e1316f6e3701e3b1",
+    "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
+    "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
+    "tools/playground/index.html": "1412c74f068f2b8847741efc75409561274ed76b04cd4b199dc16827c9fa1e0b",
+    "package.json": "5fca2a38232375768b07f5d6a148f71a4f2188dab6a07bbc7713b185c06b5e70"
   },
   "verification_limits": [
     "Frozen combined reports pass180 operation cases,2 actual-result chains and1 law group:378 SUT executions/420 assertions. Failed, artifact-only or mutable results cannot establish this claim.",
@@ -170,5 +170,23 @@
     "javascript": "results/offset-arithmetic-javascript-clock.json",
     "python39": "results/offset-arithmetic-python39-clock.json",
     "python314": "results/offset-arithmetic-python314-clock.json"
-  }
+  },
+  "integration_maintenance": [
+    {
+      "date": "2026-12-10",
+      "change": "Add separate exact known-offset materialization API and playground lane",
+      "updated_shared_files": [
+        "scripts/playground-worker.mjs",
+        "scripts/playground-evaluator.mjs",
+        "scripts/playground.mjs",
+        "tools/playground/model.mjs",
+        "tools/playground/app.mjs",
+        "tools/playground/examples.mjs",
+        "tools/playground/index.html",
+        "package.json"
+      ],
+      "evidence": "known-offset-materialization-working.json",
+      "scope": "Only shared package/UI/document/test fingerprints refreshed. Existing engines, adapters, defaults and owning snapshot pins remain byte-identical. All six frozen temporal combined suites were re-executed on Node 24.22.2 and Python 3.9.6/3.14.3; original qualification and historical reports remain unchanged. Independent QA of the new implementation remains pending."
+    }
+  ]
 }
