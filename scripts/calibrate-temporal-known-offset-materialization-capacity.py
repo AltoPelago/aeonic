@@ -25,6 +25,23 @@ def result_model(fraction,frame,origindate,originclock,clamping,approximation):
     value.update(originDateGranularity=origindate,originClockForm=originclock,history=dict(clamping=clamping,approximation=approximation),originalOffset=frame)
     return dict(outcome='value',value=value,literal='2024-03T'+time+frame,metadata=dict(evaluation='exact-for-policy',clamping='not-applied',effectivePolicy=dict(profile=PROFILE,dateGranularity='month',clockForm='second')))
 
+class JsonNumber:
+    """Preserve response number tokens without host float rounding or expansion."""
+    def __init__(self,text):self.text=text
+    def __repr__(self):return 'JsonNumber('+self.text+')'
+
+def stage_equals(value,expected):
+    if type(value) is not JsonNumber or value.text.startswith('-'):return False
+    mantissa,separator,exponent=value.text.lower().partition('e')
+    whole,dot,fraction=mantissa.partition('.')
+    digits=(whole+fraction).lstrip('0');coefficient=digits.rstrip('0')
+    if coefficient!=str(expected):return False
+    required=len(fraction)-(len(digits)-len(coefficient))
+    exponent=exponent if separator else '0';negative=exponent.startswith('-')
+    exponent=exponent.lstrip('+-').lstrip('0') or '0'
+    if negative and exponent!='0':exponent='-'+exponent
+    return exponent==str(required)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--sut',required=True);parser.add_argument('--report',type=Path);args=parser.parse_args();cases=[]
     def run(identity,dimension,logical,expected,companions=None,raw=False,kind='default-threshold',expected_path=None):
@@ -33,13 +50,15 @@ def main():
         env=dict(lane='aeonic-temporal-known-offset-materialization',case_id=identity,fixture={'requestText' if raw else 'request':logical},policy=dict(resourceLimits=limits))
         process=subprocess.run(shlex.split(args.sut),input=compact(env),text=True,capture_output=True,timeout=30)
         if process.returncode:raise AssertionError(identity+': '+process.stderr[:400])
-        output=json.loads(process.stdout);result=output['result'];actual='value' if result['outcome']=='value' else result['reason']+':'+str(result['context']['stage'])
-        assert actual==expected,(identity,actual,expected)
-        assert type(output['ok']) is bool and output['ok']==(actual=='value') and output['warnings']==[]
-        assert output['errors']==([] if actual=='value' else [dict(code=result['reason'],path=None,span=None,phase=None)])
-        if actual!='value':
-            assert result['outcome']=='diagnostic'
-            assert result['context']==dict(stage=int(expected.rsplit(':',1)[1]),path=expected_path)
+        output=json.loads(process.stdout,parse_int=JsonNumber,parse_float=JsonNumber);result=output['result'];is_value=result['outcome']=='value'
+        assert is_value==(expected=='value'),(identity,result,expected)
+        assert type(output['ok']) is bool and output['ok']==is_value and output['warnings']==[]
+        assert output['errors']==([] if is_value else [dict(code=result['reason'],path=None,span=None,phase=None)])
+        if not is_value:
+            reason,stage=expected.rsplit(':',1)
+            assert result['outcome']=='diagnostic' and result['reason']==reason
+            assert set(result['context'])=={'stage','path'}
+            assert stage_equals(result['context']['stage'],int(stage)) and result['context']['path']==expected_path
             assert set(result)-{'message'}=={'outcome','reason','context'}
             if 'message' in result:
                 assert isinstance(result['message'],str) and all(not 0xD800<=ord(c)<=0xDFFF for c in result['message'])

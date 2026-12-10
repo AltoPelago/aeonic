@@ -62,6 +62,8 @@ test('capacity calibration admits optional scalar diagnostic messages and keeps 
     const adapter = readFileSync('scripts/temporal-known-offset-materialization-cts-adapter.mjs', 'utf8')
       .replace("'../src/temporal-known-offset-materialization.js'", JSON.stringify(new URL('../src/temporal-known-offset-materialization.js', import.meta.url).href))
       .replace("'../src/rational-json.js'", JSON.stringify(new URL('../src/rational-json.js', import.meta.url).href));
+    const stageEncoding = expression => `const write = process.stdout.write.bind(process.stdout);
+      process.stdout.write = data => write(data.replace(/"stage":([1-7])(?=[,}])/g, (_, n) => '"stage":' + (${expression})));`;
     const variants = [
       ['message', 'result.message = ' + JSON.stringify('Capacity guard\n💬') + ';', 0],
       ['empty-message', 'result.message = "";', 0],
@@ -75,6 +77,17 @@ test('capacity calibration admits optional scalar diagnostic messages and keeps 
       ['wrong-context-path', 'result.context.path = "/wrong";', 1],
       ['string-context-stage', 'result.context.stage = String(result.context.stage);', 1],
       ['numeric-protocol-ok', '', 1, "const ok = result.outcome === 'value' ? true : 0;"],
+      ['decimal-stage', stageEncoding("n + '.0'"), 0],
+      ['exponent-stage', stageEncoding("n + 'e0'"), 0],
+      ['scaled-stage', stageEncoding("n + '0e-1'"), 0],
+      ['zero-exponent-stage', stageEncoding("n + '.000e+0000'"), 0],
+      ['fractional-scale-stage', stageEncoding("'0.' + n + 'e1'"), 0],
+      ['long-zero-exponent-stage', stageEncoding("n + 'e+' + '0'.repeat(4096)"), 0],
+      ['non-integral-stage', stageEncoding("n + '.0000000000000001'"), 1],
+      ['boolean-stage', 'result.context.stage = true;', 1],
+      ['null-stage', 'result.context.stage = null;', 1],
+      ['huge-stage', stageEncoding("n + 'e1000000'"), 1],
+      ['object-stage', 'result.context.stage = { text: String(result.context.stage) };', 1],
     ];
     for (const [name, mutation, expected, customOk] of variants) {
       const path = join(folder, name + '.mjs');

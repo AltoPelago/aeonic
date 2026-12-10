@@ -246,7 +246,7 @@
       "request_sha256": "7cac83d3a135032e230951e123f80501b68a3f4356c58067c40129dad82ed0b1"
     }
   ],
-  "calibrator_sha256": "0835b760747ccd5fdd73562841f4c26f50b32a527c9b1ef04c9ed0e559482bec",
+  "calibrator_sha256": "340e936df9641d3909ea36fbceb9363f791b3a84b4b1da4a532619c9bc906501",
   "limits": [
     "Independent per-dimension guard probes; companion limits are recorded. No combined-capacity, native heap, transport, process, disk or chain-budget guarantee.",
     "Intermediate/output default 1024 cannot be reached by an exactly materializable form (maximum 366). Selected 365/366 guards are tested separately."
