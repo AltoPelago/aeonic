@@ -12,7 +12,7 @@ import { parseOutputPolicyText } from '../scripts/playground-output-policy.mjs';
 
 const python = process.env.PYTHON || 'python3';
 const third = EXAMPLES.find(item => item.id === 'one-third');
-const expectedDiagnostics = { 'offset-arithmetic-nonsingleton': 'incompatible_operand', 'offset-arithmetic-domain': 'unrepresentable_result', 'offset-unknown': 'unsupported_domain', 'offset-context': 'unsupported_domain', 'offset-domain': 'unrepresentable_result', 'anchor-period-rejected': 'incompatible_operand', 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
+const expectedDiagnostics = { 'offset-materialize-mismatch': 'unrepresentable_result', 'offset-arithmetic-nonsingleton': 'incompatible_operand', 'offset-arithmetic-domain': 'unrepresentable_result', 'offset-unknown': 'unsupported_domain', 'offset-context': 'unsupported_domain', 'offset-domain': 'unrepresentable_result', 'anchor-period-rejected': 'incompatible_operand', 'mixed-domains': 'incompatible_comparison', 'integer-rejection': 'unrepresentable_result',
   'workspace-guard': 'resource_limit', 'division-zero': 'division_by_zero', 'rational-output': 'unrepresentable_result', 'date-partial-output': 'unrepresentable_result', 'datetime-partial-output': 'unrepresentable_result', 'clock-output-carry': 'unrepresentable_result' };
 
 test('all playground examples execute real JavaScript and Python APIs consistently', async () => {
@@ -488,4 +488,24 @@ test('offset arithmetic descriptions follow current inputs and real HTTP dispatc
   assert.equal(response.status, 200); const data = await response.json();
   assert.deepEqual(data.runs[0].result, data.runs[1].result); assert.equal(data.runs[0].result.value.temporal.offset, '+01:00');
   assert.equal((await post(base, { lane: 'offsetArithmetic', runtime: 'both', requestText: JSON.stringify(q), outputPolicyText: '{"family":"decimal"}' })).status, 400);
+});
+
+test('offset materialization uses exact bundles on both HTTP providers and preserves them for continuations', async t => {
+  const base = await serverFor(t, { python });
+  const example = EXAMPLES.find(e => e.id === 'offset-materialize-fraction');
+  const response = await post(base, { lane: 'offsetMaterialization', runtime: 'both', requestText: JSON.stringify(example.request) });
+  assert.equal(response.status, 200);
+  const runs = (await response.json()).runs, saved = reusableValue(runs, 'offsetMaterialization');
+  assert.equal(runs[0].result.literal, '2024-03-01T09:30:00.1+00:00');
+  assert.equal(saved.originalOffset, '+00:00'); assert.equal(saved.history.approximation, 'approximation-declared');
+  const fields = { operation: 'materialize', left: fieldsForOperand(saved), granularity: 'day', clockForm: 'second' };
+  const compact = composerRequestText('offsetMaterialization', fields);
+  assert.deepEqual(JSON.parse(compact).input.value, saved);
+  assert.equal(compact.includes('\n'), false);
+  assert.match(describeRequest('offsetMaterialization', JSON.parse(compact)), /day date and second clock/);
+  const oversizedHidden = { ...fields, destinationOffset: 'x'.repeat(262145), family: 'x'.repeat(262145), right: { value: 'x'.repeat(262145) } };
+  assert.equal(composerRequestText('offsetMaterialization', oversizedHidden), compact);
+  const next = await post(base, { lane: 'offsetMaterialization', runtime: 'both', requestText: compact });
+  assert.deepEqual((await next.json()).runs.map(r => r.result), runs.map(r => r.result));
+  assert.equal((await post(base, { lane: 'offsetMaterialization', runtime: 'both', requestText: compact, outputPolicyText: '{}' })).status, 400);
 });

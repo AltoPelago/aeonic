@@ -1,0 +1,165 @@
+{
+  "verified_on": "2026-12-10",
+  "target": "aeonic-temporal-known-offset-materialization-cts-v1-snapshot-0.1",
+  "target_status": "mutable-working",
+  "stable_conformance_claim": false,
+  "profile": "aeonic.operations.temporal.known-offset-materialization.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.KnownOffset.Materialization"
+  ],
+  "implementation_base_commit": "3430a915f904f8ce823c4940b14fb5f970962059",
+  "specification_commit": "23a02f832a40b7dbc5755d63efe81317bb19bdfe",
+  "specification_checkout_commit": "0220b8c363bf56d4083bc5d5fe1493c252170183",
+  "cts_commit": "02ab9e9de8b885faf28a49fc16105f180ad4adcc",
+  "artifact_sha256": {
+    "manifest_sha256": "be14bbebba1dc57ddd05577eb26ac1b8ef31d3a4f701740b88b5ceca6f1ac867",
+    "runner_sha256": "118a9dc42f8495427c7529505a9753c54361b06a135acb6150133c649d74a4e5",
+    "specification_source_sha256": "96ffff4a51ba73e5a92370b9f14d61fdd46df99ba52446bd4ba4744f0c1bb3de",
+    "specification_schema_sha256": "cd4f75281b9bd3e2850ad4fd86bb2e9a37a1989059005c9207fa8c178c6f73f7"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/run_aeonic_temporal_known_offset.py": "cee9aa6588aa5a4866c150be95152c3fb8933713fda296a8b3c0767461f1fae1",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+    "runners/temporal_known_offset_checks.py": "9f9c14ed5ea0ec6cff8528443a42bdfbf2b3ef0eeae7748fdd286fab638ab4ae",
+    "runners/temporal_known_offset_materialization_checks.py": "281a8f572a7c03d7f881124cc7fe09ce709b0044ddcc4d54a615540796cb8dad"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 1024,
+    "maxIntermediatePieces": 1024,
+    "maxOutputPieces": 1024,
+    "maxWork": 2048,
+    "maxFractionDigits": 256,
+    "maxResultBytes": 262144,
+    "maxOutputCharacters": 1024
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "verification": "author-executed-current-provider",
+      "report": "results/offset-materialization-javascript-working.json",
+      "capacity_report": "results/offset-materialization-javascript-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-materialization-javascript-civil-date.json",
+        "civil-datetime": "results/offset-materialization-javascript-civil-datetime.json",
+        "civil-clock": "results/offset-materialization-javascript-civil-clock.json",
+        "civil-anchor": "results/offset-materialization-javascript-civil-anchor.json",
+        "known-offset": "results/offset-materialization-javascript-known-offset.json",
+        "known-offset-arithmetic": "results/offset-materialization-javascript-known-offset-arithmetic.json"
+      }
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "verification": "author-executed-current-provider",
+      "report": "results/offset-materialization-python39-working.json",
+      "capacity_report": "results/offset-materialization-python39-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-materialization-python39-civil-date.json",
+        "civil-datetime": "results/offset-materialization-python39-civil-datetime.json",
+        "civil-clock": "results/offset-materialization-python39-civil-clock.json",
+        "civil-anchor": "results/offset-materialization-python39-civil-anchor.json",
+        "known-offset": "results/offset-materialization-python39-known-offset.json",
+        "known-offset-arithmetic": "results/offset-materialization-python39-known-offset-arithmetic.json"
+      }
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "verification": "author-executed-current-provider",
+      "report": "results/offset-materialization-python314-working.json",
+      "capacity_report": "results/offset-materialization-python314-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-materialization-python314-civil-date.json",
+        "civil-datetime": "results/offset-materialization-python314-civil-datetime.json",
+        "civil-clock": "results/offset-materialization-python314-civil-clock.json",
+        "civil-anchor": "results/offset-materialization-python314-civil-anchor.json",
+        "known-offset": "results/offset-materialization-python314-known-offset.json",
+        "known-offset-arithmetic": "results/offset-materialization-python314-known-offset-arithmetic.json"
+      }
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-known-offset-materialization.js": "b9a29519f335c382d3f98afec508c8b01894e104d55dd5e16bbb099c1f8104e3",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/temporal_known_offset_materialization.py": "ef0347820449545b7b5af04b47b97a3f029ba8813baa8be8246337b854b1d076",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/temporal-known-offset-materialization-cts-adapter.mjs": "a704f15c4b2be78856d76e11ff70912204e8a42549212fd67a01a45b7edf7c03",
+    "scripts/run-temporal-known-offset-materialization-cts.py": "7b05af1467630c46aa2dca19efe6b76247cea3655fcfce20c8a79328047d9122",
+    "scripts/calibrate-temporal-known-offset-materialization-capacity.py": "340e936df9641d3909ea36fbceb9363f791b3a84b4b1da4a532619c9bc906501",
+    "scripts/playground-worker.mjs": "33763bf6e81dbab3253dffe4eb8780cc6fb46773a50b74e1a85bad2fe490fddf",
+    "scripts/playground-evaluator.mjs": "c29318118dc6c2efb75494e4760db57dc6e108a49f5e0028bad83861771d0904",
+    "scripts/playground.mjs": "a67a4ddba2114f91ede92ee02331b49421924e892b975694f9fa29d5c84382f8",
+    "tools/playground/model.mjs": "f8b83669506ddc4a21791d6f5189e5e64d68253006547db2e1316f6e3701e3b1",
+    "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
+    "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
+    "tools/playground/index.html": "1412c74f068f2b8847741efc75409561274ed76b04cd4b199dc16827c9fa1e0b",
+    "tools/playground/README.md": "04e9fead7b87783dd12b441729c567bb1b03228096c98aaa24049420ab2e8a95",
+    "package.json": "5fca2a38232375768b07f5d6a148f71a4f2188dab6a07bbc7713b185c06b5e70",
+    "README.md": "ace3edb979031b785da472a5f2dd3fa0dc6668f81f646eea2a8a6355bae8156d",
+    "docs/temporal-known-offset-materialization.md": "0433a08b9441c53ef85ac43c74216d897f1544515a0d7f70968b4c703494891b",
+    "test/temporal-known-offset-materialization.test.js": "304c17ac6fca76342c4342e6ef068ea1ce2e4760d23f65b5ac07f6ce48fdd325",
+    "test/known-offset-materialization-target.test.js": "54b50ed13d6f10c7d64ff2fcbc3d87153657ea97a6f68cbd1f93e9933a30ec8a",
+    "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
+    "implementations/python/test_temporal_known_offset_materialization.py": "9d3945c6ebe4e32db711d063dc70702d4fe0701f7d6767f7be441b01a8f19f85",
+    ".github/workflows/temporal-known-offset-materialization.yml": "6a6188d6792e655337e67e54a34409a3d75fdd4ad1202be0628c996b8cbe4e8c"
+  },
+  "calibrator_sha256": "340e936df9641d3909ea36fbceb9363f791b3a84b4b1da4a532619c9bc906501",
+  "report_sha256": {
+    "results/offset-materialization-javascript-working.json": "3f5e2e35f42d2e8da1b422e2152a9a77ea9f1a7546d72c000771744dad81b99f",
+    "results/offset-materialization-javascript-capacity.json": "f8160ee0f45dd3961c6167970cc7186f99e995590586bde131e6157bd676e1d6",
+    "results/offset-materialization-javascript-civil-date.json": "b8667d49d7fa915f11be70e18702beaeae60c0c0358bfaffddada12082b1715c",
+    "results/offset-materialization-javascript-civil-datetime.json": "1ef772c3894d36191d86080d67677dff253aa5407481731232e7887ac86b37f3",
+    "results/offset-materialization-javascript-civil-clock.json": "53c0bb29bd3bbd66c1221365f592c17b1c2e7f92af63936a6dd623c47f4d6735",
+    "results/offset-materialization-javascript-civil-anchor.json": "1e062ad66a8ed5f70cc8ddfdd5310ed3e848f1ec5d03110a6315b8c209fa67e6",
+    "results/offset-materialization-javascript-known-offset.json": "e487fea6b6b129d26b5ff4b7664738cfb86b13334aca8acf6f77c24c492f01ef",
+    "results/offset-materialization-javascript-known-offset-arithmetic.json": "f52d9846b7b88b370c09bb59e08ba4073987f10e21ade0d0a8c58dd07c06d823",
+    "results/offset-materialization-python39-working.json": "7c974680eb9b017e72b8e7a1a9cfd294265f8675990f82ba706148457cd02573",
+    "results/offset-materialization-python39-capacity.json": "f8160ee0f45dd3961c6167970cc7186f99e995590586bde131e6157bd676e1d6",
+    "results/offset-materialization-python39-civil-date.json": "9f5f9bb420801f920705378249ecfe46cd8d64e408721e52baab4296de64746c",
+    "results/offset-materialization-python39-civil-datetime.json": "62d3b47af72a8a273b1a61c6d827f33720bd0a31915d3b1063934828306fd334",
+    "results/offset-materialization-python39-civil-clock.json": "5aabe9c577302f6916cce4ecbb4314c512ebabde3c4b40162fab775d3a48235a",
+    "results/offset-materialization-python39-civil-anchor.json": "ab048f89840e1d8b21ae87a8c623ea27c1fd5d0585b0e2cdafecfcc3fd444f96",
+    "results/offset-materialization-python39-known-offset.json": "dfceb9d8cad4fbf109cf5360bc6609317640b1e993977c1356a844deeea624e3",
+    "results/offset-materialization-python39-known-offset-arithmetic.json": "396a919cf53b8e9157ae310efbae3e1fc6368d8c04486f3823c25dc279c523f3",
+    "results/offset-materialization-python314-working.json": "7c974680eb9b017e72b8e7a1a9cfd294265f8675990f82ba706148457cd02573",
+    "results/offset-materialization-python314-capacity.json": "f8160ee0f45dd3961c6167970cc7186f99e995590586bde131e6157bd676e1d6",
+    "results/offset-materialization-python314-civil-date.json": "9f5f9bb420801f920705378249ecfe46cd8d64e408721e52baab4296de64746c",
+    "results/offset-materialization-python314-civil-datetime.json": "62d3b47af72a8a273b1a61c6d827f33720bd0a31915d3b1063934828306fd334",
+    "results/offset-materialization-python314-civil-clock.json": "5aabe9c577302f6916cce4ecbb4314c512ebabde3c4b40162fab775d3a48235a",
+    "results/offset-materialization-python314-civil-anchor.json": "ab048f89840e1d8b21ae87a8c623ea27c1fd5d0585b0e2cdafecfcc3fd444f96",
+    "results/offset-materialization-python314-known-offset.json": "dfceb9d8cad4fbf109cf5360bc6609317640b1e993977c1356a844deeea624e3",
+    "results/offset-materialization-python314-known-offset-arithmetic.json": "396a919cf53b8e9157ae310efbae3e1fc6368d8c04486f3823c25dc279c523f3"
+  },
+  "verification_limits": [
+    "Merged unpublished contract and mutable target only: 248 operation vectors plus 10 returned-value chains, 268 executions/assertions per actual provider. Raw semantic_execution, provider_execution_verified and stable_conformance_claim flags remain false; genuine author execution is recorded separately here. Independent implementation QA remains pending.",
+    "22 independent guard controls cover ten dimensions in each provider. Eight default thresholds are reachable; intermediate/output defaults of 1024 are nonbinding for exact forms capped at 366 pieces. Structural maximum and selected 365/366 thresholds are reported separately. Companion limits are recorded; no Cartesian-product, heap, process, transport or whole-chain guarantee.",
+    "Node 24.22.2 and Python 3.9.6/3.14.3 executed locally. Hosted Node20/Python3.9 and Node24/Python3.14 evidence is separate after execution.",
+    "All six predecessor frozen temporal combined suites were re-executed in all three runtimes against byte-identical engines/adapters/defaults. Shared integration fingerprints refresh only; historical working and original qualification reports remain untouched.",
+    "Browser verification used both genuine providers for materialization, separate conversion followed by materialization in the new frame, preservation of original offsets and histories, fractional arithmetic continuation and exact-extent rejection. Controls expose only supported continuations; current descriptions follow inputs/selectors. HTTP/model tests cover compact bundle reuse and hidden controls.",
+    "Report cwd/executable paths are normalized for portability; artifact/helper fingerprints, limits, counters, flags and failures are retained. The specification checkout includes only a separate inventory bookkeeping follow-up beyond the merged owning commit; source and schema bytes match the merged contract exactly."
+  ],
+  "maintenance": [
+    {
+      "date": "2026-12-10",
+      "change": "Capacity checker accepts optional scalar diagnostic wording while preserving closed no-value results; add real-adapter regression for valid/empty/invalid messages and forbidden fields.",
+      "verification": "All22 capacity controls rerun on Node24.22.2 and Python3.9.6/3.14.3. Evaluator/adapter bytes and original complete CTS reports remain unchanged; refreshed only current calibrator/test fingerprints and capacity report digests. Independent fix verification remains separate."
+    },
+    {
+      "date": "2026-12-10",
+      "change": "Capacity checker requires the diagnostic discriminant, closed exact per-control stage/path context and Boolean protocol status; optional scalar message support is retained and malformed outcome/context/protocol mutations are rejected.",
+      "verification": "All22 capacity controls rerun on Node24.22.2 and Python3.9.6/3.14.3. Evaluator/adapter bytes and original complete CTS reports remain unchanged; refreshed only current calibrator/test fingerprints and capacity report digests. Independent fix verification remains separate."
+    },
+    {
+      "date": "2026-12-10",
+      "change": "Preserve response JSON numeric tokens and compare integral diagnostic stages exactly by value without binary rounding or exponent expansion; accept equivalent decimal/exponent spellings while retaining message/framing/type controls.",
+      "verification": "All22 capacity controls rerun on Node24.22.2 and Python3.9.6/3.14.3. Evaluator/adapter bytes and original complete CTS reports remain unchanged; refreshed only current calibrator/test fingerprints and capacity report digests. Independent fix verification remains separate."
+    }
+  ]
+}

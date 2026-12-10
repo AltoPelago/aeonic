@@ -1,0 +1,72 @@
+name: Exact known-offset materialization conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  working:
+    name: Materialization working target / Node ${{ matrix.node }} / Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - node: '20'
+            python: '3.9'
+          - node: '24'
+            python: '3.14'
+    defaults:
+      run:
+        working-directory: altopelago/aeonic
+    # Merged unpublished contract and mutable CTS; no frozen conformance claim.
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          path: altopelago/aeonic
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 23a02f832a40b7dbc5755d63efe81317bb19bdfe
+          path: aeonite-org/aeonite-specs
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: 02ab9e9de8b885faf28a49fc16105f180ad4adcc
+          path: aeonite-org/aeonite-cts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install shared runner dependencies
+        run: python -m pip install -r ../../aeonite-org/aeonite-cts/runners/requirements-aeonic-operations.txt
+      - name: API and playground regressions
+        run: npm test
+      - name: Python native API regressions
+        run: python -m unittest discover -s implementations/python -p 'test*.py'
+      - name: Mutable runner and assertion regression controls
+        env:
+          AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT: ../../aeonite-org/aeonite-specs
+          AEONIC_KNOWN_OFFSET_ARITHMETIC_SPECS_ROOT: ../../aeonite-org/aeonite-specs
+          AEONIC_KNOWN_OFFSET_SPECS_ROOT: ../../aeonite-org/aeonite-specs
+        run: python -m unittest discover -s ../../aeonite-org/aeonite-cts/runners -p test_aeonic_temporal_known_offset_materialization_runner.py
+      - name: Complete JavaScript Materialization capability
+        run: npm run cts:known-offset-materialization -- --report conformance-ci/offset-materialization-javascript.json
+      - name: Complete Python Materialization capability
+        run: npm run cts:known-offset-materialization:python -- --report conformance-ci/offset-materialization-python.json
+      - name: JavaScript independent guard thresholds
+        run: python scripts/calibrate-temporal-known-offset-materialization-capacity.py --sut 'node scripts/temporal-known-offset-materialization-cts-adapter.mjs' --report conformance-ci/offset-materialization-javascript-defaults.json
+      - name: Python independent guard thresholds
+        run: python scripts/calibrate-temporal-known-offset-materialization-capacity.py --sut 'python implementations/python/temporal_known_offset_materialization.py' --report conformance-ci/offset-materialization-python-defaults.json
+      - name: Frozen known-offset regressions
+        run: |
+          npm run cts:known-offset
+          npm run cts:known-offset:python
