@@ -27,7 +27,7 @@ def result_model(fraction,frame,origindate,originclock,clamping,approximation):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--sut',required=True);parser.add_argument('--report',type=Path);args=parser.parse_args();cases=[]
-    def run(identity,dimension,logical,expected,companions=None,raw=False,kind='default-threshold'):
+    def run(identity,dimension,logical,expected,companions=None,raw=False,kind='default-threshold',expected_path=None):
         limits=companions or {}
         if kind=='default-threshold':assert dimension not in limits
         env=dict(lane='aeonic-temporal-known-offset-materialization',case_id=identity,fixture={'requestText' if raw else 'request':logical},policy=dict(resourceLimits=limits))
@@ -35,9 +35,11 @@ def main():
         if process.returncode:raise AssertionError(identity+': '+process.stderr[:400])
         output=json.loads(process.stdout);result=output['result'];actual='value' if result['outcome']=='value' else result['reason']+':'+str(result['context']['stage'])
         assert actual==expected,(identity,actual,expected)
-        assert output['ok']==(actual=='value') and output['warnings']==[]
+        assert type(output['ok']) is bool and output['ok']==(actual=='value') and output['warnings']==[]
         assert output['errors']==([] if actual=='value' else [dict(code=result['reason'],path=None,span=None,phase=None)])
         if actual!='value':
+            assert result['outcome']=='diagnostic'
+            assert result['context']==dict(stage=int(expected.rsplit(':',1)[1]),path=expected_path)
             assert set(result)-{'message'}=={'outcome','reason','context'}
             if 'message' in result:
                 assert isinstance(result['message'],str) and all(not 0xD800<=ord(c)<=0xDFFF for c in result['message'])
@@ -48,12 +50,12 @@ def main():
     for depth,expected in [(32,'unsupported_domain:5'),(33,'resource_limit:1')]:
         v=0
         for _ in range(depth-4):v=[v]
-        run('depth-'+str(depth),'maxRequestDepth',request(dict(temporal=dict(category='container',payload=v))),expected)
+        run('depth-'+str(depth),'maxRequestDepth',request(dict(temporal=dict(category='container',payload=v))),expected,expected_path='/input/value/temporal/category' if depth==32 else None)
     prefix='2024-03-01T09:30Z&'
-    for n,expected in [(1024,'unsupported_domain:5'),(1025,'resource_limit:4')]:run('temporal-text-'+str(n),'maxTemporalCharacters',request(authored(prefix+'a'*(n-len(prefix)))),expected)
-    for n,expected in [(1024,'unrepresentable_result:7'),(1025,'resource_limit:4')]:run('input-pieces-'+str(n),'maxInputPieces',request(points(n)),expected)
+    for n,expected in [(1024,'unsupported_domain:5'),(1025,'resource_limit:4')]:run('temporal-text-'+str(n),'maxTemporalCharacters',request(authored(prefix+'a'*(n-len(prefix)))),expected,expected_path='/input/value/temporal/category' if n==1024 else '/input/value/temporal/value')
+    for n,expected in [(1024,'unrepresentable_result:7'),(1025,'resource_limit:4')]:run('input-pieces-'+str(n),'maxInputPieces',request(points(n)),expected,expected_path='/input/value/temporal/pieces' if n==1025 else None)
     for n,expected in [(1682,'unrepresentable_result:7'),(1683,'resource_limit:6')]:run('work-'+str(n+366),'maxWork',request(points(n),'year'),expected,dict(maxRequestBytes=262144,maxInputPieces=2048))
-    for n,expected in [(256,'value'),(257,'resource_limit:4')]:run('fraction-'+str(n),'maxFractionDigits',request(authored('2024-03-01T09:30:00.'+'1'*n+'Z')),expected)
+    for n,expected in [(256,'value'),(257,'resource_limit:4')]:run('fraction-'+str(n),'maxFractionDigits',request(authored('2024-03-01T09:30:00.'+'1'*n+'Z')),expected,expected_path='/input/value/temporal/value' if n==257 else None)
     for size,expected in [(1024,'value'),(1025,'resource_limit:7')]:
         n=size-26;v=bundle([dict(kind='point',at='2024-03-01T09:30:00.'+'1'*n)],'+00:00')
         run('literal-characters-'+str(size),'maxOutputCharacters',request(v),expected,dict(maxFractionDigits=2048))

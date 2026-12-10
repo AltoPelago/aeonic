@@ -69,11 +69,19 @@ test('capacity calibration admits optional scalar diagnostic messages and keeps 
       ['non-scalar-message', 'result.message = "\\ud800";', 1],
       ['unknown-field', 'result.extra = true;', 1],
       ['diagnostic-value', 'result.value = null;', 1],
+      ['wrong-outcome', 'result.outcome = "bogus";', 1],
+      ['missing-context-path', 'delete result.context.path;', 1],
+      ['extra-context-field', 'result.context.extra = true;', 1],
+      ['wrong-context-path', 'result.context.path = "/wrong";', 1],
+      ['string-context-stage', 'result.context.stage = String(result.context.stage);', 1],
+      ['numeric-protocol-ok', '', 1, "const ok = result.outcome === 'value' ? true : 0;"],
     ];
-    for (const [name, mutation, expected] of variants) {
+    for (const [name, mutation, expected, customOk] of variants) {
       const path = join(folder, name + '.mjs');
-      writeFileSync(path, adapter.replace("  const ok = result.outcome === 'value';",
-        "  if (result.outcome === 'diagnostic') { " + mutation + " }\n  const ok = result.outcome === 'value';"));
+      let source = adapter.replace("  const ok = result.outcome === 'value';",
+        "  if (result.outcome === 'diagnostic') { " + mutation + " }\n  const ok = result.outcome === 'value';");
+      if (customOk) source = source.replace("const ok = result.outcome === 'value';", customOk);
+      writeFileSync(path, source);
       const result = spawnSync(process.env.PYTHON || 'python3', ['scripts/calibrate-temporal-known-offset-materialization-capacity.py',
         '--sut', JSON.stringify(process.execPath) + ' ' + JSON.stringify(path)], { cwd: repository, encoding: 'utf8', timeout: 30000 });
       assert.equal(result.error, undefined, name); assert.equal(result.signal, null, name);
