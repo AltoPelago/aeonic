@@ -37,7 +37,10 @@ def main():
         assert actual==expected,(identity,actual,expected)
         assert output['ok']==(actual=='value') and output['warnings']==[]
         assert output['errors']==([] if actual=='value' else [dict(code=result['reason'],path=None,span=None,phase=None)])
-        if actual!='value':assert set(result)=={'outcome','reason','context'}
+        if actual!='value':
+            assert set(result)-{'message'}=={'outcome','reason','context'}
+            if 'message' in result:
+                assert isinstance(result['message'],str) and all(not 0xD800<=ord(c)<=0xDFFF for c in result['message'])
         cases.append(dict(id=identity,dimension=dimension,kind=kind,expected=expected,companion_limits=limits,request_sha256=hashlib.sha256((logical if raw else compact(logical)).encode()).hexdigest()))
         return result
     raw=compact(request())

@@ -92,7 +92,7 @@
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
     "scripts/temporal-known-offset-materialization-cts-adapter.mjs": "a704f15c4b2be78856d76e11ff70912204e8a42549212fd67a01a45b7edf7c03",
     "scripts/run-temporal-known-offset-materialization-cts.py": "7b05af1467630c46aa2dca19efe6b76247cea3655fcfce20c8a79328047d9122",
-    "scripts/calibrate-temporal-known-offset-materialization-capacity.py": "8d37d679e25bde800a9f3d6a34d6c29713aa52f1a348ea274c9a2e157cf2162a",
+    "scripts/calibrate-temporal-known-offset-materialization-capacity.py": "fa701b91c3511a87f8c61e0e297ad9cd145b9e0f1354476ac61bba095fd26629",
     "scripts/playground-worker.mjs": "33763bf6e81dbab3253dffe4eb8780cc6fb46773a50b74e1a85bad2fe490fddf",
     "scripts/playground-evaluator.mjs": "c29318118dc6c2efb75494e4760db57dc6e108a49f5e0028bad83861771d0904",
     "scripts/playground.mjs": "a67a4ddba2114f91ede92ee02331b49421924e892b975694f9fa29d5c84382f8",
@@ -105,15 +105,15 @@
     "README.md": "ace3edb979031b785da472a5f2dd3fa0dc6668f81f646eea2a8a6355bae8156d",
     "docs/temporal-known-offset-materialization.md": "0433a08b9441c53ef85ac43c74216d897f1544515a0d7f70968b4c703494891b",
     "test/temporal-known-offset-materialization.test.js": "304c17ac6fca76342c4342e6ef068ea1ce2e4760d23f65b5ac07f6ce48fdd325",
-    "test/known-offset-materialization-target.test.js": "3ad2d10f4ff489f4478b8ae83733d4f1d4411cda0d43c4c860dd10f0aad82292",
+    "test/known-offset-materialization-target.test.js": "911220b18eaa29ba8a3d832a73188066106ef145eb81bf802058164b32a4e6bd",
     "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
     "implementations/python/test_temporal_known_offset_materialization.py": "9d3945c6ebe4e32db711d063dc70702d4fe0701f7d6767f7be441b01a8f19f85",
     ".github/workflows/temporal-known-offset-materialization.yml": "6a6188d6792e655337e67e54a34409a3d75fdd4ad1202be0628c996b8cbe4e8c"
   },
-  "calibrator_sha256": "8d37d679e25bde800a9f3d6a34d6c29713aa52f1a348ea274c9a2e157cf2162a",
+  "calibrator_sha256": "fa701b91c3511a87f8c61e0e297ad9cd145b9e0f1354476ac61bba095fd26629",
   "report_sha256": {
     "results/offset-materialization-javascript-working.json": "3f5e2e35f42d2e8da1b422e2152a9a77ea9f1a7546d72c000771744dad81b99f",
-    "results/offset-materialization-javascript-capacity.json": "0294f3996bffb732e150037de53b4b6615729473f701c40ed57fbf9a38f7386f",
+    "results/offset-materialization-javascript-capacity.json": "80a9bb5cd91711a58d037de66b2cbc9236a7d43a86504812ca5d4291e4cce047",
     "results/offset-materialization-javascript-civil-date.json": "b8667d49d7fa915f11be70e18702beaeae60c0c0358bfaffddada12082b1715c",
     "results/offset-materialization-javascript-civil-datetime.json": "1ef772c3894d36191d86080d67677dff253aa5407481731232e7887ac86b37f3",
     "results/offset-materialization-javascript-civil-clock.json": "53c0bb29bd3bbd66c1221365f592c17b1c2e7f92af63936a6dd623c47f4d6735",
@@ -121,7 +121,7 @@
     "results/offset-materialization-javascript-known-offset.json": "e487fea6b6b129d26b5ff4b7664738cfb86b13334aca8acf6f77c24c492f01ef",
     "results/offset-materialization-javascript-known-offset-arithmetic.json": "f52d9846b7b88b370c09bb59e08ba4073987f10e21ade0d0a8c58dd07c06d823",
     "results/offset-materialization-python39-working.json": "7c974680eb9b017e72b8e7a1a9cfd294265f8675990f82ba706148457cd02573",
-    "results/offset-materialization-python39-capacity.json": "0294f3996bffb732e150037de53b4b6615729473f701c40ed57fbf9a38f7386f",
+    "results/offset-materialization-python39-capacity.json": "80a9bb5cd91711a58d037de66b2cbc9236a7d43a86504812ca5d4291e4cce047",
     "results/offset-materialization-python39-civil-date.json": "9f5f9bb420801f920705378249ecfe46cd8d64e408721e52baab4296de64746c",
     "results/offset-materialization-python39-civil-datetime.json": "62d3b47af72a8a273b1a61c6d827f33720bd0a31915d3b1063934828306fd334",
     "results/offset-materialization-python39-civil-clock.json": "5aabe9c577302f6916cce4ecbb4314c512ebabde3c4b40162fab775d3a48235a",
@@ -129,7 +129,7 @@
     "results/offset-materialization-python39-known-offset.json": "dfceb9d8cad4fbf109cf5360bc6609317640b1e993977c1356a844deeea624e3",
     "results/offset-materialization-python39-known-offset-arithmetic.json": "396a919cf53b8e9157ae310efbae3e1fc6368d8c04486f3823c25dc279c523f3",
     "results/offset-materialization-python314-working.json": "7c974680eb9b017e72b8e7a1a9cfd294265f8675990f82ba706148457cd02573",
-    "results/offset-materialization-python314-capacity.json": "0294f3996bffb732e150037de53b4b6615729473f701c40ed57fbf9a38f7386f",
+    "results/offset-materialization-python314-capacity.json": "80a9bb5cd91711a58d037de66b2cbc9236a7d43a86504812ca5d4291e4cce047",
     "results/offset-materialization-python314-civil-date.json": "9f5f9bb420801f920705378249ecfe46cd8d64e408721e52baab4296de64746c",
     "results/offset-materialization-python314-civil-datetime.json": "62d3b47af72a8a273b1a61c6d827f33720bd0a31915d3b1063934828306fd334",
     "results/offset-materialization-python314-civil-clock.json": "5aabe9c577302f6916cce4ecbb4314c512ebabde3c4b40162fab775d3a48235a",
@@ -144,5 +144,12 @@
     "All six predecessor frozen temporal combined suites were re-executed in all three runtimes against byte-identical engines/adapters/defaults. Shared integration fingerprints refresh only; historical working and original qualification reports remain untouched.",
     "Browser verification used both genuine providers for materialization, separate conversion followed by materialization in the new frame, preservation of original offsets and histories, fractional arithmetic continuation and exact-extent rejection. Controls expose only supported continuations; current descriptions follow inputs/selectors. HTTP/model tests cover compact bundle reuse and hidden controls.",
     "Report cwd/executable paths are normalized for portability; artifact/helper fingerprints, limits, counters, flags and failures are retained. The specification checkout includes only a separate inventory bookkeeping follow-up beyond the merged owning commit; source and schema bytes match the merged contract exactly."
+  ],
+  "maintenance": [
+    {
+      "date": "2026-12-10",
+      "change": "Capacity checker accepts optional scalar diagnostic wording while preserving closed no-value results; add real-adapter regression for valid/empty/invalid messages and forbidden fields.",
+      "verification": "All22 capacity controls rerun on Node24.22.2 and Python3.9.6/3.14.3. Evaluator/adapter bytes and original complete CTS reports remain unchanged; refreshed only current calibrator/test fingerprints and capacity report digests. Independent fix verification remains separate."
+    }
   ]
 }

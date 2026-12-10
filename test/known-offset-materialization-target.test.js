@@ -55,3 +55,30 @@ test('materialization driver defaults to mutable next and forwards explicit root
     assert.equal(explicit.specs_root, 'chosen'); assert.equal(explicit.manifest, 'custom.json'); assert.equal(explicit.cwd, 'provider');
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
+
+test('capacity calibration admits optional scalar diagnostic messages and keeps failure results closed', () => {
+  const repository = resolve('.'), folder = mkdtempSync(join(tmpdir(), 'aeonic-materialization-messages-'));
+  try {
+    const adapter = readFileSync('scripts/temporal-known-offset-materialization-cts-adapter.mjs', 'utf8')
+      .replace("'../src/temporal-known-offset-materialization.js'", JSON.stringify(new URL('../src/temporal-known-offset-materialization.js', import.meta.url).href))
+      .replace("'../src/rational-json.js'", JSON.stringify(new URL('../src/rational-json.js', import.meta.url).href));
+    const variants = [
+      ['message', 'result.message = ' + JSON.stringify('Capacity guard\n💬') + ';', 0],
+      ['empty-message', 'result.message = "";', 0],
+      ['non-string-message', 'result.message = 7;', 1],
+      ['non-scalar-message', 'result.message = "\\ud800";', 1],
+      ['unknown-field', 'result.extra = true;', 1],
+      ['diagnostic-value', 'result.value = null;', 1],
+    ];
+    for (const [name, mutation, expected] of variants) {
+      const path = join(folder, name + '.mjs');
+      writeFileSync(path, adapter.replace("  const ok = result.outcome === 'value';",
+        "  if (result.outcome === 'diagnostic') { " + mutation + " }\n  const ok = result.outcome === 'value';"));
+      const result = spawnSync(process.env.PYTHON || 'python3', ['scripts/calibrate-temporal-known-offset-materialization-capacity.py',
+        '--sut', JSON.stringify(process.execPath) + ' ' + JSON.stringify(path)], { cwd: repository, encoding: 'utf8', timeout: 30000 });
+      assert.equal(result.error, undefined, name); assert.equal(result.signal, null, name);
+      assert.equal(result.status, expected, name + ': ' + result.stderr);
+      if (expected === 0) { const report = JSON.parse(result.stdout); assert.equal(report.status, 'passed'); assert.equal(report.checks, 22); }
+    }
+  } finally { rmSync(folder, { recursive: true, force: true }); }
+});
