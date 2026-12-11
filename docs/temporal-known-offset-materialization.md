@@ -1,10 +1,11 @@
 # Exact known-offset materialization
 
-The explicitly selected working profile
+The explicitly selected snapshot 0.1 profile
 `aeonic.operations.temporal.known-offset-materialization.v1` provides the complete
 `Aeonic.Operations.Temporal.KnownOffset.Materialization` capability. Its sole
 operation is `materialize`. This adopts the merged unpublished specification/schema
-and mutable CTS target; it does not make a frozen conformance claim. Conversion,
+and frozen CTS snapshot 0.1. Source-bound qualification is recorded separately from
+raw runner reports. Conversion,
 Relations and Arithmetic retain their existing profiles and defaults.
 
 ```js
@@ -113,7 +114,7 @@ limits recorded. Exactly representable forms have at most 366 pieces: the defaul
 checks the maximum and selected 365/366 boundaries instead. These are per-dimension
 logical guard checks, not a Cartesian-product, heap, transport or chain guarantee.
 
-Run the owning mutable CTS with explicit roots in managed worktrees:
+Run the owning frozen CTS with explicit roots in managed worktrees:
 
 ```sh
 npm run cts:known-offset-materialization -- --cts-root /path/to/aeonite-cts --specs-root /path/to/aeonite-specs
@@ -121,7 +122,18 @@ npm run cts:known-offset-materialization:python -- --cts-root /path/to/aeonite-c
 python3 scripts/calibrate-temporal-known-offset-materialization-capacity.py --sut 'node scripts/temporal-known-offset-materialization-cts-adapter.mjs'
 ```
 
-The driver defaults to mutable `.next`. Reports keep semantic/provider/stable
-claim flags false; genuine author execution is recorded separately in
-[the working evidence](../conformance/known-offset-materialization-working.json).
-Independent implementation QA and a future immutable snapshot are separate steps.
+The driver defaults to immutable snapshot 0.1. The `:next` command variants or
+`--next` explicitly select independently mutable 0.2. `--cts-root`, `--specs-root`
+and forwarded runner arguments work from any directory; `AEONIC_CTS_ROOT` and
+`AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT` (falling back to `AEONIC_SPECS_ROOT`)
+select checkout roots.
+
+[Snapshot qualification](../conformance/known-offset-materialization-claims.json)
+binds genuine complete provider execution to source and artifact fingerprints.
+Raw reports keep semantic/provider/stable claim flags false. Historical
+[working evidence](../conformance/known-offset-materialization-working.json)
+retains its original identity and bytes. Native capacity remains a separate claim.
+Required CI uses pinned owning commits on Node 20/Python 3.9 and Node 24/Python 3.14;
+a separate advisory next job cannot replace a frozen failure. This adoption changes
+no runtime behavior, public API, profile or limits and publishes no package.
+Independent adoption QA remains a separate review.

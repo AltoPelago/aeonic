@@ -10,13 +10,14 @@ import { LANES } from '../tools/playground/model.mjs';
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 
-test('materialization evidence binds mutable artifacts and actual provider execution without a frozen claim', () => {
+test('historical materialization working evidence preserves its original identity and reports', () => {
   const record = read('conformance/known-offset-materialization-working.json');
   assert.equal(record.target_status, 'mutable-working'); assert.equal(record.stable_conformance_claim, false);
-  assert.equal(record.profile, LANES.offsetMaterialization.profile); assert.equal(LANES.offsetMaterialization.status, 'Working target');
+  assert.equal(record.profile, LANES.offsetMaterialization.profile);
+  assert.equal(sha('conformance/known-offset-materialization-working.json'), 'd5048079975c58bf08fe8eb43c14e3477799900a60d9a30ae62ad2caef9c404c');
   assert.deepEqual(record.resource_limits, defaults);
   assert.deepEqual(record.capabilities, ['Aeonic.Operations.Temporal.KnownOffset.Materialization']);
-  for (const [file, hash] of Object.entries(record.implementation_files_sha256)) assert.equal(sha(file), hash, file);
+  for (const file of ['src/temporal-known-offset-materialization.js', 'implementations/python/temporal_known_offset_materialization.py', 'scripts/temporal-known-offset-materialization-cts-adapter.mjs']) assert.equal(sha(file), record.implementation_files_sha256[file], file);
   for (const [file, hash] of Object.entries(record.report_sha256)) assert.equal(sha('conformance/' + file), hash, file);
   for (const impl of Object.values(record.implementations)) {
     assert.equal(impl.verification, 'author-executed-current-provider');
@@ -38,21 +39,28 @@ test('materialization evidence binds mutable artifacts and actual provider execu
   }
 });
 
-test('materialization driver defaults to mutable next and forwards explicit roots from any cwd', () => {
+test('materialization driver defaults to frozen, selects explicit next and forwards roots and arguments', () => {
   const repository = resolve('.'), folder = mkdtempSync(join(tmpdir(), 'aeonic-materialization-driver-'));
   try {
-    mkdirSync(join(folder, 'runners'));
-    writeFileSync(join(folder, 'runners/run_aeonic_temporal_known_offset_materialization.py'), 'import argparse,json\np=argparse.ArgumentParser()\nfor k in ["manifest","specs-root","cwd","sut","capability-set"]:p.add_argument("--"+k)\nprint(json.dumps(vars(p.parse_args())))\n');
-    const invoke = args => {
-      const result = spawnSync(process.env.PYTHON || 'python3', [join(repository, 'scripts/run-temporal-known-offset-materialization-cts.py'), ...args], { cwd: tmpdir(), encoding: 'utf8', env: { ...process.env, AEONIC_CTS_ROOT: folder, AEONIC_SPECS_ROOT: 'legacy', AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT: 'selected' } });
-      assert.equal(result.status, 0, result.stderr); return JSON.parse(result.stdout);
+    const stub = 'import argparse,json\np=argparse.ArgumentParser()\nfor k in ["manifest","specs-root","cwd","sut","capability-set"]:p.add_argument("--"+k)\nprint(json.dumps(vars(p.parse_args())))\n';
+    for (const name of ['env', 'explicit']) {
+      mkdirSync(join(folder, name, 'runners'), { recursive: true });
+      writeFileSync(join(folder, name, 'runners/run_aeonic_temporal_known_offset_materialization.py'), stub);
+    }
+    const invoke = (args, env = {}) => {
+      const r = spawnSync(process.env.PYTHON || 'python3', [join(repository, 'scripts/run-temporal-known-offset-materialization-cts.py'), ...args], {
+        cwd: tmpdir(), encoding: 'utf8', env: { ...process.env, AEONIC_CTS_ROOT: join(folder, 'env'), AEONIC_SPECS_ROOT: 'legacy', AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT: 'materialization', ...env },
+      });
+      assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout);
     };
     assert.deepEqual(invoke(['--sut', 'adapter --literal "x y"', '--capability-set', 'materialization']), {
-      manifest: join(folder, 'cts/aeonic-temporal-known-offset-materialization/v1/aeonic-temporal-known-offset-materialization-cts.v1.next.json'), specs_root: 'selected', cwd: repository, sut: 'adapter --literal "x y"', capability_set: 'materialization',
+      manifest: join(folder, 'env/cts/aeonic-temporal-known-offset-materialization/v1/aeonic-temporal-known-offset-materialization-cts.v1.snapshot-0.1.json'), specs_root: 'materialization', cwd: repository, sut: 'adapter --literal "x y"', capability_set: 'materialization',
     });
     assert.match(invoke(['--next']).manifest, /\.next\.json$/u);
-    const explicit = invoke(['--cts-root', folder, '--specs-root', 'chosen', '--manifest', 'custom.json', '--cwd', 'provider']);
-    assert.equal(explicit.specs_root, 'chosen'); assert.equal(explicit.manifest, 'custom.json'); assert.equal(explicit.cwd, 'provider');
+    const explicit = invoke(['--cts-root', join(folder, 'explicit'), '--specs-root', 'chosen', '--cwd', 'provider']);
+    assert.match(explicit.manifest, /explicit.*\.snapshot-0\.1\.json$/u); assert.equal(explicit.specs_root, 'chosen'); assert.equal(explicit.cwd, 'provider');
+    assert.equal(invoke([], { AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT: undefined }).specs_root, 'legacy');
+    assert.equal(invoke(['--manifest', 'chosen.json']).manifest, 'chosen.json');
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
@@ -102,4 +110,60 @@ test('capacity calibration admits optional scalar diagnostic messages and keeps 
       if (expected === 0) { const report = JSON.parse(result.stdout); assert.equal(report.status, 'passed'); assert.equal(report.checks, 22); }
     }
   } finally { rmSync(folder, { recursive: true, force: true }); }
+});
+
+test('materialization snapshot qualification binds sources and complete raw reports separately from next and capacity', () => {
+  const record = read('conformance/known-offset-materialization-claims.json');
+  assert.equal(record.target, 'aeonic-temporal-known-offset-materialization-cts-v1-snapshot-0.1');
+  assert.equal(record.specification_snapshot_id, 'aeonic-temporal-known-offset-materialization-specs-v1-snapshot-0.1');
+  assert.equal(record.target_status, 'immutable-local'); assert.equal(record.stable_conformance_claim, true);
+  assert.equal(LANES.offsetMaterialization.status, 'Snapshot 0.1');
+  assert.deepEqual(record.resource_limits, defaults);
+  assert.deepEqual(record.capabilities, ['Aeonic.Operations.Temporal.KnownOffset.Materialization']);
+  for (const [file, hash] of Object.entries(record.implementation_files_sha256)) assert.equal(sha(file), hash, file);
+  for (const [file, hash] of Object.entries(record.report_sha256)) assert.equal(sha('conformance/' + file), hash, file);
+  const report = file => {
+    assert.equal(sha('conformance/' + file), record.report_sha256[file], file);
+    return read('conformance/' + file);
+  };
+  for (const impl of Object.values(record.implementations)) {
+    assert.equal(impl.qualification.basis, 'reviewed-source-and-controlled-provider-execution');
+    assert.equal(impl.qualification.stable_conformance_claim, true);
+    assert.equal(impl.qualification.semantic_execution, true);
+    assert.equal(impl.qualification.source_fingerprints, 'implementation_files_sha256');
+    assert.deepEqual(impl.qualification.report_sha256, Object.fromEntries(Object.values(impl.reports).map(file => [file, record.report_sha256[file]])));
+    for (const [cap, file] of Object.entries(impl.reports)) {
+      assert.ok(['all', 'materialization'].includes(cap));
+      const r = report(file);
+      assert.equal(r.target, record.target); assert.equal(r.target_status, 'immutable-local');
+      assert.equal(r.status, 'passed'); assert.deepEqual(r.failures, []);
+      assert.equal(r.operation_cases, 248); assert.equal(r.chains, 10); assert.equal(r.selector_combinations, 9);
+      assert.equal(r.sut_executions, 268); assert.equal(r.sut_attempts, 268);
+      assert.equal(r.assertions, 268);
+      assert.equal(r.complete_passing_execution, true); assert.equal(r.protocol_execution, true);
+      assert.equal(r.stable_conformance_claim, false); assert.equal(r.semantic_execution, false);
+      assert.equal(r.provider_execution_verified, false); assert.deepEqual(r.capabilities, ['materialization']);
+      for (const [key, hash] of Object.entries(record.artifact_sha256)) assert.equal(r[key], hash, key);
+      assert.deepEqual(r.helper_hashes, record.helper_sha256); assert.deepEqual(r.resource_limits, record.resource_limits);
+    }
+    const next = report(impl.mutable_report);
+    assert.equal(next.status, 'passed'); assert.deepEqual(next.failures, []);
+    assert.equal(next.target, record.mutable_target.target); assert.equal(next.target_status, 'mutable-working');
+    assert.equal(next.stable_conformance_claim, false); assert.equal(next.semantic_execution, false);
+    assert.equal(next.provider_execution_verified, false); assert.equal(next.complete_passing_execution, true);
+    assert.equal(next.sut_executions, 268); assert.equal(next.assertions, 268);
+    for (const [key, hash] of Object.entries(record.mutable_target.artifact_sha256)) assert.equal(next[key], hash, key);
+    assert.deepEqual(next.helper_hashes, record.helper_sha256); assert.deepEqual(next.resource_limits, record.resource_limits);
+    const capacity = report(impl.capacity_report);
+    assert.equal(capacity.status, 'passed'); assert.equal(capacity.stable_conformance_claim, false);
+    assert.equal(capacity.checks, 22); assert.equal(capacity.covered_dimensions.length, 10);
+    assert.deepEqual(capacity.nonbinding_default_dimensions, ['maxIntermediatePieces', 'maxOutputPieces']);
+    assert.equal(capacity.structural_maximum_form_pieces, 366);
+    assert.deepEqual(capacity.defaults, record.resource_limits); assert.equal(capacity.calibrator_sha256, record.calibrator_sha256);
+  }
+  const pkg = read('package.json');
+  for (const name of ['cts:known-offset-materialization', 'cts:known-offset-materialization:python']) {
+    assert.ok(!pkg.scripts[name].includes('--next'));
+    assert.ok(pkg.scripts[name + ':next'].includes('--next'));
+  }
 });

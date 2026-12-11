@@ -67,11 +67,11 @@
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
-    "package.json": "5fca2a38232375768b07f5d6a148f71a4f2188dab6a07bbc7713b185c06b5e70",
+    "package.json": "052ec468ad5325d2dc5d63617d6738413db8813560112351c08e99b2f4c52a9b",
     "scripts/playground-worker.mjs": "33763bf6e81dbab3253dffe4eb8780cc6fb46773a50b74e1a85bad2fe490fddf",
     "scripts/playground-evaluator.mjs": "c29318118dc6c2efb75494e4760db57dc6e108a49f5e0028bad83861771d0904",
     "scripts/playground.mjs": "a67a4ddba2114f91ede92ee02331b49421924e892b975694f9fa29d5c84382f8",
-    "tools/playground/model.mjs": "f8b83669506ddc4a21791d6f5189e5e64d68253006547db2e1316f6e3701e3b1",
+    "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
     "tools/playground/index.html": "1412c74f068f2b8847741efc75409561274ed76b04cd4b199dc16827c9fa1e0b",
@@ -211,6 +211,16 @@
       ],
       "evidence": "known-offset-materialization-working.json",
       "scope": "Only shared package/UI/document/test fingerprints refreshed. Existing engines, adapters, defaults and owning snapshot pins remain byte-identical. All six frozen temporal combined suites were re-executed on Node 24.22.2 and Python 3.9.6/3.14.3; original qualification and historical reports remain unchanged. Independent QA of the new implementation remains pending."
+    },
+    {
+      "verified_on": "2026-12-11",
+      "change": "Adopt frozen exact known-offset materialization snapshot 0.1",
+      "files": [
+        "package.json",
+        "tools/playground/model.mjs"
+      ],
+      "evidence": "known-offset-materialization-claims.json",
+      "scope": "Shared package/UI/document/test fingerprints only; previous engines, adapters, profiles and limits remain unchanged. Six predecessor frozen temporal suites pass in all three local runtimes. Historical qualifications/reports remain separate; independent adoption QA pending."
     }
   ]
 }

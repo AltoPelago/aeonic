@@ -130,11 +130,11 @@
     "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
-    "package.json": "5fca2a38232375768b07f5d6a148f71a4f2188dab6a07bbc7713b185c06b5e70",
+    "package.json": "052ec468ad5325d2dc5d63617d6738413db8813560112351c08e99b2f4c52a9b",
     "scripts/playground-worker.mjs": "33763bf6e81dbab3253dffe4eb8780cc6fb46773a50b74e1a85bad2fe490fddf",
     "scripts/playground-evaluator.mjs": "c29318118dc6c2efb75494e4760db57dc6e108a49f5e0028bad83861771d0904",
     "scripts/playground.mjs": "a67a4ddba2114f91ede92ee02331b49421924e892b975694f9fa29d5c84382f8",
-    "tools/playground/model.mjs": "f8b83669506ddc4a21791d6f5189e5e64d68253006547db2e1316f6e3701e3b1",
+    "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
     "tools/playground/index.html": "1412c74f068f2b8847741efc75409561274ed76b04cd4b199dc16827c9fa1e0b",
@@ -144,8 +144,8 @@
     "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
     ".github/workflows/temporal-known-offset.yml": "3e28f4e14e004b7ddc1a26a032f8f4b11d89fcbcd2552ca04d33b712e177c7d0",
     "docs/temporal-known-offset.md": "01bcd11ef5071fcda32d00ca42327101ca9a18b6ecaeb208a54f24f3cea6102f",
-    "README.md": "ace3edb979031b785da472a5f2dd3fa0dc6668f81f646eea2a8a6355bae8156d",
-    "tools/playground/README.md": "04e9fead7b87783dd12b441729c567bb1b03228096c98aaa24049420ab2e8a95"
+    "README.md": "c2a6a2167cbefd6f104df4759d7bd2db66a27597ba00eef1ed9a81a91a80d8cc",
+    "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
   "artifact_sha256": {
@@ -253,6 +253,18 @@
       ],
       "evidence": "known-offset-materialization-working.json",
       "scope": "Only shared package/UI/document/test fingerprints refreshed. Existing engines, adapters, defaults and owning snapshot pins remain byte-identical. All six frozen temporal combined suites were re-executed on Node 24.22.2 and Python 3.9.6/3.14.3; original qualification and historical reports remain unchanged. Independent QA of the new implementation remains pending."
+    },
+    {
+      "verified_on": "2026-12-11",
+      "change": "Adopt frozen exact known-offset materialization snapshot 0.1",
+      "files": [
+        "package.json",
+        "tools/playground/model.mjs",
+        "README.md",
+        "tools/playground/README.md"
+      ],
+      "evidence": "known-offset-materialization-claims.json",
+      "scope": "Shared package/UI/document/test fingerprints only; previous engines, adapters, profiles and limits remain unchanged. Six predecessor frozen temporal suites pass in all three local runtimes. Historical qualifications/reports remain separate; independent adoption QA pending."
     }
   ]
 }

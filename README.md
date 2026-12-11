@@ -351,7 +351,12 @@ next cannot replace a frozen failure. Engines, public APIs and limits retain the
 reviewed bytes. The package remains private and unpublished.
 
 Exact [known-offset materialization](docs/temporal-known-offset-materialization.md)
-is available as a separate working profile and playground lane. Choose explicit
+adopts frozen snapshot 0.1 as a separate explicit profile and playground lane. Choose explicit
 date and clock forms; success returns the canonical literal alongside the complete
 bundle in its current offset frame. Exact extent matching preserves gaps,
 endpoints, origins and histories. Conversion remains a separate operation.
+
+The default `cts:known-offset-materialization` and `:python` commands select frozen
+0.1; their `:next` variants select mutable 0.2. [Source-bound qualification](conformance/known-offset-materialization-claims.json)
+records genuine provider executions separately from raw protocol and capacity
+reports. Required CI pins the merged owning snapshots; next remains advisory.
