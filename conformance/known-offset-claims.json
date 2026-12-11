@@ -137,7 +137,7 @@
     "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
-    "tools/playground/index.html": "1412c74f068f2b8847741efc75409561274ed76b04cd4b199dc16827c9fa1e0b",
+    "tools/playground/index.html": "0f0ab7462a0d73cc860b0a08acc2a74c2f5cb42bd43ed52a75f9818fbbd57bd3",
     "test/temporal-known-offset.test.js": "c59b90f6a1e05aee23add48ba92bf018dd03b042780762adeec95876eb96ab5a",
     "implementations/python/test_temporal_known_offset.py": "0c59c5757280c5ddd6415edeb50aa85b38e7a2a99d10c3ed65c4548cd288b9b8",
     "test/known-offset-target.test.js": "5cf666e48ed902c2703d14d220a1aea081b9e7da67be326f90536ee3b9f9a9c9",
@@ -261,7 +261,8 @@
         "package.json",
         "tools/playground/model.mjs",
         "README.md",
-        "tools/playground/README.md"
+        "tools/playground/README.md",
+        "tools/playground/index.html"
       ],
       "evidence": "known-offset-materialization-claims.json",
       "scope": "Shared package/UI/document/test fingerprints only; previous engines, adapters, profiles and limits remain unchanged. Six predecessor frozen temporal suites pass in all three local runtimes. Historical qualifications/reports remain separate; independent adoption QA pending."

@@ -74,7 +74,7 @@
     "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
-    "tools/playground/index.html": "1412c74f068f2b8847741efc75409561274ed76b04cd4b199dc16827c9fa1e0b",
+    "tools/playground/index.html": "0f0ab7462a0d73cc860b0a08acc2a74c2f5cb42bd43ed52a75f9818fbbd57bd3",
     "scripts/calibrate-temporal-civil-anchor-capacity.py": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8"
   },
   "calibrator_sha256": "6d26310e97b3a48c6b7fe54d2f4742a9f91eb1059759c7357bbce1e7e0ac0ab8",
@@ -217,7 +217,8 @@
       "change": "Adopt frozen exact known-offset materialization snapshot 0.1",
       "files": [
         "package.json",
-        "tools/playground/model.mjs"
+        "tools/playground/model.mjs",
+        "tools/playground/index.html"
       ],
       "evidence": "known-offset-materialization-claims.json",
       "scope": "Shared package/UI/document/test fingerprints only; previous engines, adapters, profiles and limits remain unchanged. Six predecessor frozen temporal suites pass in all three local runtimes. Historical qualifications/reports remain separate; independent adoption QA pending."
