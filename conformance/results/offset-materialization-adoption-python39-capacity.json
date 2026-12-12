@@ -1,0 +1,254 @@
+{
+  "status": "passed",
+  "stable_conformance_claim": false,
+  "profile": "aeonic.operations.temporal.known-offset-materialization.v1",
+  "defaults": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 1024,
+    "maxIntermediatePieces": 1024,
+    "maxOutputPieces": 1024,
+    "maxWork": 2048,
+    "maxFractionDigits": 256,
+    "maxOutputCharacters": 1024,
+    "maxResultBytes": 262144
+  },
+  "checks": 22,
+  "covered_dimensions": [
+    "maxFractionDigits",
+    "maxInputPieces",
+    "maxIntermediatePieces",
+    "maxOutputCharacters",
+    "maxOutputPieces",
+    "maxRequestBytes",
+    "maxRequestDepth",
+    "maxResultBytes",
+    "maxTemporalCharacters",
+    "maxWork"
+  ],
+  "default_threshold_dimensions": [
+    "maxFractionDigits",
+    "maxInputPieces",
+    "maxOutputCharacters",
+    "maxRequestBytes",
+    "maxRequestDepth",
+    "maxResultBytes",
+    "maxTemporalCharacters",
+    "maxWork"
+  ],
+  "nonbinding_default_dimensions": [
+    "maxIntermediatePieces",
+    "maxOutputPieces"
+  ],
+  "structural_maximum_form_pieces": 366,
+  "cases": [
+    {
+      "id": "request-bytes-65536",
+      "dimension": "maxRequestBytes",
+      "kind": "default-threshold",
+      "expected": "value",
+      "companion_limits": {},
+      "request_sha256": "5a5759f7822bc8781a76ac99d80e208887b234fc0d715beb1be9ff099d1feaad"
+    },
+    {
+      "id": "request-bytes-65537",
+      "dimension": "maxRequestBytes",
+      "kind": "default-threshold",
+      "expected": "resource_limit:1",
+      "companion_limits": {},
+      "request_sha256": "89c48b63809ee34ce43aa1f9f123a56561c84afc91e1d7f9dc1d2416c2e15740"
+    },
+    {
+      "id": "depth-32",
+      "dimension": "maxRequestDepth",
+      "kind": "default-threshold",
+      "expected": "unsupported_domain:5",
+      "companion_limits": {},
+      "request_sha256": "fbd9ca149e10dfde6881858f7bf94bf8c0256e9df0de0395f8ae6924600b65b6"
+    },
+    {
+      "id": "depth-33",
+      "dimension": "maxRequestDepth",
+      "kind": "default-threshold",
+      "expected": "resource_limit:1",
+      "companion_limits": {},
+      "request_sha256": "c205ace26480ddedafc2aae691c82a56db18d227835addf86772cd0e9395ed60"
+    },
+    {
+      "id": "temporal-text-1024",
+      "dimension": "maxTemporalCharacters",
+      "kind": "default-threshold",
+      "expected": "unsupported_domain:5",
+      "companion_limits": {},
+      "request_sha256": "0bed3ecc68f9f743c3e6176b38da908592f469cc5b57ffd76ed4d02e18d50102"
+    },
+    {
+      "id": "temporal-text-1025",
+      "dimension": "maxTemporalCharacters",
+      "kind": "default-threshold",
+      "expected": "resource_limit:4",
+      "companion_limits": {},
+      "request_sha256": "ba7937fef278e829cae2aa1c28b8dcc4271270a05d1ad2f08d9d2263f7a40d87"
+    },
+    {
+      "id": "input-pieces-1024",
+      "dimension": "maxInputPieces",
+      "kind": "default-threshold",
+      "expected": "unrepresentable_result:7",
+      "companion_limits": {},
+      "request_sha256": "6b5240d99617bc4198133458cc3d64c99b6dc3aadbb92c3456eb5f8b56a1cdb3"
+    },
+    {
+      "id": "input-pieces-1025",
+      "dimension": "maxInputPieces",
+      "kind": "default-threshold",
+      "expected": "resource_limit:4",
+      "companion_limits": {},
+      "request_sha256": "a90e470e7030e227d69b5ca3d8bf875852af0ac9eb4c28d955e7062ad7f81622"
+    },
+    {
+      "id": "work-2048",
+      "dimension": "maxWork",
+      "kind": "default-threshold",
+      "expected": "unrepresentable_result:7",
+      "companion_limits": {
+        "maxRequestBytes": 262144,
+        "maxInputPieces": 2048
+      },
+      "request_sha256": "a07b6cbe503a7b0cd05892574bbcf28ac2c696834b49e696614ec1a3f1800c22"
+    },
+    {
+      "id": "work-2049",
+      "dimension": "maxWork",
+      "kind": "default-threshold",
+      "expected": "resource_limit:6",
+      "companion_limits": {
+        "maxRequestBytes": 262144,
+        "maxInputPieces": 2048
+      },
+      "request_sha256": "ba9db0ef547df600eca7e0161ee73ead0338faa0bb92867bcb80d5f2f6746b5a"
+    },
+    {
+      "id": "fraction-256",
+      "dimension": "maxFractionDigits",
+      "kind": "default-threshold",
+      "expected": "value",
+      "companion_limits": {},
+      "request_sha256": "382b24bccd9ad1dc8700a97c6710d12c2229da6383164ddbb06d00b7af31cbbb"
+    },
+    {
+      "id": "fraction-257",
+      "dimension": "maxFractionDigits",
+      "kind": "default-threshold",
+      "expected": "resource_limit:4",
+      "companion_limits": {},
+      "request_sha256": "17d1041616d8664a7944ab9731128090595ec872de8c554bd9b916fb6b580a58"
+    },
+    {
+      "id": "literal-characters-1024",
+      "dimension": "maxOutputCharacters",
+      "kind": "default-threshold",
+      "expected": "value",
+      "companion_limits": {
+        "maxFractionDigits": 2048
+      },
+      "request_sha256": "c3387304083200a758e4821ff3c65e59496bba34accfa66ce9a59fe7bbdaa2bf"
+    },
+    {
+      "id": "literal-characters-1025",
+      "dimension": "maxOutputCharacters",
+      "kind": "default-threshold",
+      "expected": "resource_limit:7",
+      "companion_limits": {
+        "maxFractionDigits": 2048
+      },
+      "request_sha256": "48ecffede94431472ec44843602d5693f1dc2ffd6a75ffc26565ce535afcd22f"
+    },
+    {
+      "id": "result-bytes-262144",
+      "dimension": "maxResultBytes",
+      "kind": "default-threshold",
+      "expected": "value",
+      "companion_limits": {
+        "maxFractionDigits": 16384,
+        "maxTemporalCharacters": 16384,
+        "maxOutputCharacters": 16384
+      },
+      "request_sha256": "ad8e64f4db62622461e4cee242fc144ef8c3e10589bf893b900fe5a276535140"
+    },
+    {
+      "id": "result-bytes-262145",
+      "dimension": "maxResultBytes",
+      "kind": "default-threshold",
+      "expected": "resource_limit:7",
+      "companion_limits": {
+        "maxFractionDigits": 16384,
+        "maxTemporalCharacters": 16384,
+        "maxOutputCharacters": 16384
+      },
+      "request_sha256": "bc6ef50463bfb87175d1c48e0edacaeb5ff24b70652ca5dbe4f39094e144b5a6"
+    },
+    {
+      "id": "maxIntermediatePieces-default-structural-maximum",
+      "dimension": "maxIntermediatePieces",
+      "kind": "structural-maximum-control",
+      "expected": "value",
+      "companion_limits": {},
+      "request_sha256": "7cac83d3a135032e230951e123f80501b68a3f4356c58067c40129dad82ed0b1"
+    },
+    {
+      "id": "maxIntermediatePieces-selected-366",
+      "dimension": "maxIntermediatePieces",
+      "kind": "selected-threshold",
+      "expected": "value",
+      "companion_limits": {
+        "maxIntermediatePieces": 366
+      },
+      "request_sha256": "7cac83d3a135032e230951e123f80501b68a3f4356c58067c40129dad82ed0b1"
+    },
+    {
+      "id": "maxIntermediatePieces-selected-365",
+      "dimension": "maxIntermediatePieces",
+      "kind": "selected-threshold",
+      "expected": "resource_limit:6",
+      "companion_limits": {
+        "maxIntermediatePieces": 365
+      },
+      "request_sha256": "7cac83d3a135032e230951e123f80501b68a3f4356c58067c40129dad82ed0b1"
+    },
+    {
+      "id": "maxOutputPieces-default-structural-maximum",
+      "dimension": "maxOutputPieces",
+      "kind": "structural-maximum-control",
+      "expected": "value",
+      "companion_limits": {},
+      "request_sha256": "7cac83d3a135032e230951e123f80501b68a3f4356c58067c40129dad82ed0b1"
+    },
+    {
+      "id": "maxOutputPieces-selected-366",
+      "dimension": "maxOutputPieces",
+      "kind": "selected-threshold",
+      "expected": "value",
+      "companion_limits": {
+        "maxOutputPieces": 366
+      },
+      "request_sha256": "7cac83d3a135032e230951e123f80501b68a3f4356c58067c40129dad82ed0b1"
+    },
+    {
+      "id": "maxOutputPieces-selected-365",
+      "dimension": "maxOutputPieces",
+      "kind": "selected-threshold",
+      "expected": "resource_limit:7",
+      "companion_limits": {
+        "maxOutputPieces": 365
+      },
+      "request_sha256": "7cac83d3a135032e230951e123f80501b68a3f4356c58067c40129dad82ed0b1"
+    }
+  ],
+  "calibrator_sha256": "340e936df9641d3909ea36fbceb9363f791b3a84b4b1da4a532619c9bc906501",
+  "limits": [
+    "Independent per-dimension guard probes; companion limits are recorded. No combined-capacity, native heap, transport, process, disk or chain-budget guarantee.",
+    "Intermediate/output default 1024 cannot be reached by an exactly materializable form (maximum 366). Selected 365/366 guards are tested separately."
+  ]
+}

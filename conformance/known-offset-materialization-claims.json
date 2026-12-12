@@ -1,0 +1,249 @@
+{
+  "verified_on": "2026-12-11",
+  "target": "aeonic-temporal-known-offset-materialization-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-temporal-known-offset-materialization-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "profile": "aeonic.operations.temporal.known-offset-materialization.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.KnownOffset.Materialization"
+  ],
+  "specification_commit": "52d3394fc189ed5a44d20f40b6591c37bb3bc1d0",
+  "cts_commit": "23b21da019005678479abdd406e6ced2fabef115",
+  "implementation_base_commit": "d806f273c2db56269dcbb778ad55f275bbbead87",
+  "reviewed_runtime_commit": "eae423b7d93a787eb4d5af2669e4b7817f6f31d0",
+  "owning_snapshot_qa": {
+    "scope": "Historical independent review of the owning snapshot and final repair heads; both repairs subsequently merged. This consumer adoption is author-verified; independent adoption QA remains separate."
+  },
+  "artifact_sha256": {
+    "manifest_sha256": "bb47cf3937a18e25477b1db9e054919107f48873459d8643f45cb88c73176707",
+    "runner_sha256": "90f803ca50ca3c31478a7131f36d63572b83cac533440c25057c4eb3939f0033",
+    "specification_source_sha256": "968f3d66cbca318dfd92b6236048d02ea78508346958ce29e658e47bfaea2400",
+    "specification_schema_sha256": "3865c179cc107f26cfa171d3f6c7f83568e04e509f66a573b71133977b341de3"
+  },
+  "helper_sha256": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/run_aeonic_temporal_known_offset.py": "cee9aa6588aa5a4866c150be95152c3fb8933713fda296a8b3c0767461f1fae1",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+    "runners/temporal_known_offset_checks.py": "9f9c14ed5ea0ec6cff8528443a42bdfbf2b3ef0eeae7748fdd286fab638ab4ae",
+    "runners/temporal_known_offset_materialization_checks.py": "281a8f572a7c03d7f881124cc7fe09ce709b0044ddcc4d54a615540796cb8dad"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 1024,
+    "maxIntermediatePieces": 1024,
+    "maxOutputPieces": 1024,
+    "maxWork": 2048,
+    "maxFractionDigits": 256,
+    "maxResultBytes": 262144,
+    "maxOutputCharacters": 1024
+  },
+  "frozen_artifacts": {
+    "binding_schema": "snapshots/0.1/cts-binding.schema.json",
+    "binding_schema_sha256": "a9b40bb4d6249ef60171faa7f3b1f7945ff95fd3bc4334f4717a9c5690ede101",
+    "suites": [
+      {
+        "id": "01-complete-forms",
+        "file": "snapshots/0.1/suites/01-complete-forms.json",
+        "content_sha256": "9ce5ffec1b93fbda453367694458567fc983ff3fc6c3ca7207327d30fd372cc6"
+      },
+      {
+        "id": "02-metadata-frames",
+        "file": "snapshots/0.1/suites/02-metadata-frames.json",
+        "content_sha256": "8705b4a40d430ce1b662197d856371571029b27abefc0e6c95381b98f06afc04"
+      },
+      {
+        "id": "03-operands",
+        "file": "snapshots/0.1/suites/03-operands.json",
+        "content_sha256": "77f63d644591cfdec784916fa06443be23b4015387448c89fd54308900fa3a84"
+      },
+      {
+        "id": "04-policy-precedence",
+        "file": "snapshots/0.1/suites/04-policy-precedence.json",
+        "content_sha256": "74acea91317808ead68c24d318d1b8c397bbf62ec5f030dacd8d3d2ff7f3978a"
+      },
+      {
+        "id": "05-resources-transport",
+        "file": "snapshots/0.1/suites/05-resources-transport.json",
+        "content_sha256": "5b1daef046184d87188d5e1c1857f22c718325e437d0fc36c702ae7b6cdfd510"
+      },
+      {
+        "id": "06-returned-value-chains",
+        "file": "snapshots/0.1/suites/06-returned-value-chains.json",
+        "content_sha256": "f96d7157c8f2628bc73b88ea718451cf7198df53be628357c6a56e533f23ee99"
+      }
+    ]
+  },
+  "mutable_target": {
+    "target": "aeonic-temporal-known-offset-materialization-cts-v1-snapshot-0.2",
+    "artifact_sha256": {
+      "manifest_sha256": "36a278a0368b700eeaa4a6c5fa437299b0b9f3b99943fcbe5b46ccf45c01e8a2",
+      "runner_sha256": "90f803ca50ca3c31478a7131f36d63572b83cac533440c25057c4eb3939f0033",
+      "specification_source_sha256": "6699e2a8105cc179c6c47d823ec11316d738d12d27f32c232b7f286151511de6",
+      "specification_schema_sha256": "9e56d1ceabd152d0cd8bca181bdbe50b61a04408d8ab80cc2b33947d5a343118"
+    }
+  },
+  "calibrator_sha256": "340e936df9641d3909ea36fbceb9363f791b3a84b4b1da4a532619c9bc906501",
+  "implementations": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "reports": {
+        "all": "results/offset-materialization-adoption-javascript-all-snapshot-0.1.json",
+        "materialization": "results/offset-materialization-adoption-javascript-materialization-snapshot-0.1.json"
+      },
+      "mutable_report": "results/offset-materialization-adoption-javascript-all-next-0.2.json",
+      "capacity_report": "results/offset-materialization-adoption-javascript-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-materialization-adoption-javascript-civil-date.json",
+        "civil-datetime": "results/offset-materialization-adoption-javascript-civil-datetime.json",
+        "civil-clock": "results/offset-materialization-adoption-javascript-civil-clock.json",
+        "civil-anchor": "results/offset-materialization-adoption-javascript-civil-anchor.json",
+        "known-offset": "results/offset-materialization-adoption-javascript-known-offset.json",
+        "known-offset-arithmetic": "results/offset-materialization-adoption-javascript-known-offset-arithmetic.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of unchanged reviewed engines through the frozen-default driver. Independent adoption QA remains separate.",
+        "source_fingerprints": "implementation_files_sha256",
+        "report_sha256": {
+          "results/offset-materialization-adoption-javascript-all-snapshot-0.1.json": "c219d87390fa6f70eaf5a49ca66a6e3b1735db3cbe680ed9159e7103c3d67352",
+          "results/offset-materialization-adoption-javascript-materialization-snapshot-0.1.json": "e56005f71acd470dfe0d2c24c97cd31cfb5b0bcfd16a19047d264801b1fdcdb5"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete executions against the recognized frozen target and selected resource limits. Raw protocol, artifact-only, replay, mutable and capacity reports do not establish this qualification."
+      }
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "reports": {
+        "all": "results/offset-materialization-adoption-python39-all-snapshot-0.1.json",
+        "materialization": "results/offset-materialization-adoption-python39-materialization-snapshot-0.1.json"
+      },
+      "mutable_report": "results/offset-materialization-adoption-python39-all-next-0.2.json",
+      "capacity_report": "results/offset-materialization-adoption-python39-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-materialization-adoption-python39-civil-date.json",
+        "civil-datetime": "results/offset-materialization-adoption-python39-civil-datetime.json",
+        "civil-clock": "results/offset-materialization-adoption-python39-civil-clock.json",
+        "civil-anchor": "results/offset-materialization-adoption-python39-civil-anchor.json",
+        "known-offset": "results/offset-materialization-adoption-python39-known-offset.json",
+        "known-offset-arithmetic": "results/offset-materialization-adoption-python39-known-offset-arithmetic.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of unchanged reviewed engines through the frozen-default driver. Independent adoption QA remains separate.",
+        "source_fingerprints": "implementation_files_sha256",
+        "report_sha256": {
+          "results/offset-materialization-adoption-python39-all-snapshot-0.1.json": "0b9e2c1b7d32edbb6e062a97f24ef3d00f29abe2b5ae18cda23209b2f8f2df05",
+          "results/offset-materialization-adoption-python39-materialization-snapshot-0.1.json": "e48d346be05b733ed11275b7ab661807d8dcb7b42c4f970dcb5609c52bf77dd9"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete executions against the recognized frozen target and selected resource limits. Raw protocol, artifact-only, replay, mutable and capacity reports do not establish this qualification."
+      }
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "reports": {
+        "all": "results/offset-materialization-adoption-python314-all-snapshot-0.1.json",
+        "materialization": "results/offset-materialization-adoption-python314-materialization-snapshot-0.1.json"
+      },
+      "mutable_report": "results/offset-materialization-adoption-python314-all-next-0.2.json",
+      "capacity_report": "results/offset-materialization-adoption-python314-capacity.json",
+      "predecessor_reports": {
+        "civil-date": "results/offset-materialization-adoption-python314-civil-date.json",
+        "civil-datetime": "results/offset-materialization-adoption-python314-civil-datetime.json",
+        "civil-clock": "results/offset-materialization-adoption-python314-civil-clock.json",
+        "civil-anchor": "results/offset-materialization-adoption-python314-civil-anchor.json",
+        "known-offset": "results/offset-materialization-adoption-python314-known-offset.json",
+        "known-offset-arithmetic": "results/offset-materialization-adoption-python314-known-offset-arithmetic.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of unchanged reviewed engines through the frozen-default driver. Independent adoption QA remains separate.",
+        "source_fingerprints": "implementation_files_sha256",
+        "report_sha256": {
+          "results/offset-materialization-adoption-python314-all-snapshot-0.1.json": "0b9e2c1b7d32edbb6e062a97f24ef3d00f29abe2b5ae18cda23209b2f8f2df05",
+          "results/offset-materialization-adoption-python314-materialization-snapshot-0.1.json": "e48d346be05b733ed11275b7ab661807d8dcb7b42c4f970dcb5609c52bf77dd9"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete executions against the recognized frozen target and selected resource limits. Raw protocol, artifact-only, replay, mutable and capacity reports do not establish this qualification."
+      }
+    }
+  },
+  "implementation_files_sha256": {
+    "src/temporal-known-offset-materialization.js": "b9a29519f335c382d3f98afec508c8b01894e104d55dd5e16bbb099c1f8104e3",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "implementations/python/temporal_known_offset_materialization.py": "ef0347820449545b7b5af04b47b97a3f029ba8813baa8be8246337b854b1d076",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/temporal-known-offset-materialization-cts-adapter.mjs": "a704f15c4b2be78856d76e11ff70912204e8a42549212fd67a01a45b7edf7c03",
+    "scripts/run-temporal-known-offset-materialization-cts.py": "0d21652e226e3b392aaf7cc64116d720abf55a1bf5d7ef71e43b26f4ca69f54c",
+    "scripts/calibrate-temporal-known-offset-materialization-capacity.py": "340e936df9641d3909ea36fbceb9363f791b3a84b4b1da4a532619c9bc906501",
+    "scripts/playground-worker.mjs": "33763bf6e81dbab3253dffe4eb8780cc6fb46773a50b74e1a85bad2fe490fddf",
+    "scripts/playground-evaluator.mjs": "c29318118dc6c2efb75494e4760db57dc6e108a49f5e0028bad83861771d0904",
+    "scripts/playground.mjs": "a67a4ddba2114f91ede92ee02331b49421924e892b975694f9fa29d5c84382f8",
+    "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
+    "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
+    "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
+    "tools/playground/index.html": "0f0ab7462a0d73cc860b0a08acc2a74c2f5cb42bd43ed52a75f9818fbbd57bd3",
+    "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13",
+    "package.json": "052ec468ad5325d2dc5d63617d6738413db8813560112351c08e99b2f4c52a9b",
+    "README.md": "c2a6a2167cbefd6f104df4759d7bd2db66a27597ba00eef1ed9a81a91a80d8cc",
+    "docs/temporal-known-offset-materialization.md": "f7e856be391197af1031e7f38be01452d588d75cb4eba833351747cf439ef2c0",
+    "test/temporal-known-offset-materialization.test.js": "304c17ac6fca76342c4342e6ef068ea1ce2e4760d23f65b5ac07f6ce48fdd325",
+    "test/known-offset-materialization-target.test.js": "1db83256711663fd849e833f03b8baedff6a7d01d809472675ac987938bf1ae1",
+    "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
+    "implementations/python/test_temporal_known_offset_materialization.py": "9d3945c6ebe4e32db711d063dc70702d4fe0701f7d6767f7be441b01a8f19f85",
+    ".github/workflows/temporal-known-offset-materialization.yml": "e3e05711aa60fdee7c304c3372b8824137ace104b9175e8c747d5650b44e3770"
+  },
+  "report_sha256": {
+    "results/offset-materialization-adoption-javascript-all-snapshot-0.1.json": "c219d87390fa6f70eaf5a49ca66a6e3b1735db3cbe680ed9159e7103c3d67352",
+    "results/offset-materialization-adoption-javascript-materialization-snapshot-0.1.json": "e56005f71acd470dfe0d2c24c97cd31cfb5b0bcfd16a19047d264801b1fdcdb5",
+    "results/offset-materialization-adoption-javascript-all-next-0.2.json": "ca04ea17e471718f02b0d2239c19619851c3bfb77fdd43388e89021653e81381",
+    "results/offset-materialization-adoption-javascript-capacity.json": "f8160ee0f45dd3961c6167970cc7186f99e995590586bde131e6157bd676e1d6",
+    "results/offset-materialization-adoption-javascript-civil-date.json": "b8667d49d7fa915f11be70e18702beaeae60c0c0358bfaffddada12082b1715c",
+    "results/offset-materialization-adoption-javascript-civil-datetime.json": "1ef772c3894d36191d86080d67677dff253aa5407481731232e7887ac86b37f3",
+    "results/offset-materialization-adoption-javascript-civil-clock.json": "53c0bb29bd3bbd66c1221365f592c17b1c2e7f92af63936a6dd623c47f4d6735",
+    "results/offset-materialization-adoption-javascript-civil-anchor.json": "1e062ad66a8ed5f70cc8ddfdd5310ed3e848f1ec5d03110a6315b8c209fa67e6",
+    "results/offset-materialization-adoption-javascript-known-offset.json": "e487fea6b6b129d26b5ff4b7664738cfb86b13334aca8acf6f77c24c492f01ef",
+    "results/offset-materialization-adoption-javascript-known-offset-arithmetic.json": "f52d9846b7b88b370c09bb59e08ba4073987f10e21ade0d0a8c58dd07c06d823",
+    "results/offset-materialization-adoption-python39-all-snapshot-0.1.json": "0b9e2c1b7d32edbb6e062a97f24ef3d00f29abe2b5ae18cda23209b2f8f2df05",
+    "results/offset-materialization-adoption-python39-materialization-snapshot-0.1.json": "e48d346be05b733ed11275b7ab661807d8dcb7b42c4f970dcb5609c52bf77dd9",
+    "results/offset-materialization-adoption-python39-all-next-0.2.json": "4173f29e4c0a5305f757c1f71f4314fd46249d08b3cd2fb15beadafc83c7bf76",
+    "results/offset-materialization-adoption-python39-capacity.json": "f8160ee0f45dd3961c6167970cc7186f99e995590586bde131e6157bd676e1d6",
+    "results/offset-materialization-adoption-python39-civil-date.json": "e7fac86fc7f327e0df0e7c7c48a2b090b45e3bcccf24722aeb97e1dfa51408bc",
+    "results/offset-materialization-adoption-python39-civil-datetime.json": "cd8f339c680c7e25199d7545a87d36359703516be95b2ec07741f850b1e2169e",
+    "results/offset-materialization-adoption-python39-civil-clock.json": "590a380ecbde8f8950a7c3485847b9393b0d0caf3bd8372851322ade4b3a38ca",
+    "results/offset-materialization-adoption-python39-civil-anchor.json": "aa084ebc2593057fa9140e199af46b22097ce0877ab9c3fac9ca6143049c4af7",
+    "results/offset-materialization-adoption-python39-known-offset.json": "d47f87b2300c2806fa586063a800b47edbd0a6b6acfa4669f22d47ff20049bc9",
+    "results/offset-materialization-adoption-python39-known-offset-arithmetic.json": "87a24d8b24ef4cb2eeeb56d25c863a7e999d2131f68875735b17863801421966",
+    "results/offset-materialization-adoption-python314-all-snapshot-0.1.json": "0b9e2c1b7d32edbb6e062a97f24ef3d00f29abe2b5ae18cda23209b2f8f2df05",
+    "results/offset-materialization-adoption-python314-materialization-snapshot-0.1.json": "e48d346be05b733ed11275b7ab661807d8dcb7b42c4f970dcb5609c52bf77dd9",
+    "results/offset-materialization-adoption-python314-all-next-0.2.json": "4173f29e4c0a5305f757c1f71f4314fd46249d08b3cd2fb15beadafc83c7bf76",
+    "results/offset-materialization-adoption-python314-capacity.json": "f8160ee0f45dd3961c6167970cc7186f99e995590586bde131e6157bd676e1d6",
+    "results/offset-materialization-adoption-python314-civil-date.json": "e7fac86fc7f327e0df0e7c7c48a2b090b45e3bcccf24722aeb97e1dfa51408bc",
+    "results/offset-materialization-adoption-python314-civil-datetime.json": "cd8f339c680c7e25199d7545a87d36359703516be95b2ec07741f850b1e2169e",
+    "results/offset-materialization-adoption-python314-civil-clock.json": "590a380ecbde8f8950a7c3485847b9393b0d0caf3bd8372851322ade4b3a38ca",
+    "results/offset-materialization-adoption-python314-civil-anchor.json": "aa084ebc2593057fa9140e199af46b22097ce0877ab9c3fac9ca6143049c4af7",
+    "results/offset-materialization-adoption-python314-known-offset.json": "d47f87b2300c2806fa586063a800b47edbd0a6b6acfa4669f22d47ff20049bc9",
+    "results/offset-materialization-adoption-python314-known-offset-arithmetic.json": "87a24d8b24ef4cb2eeeb56d25c863a7e999d2131f68875735b17863801421966"
+  },
+  "verification_limits": [
+    "Source snapshot adoption only: unchanged runtime engines, adapters, profiles and ten native limits. Driver defaults, command aliases, pinned CI, documentation and playground contract label change. No release or deployment.",
+    "Each genuine frozen all/explicit-materialization and mutable-next execution covers 248 operations and ten actual-result chains, with 268 calls and assertions and nine selector combinations. Raw semantic/provider/stable flags remain false; source-bound qualification is separate.",
+    "22 native capacity checks per provider cover ten dimensions; eight reachable default thresholds use recorded companion limits. Default intermediate/output limits are structurally nonbinding for the maximum 366-piece exact form; selected 365/366 boundaries are checked separately. No Cartesian-product, process/heap/transport/browser/whole-chain guarantee.",
+    "Fresh local Node 24.22.2 and Python 3.9.6/3.14.3 runs; hosted Node 20/Python 3.9 and Node 24/Python 3.14 evidence is reported separately after execution.",
+    "All six predecessor frozen temporal combined suites re-executed in all three runtimes. Historical working record/reports retain original bytes; current shared integration fingerprints refresh separately.",
+    "Retained reports normalize only executable/cwd paths. Artifact/helper hashes, limits, flags and counters are preserved. Historical mutable-at-capture hashes do not track live next evolution.",
+    "Independent implementation and owning snapshot QA are historical at their recorded heads. This adoption is author-verified. Independent adoption QA, SANSA integration, timezone/WTC authority and physical elapsed-time semantics remain separate."
+  ]
+}

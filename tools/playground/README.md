@@ -172,7 +172,7 @@ Its default CTS commands select frozen 0.1; explicit `cts:known-offset-arithmeti
 and `cts:known-offset-arithmetic:python:next` select mutable 0.2. The label identifies
 the adopted contract, not a conformance run of each playground request.
 
-## Offset materialization (working target)
+## Offset materialization (snapshot 0.1)
 
 Choose **Offset materialization** for an exact literal plus the complete framed
 bundle. Date and clock selectors are explicit; changing either updates the current
@@ -182,7 +182,7 @@ retain the bundle for subsequent materialization, conversion and arithmetic.
 The corresponding continuation buttons on offset results keep every piece and
 all metadata, using compact JSON. Offset conversion remains separately selected.
 
-This lane follows the merged unpublished specification and mutable CTS, without a
-frozen claim. Both JavaScript and optional Python use the APIs in
+This lane follows immutable snapshot 0.1. Its label identifies the adopted contract,
+not a qualification of each playground request. Both JavaScript and optional Python use the APIs in
 [the materialization documentation](../../docs/temporal-known-offset-materialization.md).
 The playground's transport, preview and worker limits are separate from API limits.
