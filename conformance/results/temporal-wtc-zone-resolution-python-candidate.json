@@ -2,7 +2,7 @@
   "ctsCommit": "0b923809b1f61b31835a747262655fe489f10ca9",
   "suiteSha256": "ed79588c72904e385d00e0b7602746a539b1284efd9fc34ca55344f1c80e2a69",
   "implementation": "aeonic-python-zoneinfo",
-  "implementationRevision": "e0602d0a3300ff55b22a848bda308cdf267864d2",
+  "implementationRevision": "bf75ea477426b764dbfff3b419cd43fe2ef24a76",
   "dirty": false,
   "authorities": [
     {
