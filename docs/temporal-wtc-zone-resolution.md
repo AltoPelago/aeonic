@@ -1,0 +1,71 @@
+# Working WTC named-zone resolution
+
+This experimental Python resolver maps a civil clock reading to a named time zone using explicitly supplied rules.
+It is explicitly selected. Existing Aeonic temporal operations continue to
+use their own contracts and snapshot identifiers.
+
+## Python operation
+
+Use `implementations/python/temporal_wtc.py`. `resolve_wtc` receives the
+authored literal, a trusted `Authority` with an immutable identity, half-open
+coverage dates, and zone lookup, plus optional `Policies`. For reproducible
+IANA inputs, build the chosen archive with `zic` and supply
+`ZoneInfo.from_file` data. The resolver uses that data and no host timezone
+lookup. Its independent algorithm round-trips both local fold interpretations
+through UTC. It finds the boundary of a verified gap inside the resulting
+UTC bracket.
+
+A result retains the source, intrinsic instant if there is one,
+projection, raw candidate list, offset agreement and effective policies.
+Fractional digits are preserved as text through all nine places. Calling
+`materialize_gap` requires a verified zone gap and the same authority pin.
+`export_wtc` returns the outbound target separately from the retained
+source envelope and accounts for explicitly authorized losses. GP's
+unknown-offset preservation path does not invoke the named-zone operation.
+
+## Shared CTS replay
+
+Use Python 3.9+, Node 20+, and `zic`. Set `CTS_ROOT` to a checkout of
+aeonite-cts at `0b923809b1f61b31835a747262655fe489f10ca9`,
+`AEON_TYPESCRIPT_ROOT` to the built AEON `implementations/typescript`
+directory, and `GP_SCHEMA` to the GP schema from aeonite-specs at
+`f958bd38306d651110553e38ec7d188a54f13b79`.
+
+```sh
+python3 scripts/run-wtc-zone-resolution-cts.py \
+  --cts-root "$CTS_ROOT" --aeon-typescript "$AEON_TYPESCRIPT_ROOT" \
+  --gp-schema "$GP_SCHEMA"
+```
+
+The runner verifies the manifest and authority hashes and emits per-case
+observations for the asserted fields. The AES and AEOS cases use the actual
+AEON TypeScript source/emission and Telex decoding paths, including selected
+GP schema validation. These are shared transport dependencies. The WTC
+mapping and materialization execute in Aeonic Python. The authority-lookup
+count observes the injected provider; the transport APIs receive no such
+callback. Transport fixture failures are reported per case, including
+when another case in the same invocation succeeds.
+
+## Cross-implementation comparison
+
+Pass `--tonics-report "$TONICS_REPORT"` to compare case IDs, verdicts, and
+the pinned authority, schema and transport identities against the Tonics
+runner's JSON. If its successful rows include `observed`, Aeonic also compares
+every CTS-asserted field and required full authority identity against those
+values. A failed peer case still reports its verdict difference. A partial
+capture also reports missing successful observations, while checking the
+observations it has. The comparison records the peer revision, dirty state,
+mode, and how many observed cases were compared.
+
+For the field-level comparison, replay the
+[merged Tonics adapter](https://github.com/AltoPelago/aeon-tonics/tree/e0635550903ea561fa2e8463a99d726665b40318/packages/temporal/reference-resolver)
+on identical inputs. In a disposable Tonics checkout, change the success
+path of `test/wtc-cts.mjs` to store `const observed = run(row)`, pass it to
+the existing `compare(row.expected, observed, row.id)`, and include
+`observed` in the returned success record. This changes report capture only.
+The normal unmodified Tonics run and the capture run should report identical
+case verdicts. The capture checkout is deliberately reported as dirty.
+
+The [candidate comparison report](../conformance/results/temporal-wtc-zone-resolution-python-candidate.json)
+binds the run to an exact Aeonic implementation commit. The result is evidence
+for the shared draft cases only.

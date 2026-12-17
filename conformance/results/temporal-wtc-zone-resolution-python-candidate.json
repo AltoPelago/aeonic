@@ -1,0 +1,1505 @@
+{
+  "ctsCommit": "0b923809b1f61b31835a747262655fe489f10ca9",
+  "suiteSha256": "ed79588c72904e385d00e0b7602746a539b1284efd9fc34ca55344f1c80e2a69",
+  "implementation": "aeonic-python-zoneinfo",
+  "implementationRevision": "bf75ea477426b764dbfff3b419cd43fe2ef24a76",
+  "dirty": false,
+  "authorities": [
+    {
+      "id": "iana:tzdb",
+      "release": "2025b",
+      "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+    },
+    {
+      "id": "iana:tzdb",
+      "release": "2024b",
+      "sha256": "70e754db126a8d0db3d16d6b4cb5f7ec1e04d5f261255e4558a67fe92d39e550"
+    }
+  ],
+  "transport": {
+    "checkoutHead": "7fab4b3d3388e10f2162a7af6ab5fcae8b99aee3",
+    "checkoutDirty": false,
+    "entrypointSha256": {
+      "sdk": "faaba9a1a1c00159c3b0cec8b8132e036aa4f8ef14e0b92921ccff15fb69fdb9",
+      "aeos": "a79f69e0be7230efdce3ee2760e2fc1637afa410123372f9e10f7cea1e3c4db9"
+    },
+    "gpSchemaSha256": "fae69bce4d9a102a3c43ccdbf3a948a7353ae60b46c4b247067c900e63ac583e",
+    "workspaceDist": {
+      "sha256": "86d63179a72788466c7cf98971ab65ceae5b847e1478de50ca4f234d71012290",
+      "files": 148
+    }
+  },
+  "python": "3.14.3",
+  "counts": {
+    "pass": 69,
+    "fail": 0
+  },
+  "results": [
+    {
+      "id": "normal-unqualified",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "normal-matching-offset",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "matching",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        },
+        "intrinsicInstant": "2025-01-15T01:00:00Z",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "normal-explicit-unknown-offset",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "normal-conflict-reject",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "diagnostic": "offset_zone_conflict",
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "normal-conflict-temporal",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "selected": {
+          "instant": "2025-01-15T02:00:00Z",
+          "offset": "+10:00"
+        },
+        "projection": {
+          "local": "2025-01-15T13:00:00",
+          "offset": "+11:00",
+          "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "normal-conflict-reference",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "transformed",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        },
+        "transformation": "replaceIntrinsicInstant",
+        "intrinsicDisposition": "disregardedByReference",
+        "effectiveConflictAuthority": "reference",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "normal-conflict-preserve",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "preserved",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-civil-preserve",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-civil-earlier",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-civil-later",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T16:30:00Z",
+          "offset": "+10:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-civil-reject",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "rejected",
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-unknown-preserve",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "preserved",
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-unknown-earlier",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-unknown-later",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T16:30:00Z",
+          "offset": "+10:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-unknown-reject",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "rejected",
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-matching-first",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "matching",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        },
+        "intrinsicInstant": "2025-04-05T15:30:00Z",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-matching-second",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "matching",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T16:30:00Z",
+          "offset": "+10:00"
+        },
+        "intrinsicInstant": "2025-04-05T16:30:00Z",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-mismatch-even-with-earlier",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-04-05T17:30:00Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gp-default-normal-unknown",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "unresolved",
+        "selected": null,
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "gp-default-overlap-unknown",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "unresolved",
+        "selected": null,
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "gp-default-gap-unknown",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "unresolved",
+        "selected": null,
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "untrusted-document-cannot-select-earlier",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "utc-projects-from-utc-fields",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": null,
+        "offsetAgreement": "notApplicable",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-04-06T02:30:00Z",
+        "selected": {
+          "instant": "2025-04-06T02:30:00Z",
+          "offset": "+00:00"
+        },
+        "projection": {
+          "local": "2025-04-06T12:30:00",
+          "offset": "+10:00",
+          "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-absent",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "intrinsicInstant": null,
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-unknown",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "preserved",
+        "intrinsicInstant": null,
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-before-offset",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-after-offset",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T15:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-unrelated-offset",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T17:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-materialize-reject",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "diagnostic": "zone_gap"
+      }
+    },
+    {
+      "id": "gap-materialize-null",
+      "status": "pass",
+      "observed": {
+        "disposition": "null",
+        "diagnostic": "zone_gap",
+        "nullDatatype": "datetime"
+      }
+    },
+    {
+      "id": "gap-materialize-preserveClaim",
+      "status": "pass",
+      "observed": {
+        "disposition": "preserved",
+        "value": "2025-10-05T02:30:00.25&Australia/Melbourne"
+      }
+    },
+    {
+      "id": "gap-materialize-previousValid",
+      "status": "pass",
+      "observed": {
+        "disposition": "transformed",
+        "value": "2025-10-05T01:59:59.999+10:00&Australia/Melbourne",
+        "effectivePolicy": "previousValid",
+        "losses": [
+          "civilCoordinate"
+        ],
+        "resultAuthority": "2025b",
+        "targetFractionDigits": 3,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-materialize-nextValid",
+      "status": "pass",
+      "observed": {
+        "disposition": "transformed",
+        "value": "2025-10-05T03:00:00.0+11:00&Australia/Melbourne",
+        "effectivePolicy": "nextValid",
+        "losses": [
+          "civilCoordinate"
+        ],
+        "resultAuthority": "2025b",
+        "targetFractionDigits": 1,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "reject-gap-materialization-of-contradicted-leap",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "diagnostic": "confirmed_zone_gap_required",
+        "value": null
+      }
+    },
+    {
+      "id": "reject-gap-materialization-with-different-release",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "diagnostic": "authority_mismatch",
+        "value": null
+      }
+    },
+    {
+      "id": "unconfigured",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "authority_unavailable"
+      }
+    },
+    {
+      "id": "unavailable-release",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "authority_unavailable"
+      }
+    },
+    {
+      "id": "unknown-zone",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "zone_unavailable"
+      }
+    },
+    {
+      "id": "outside-coverage",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "authority_outside_coverage"
+      }
+    },
+    {
+      "id": "alias-retains-authored-zone",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "selected": null,
+        "authoredZone": "Australia/Victoria",
+        "canonicalZone": "Australia/Melbourne",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "equal-offset-does-not-establish-zone-equivalence",
+      "status": "pass",
+      "observed": {
+        "sameOffsetAtSample": true,
+        "equivalent": false,
+        "winterOffsets": [
+          "+10:00",
+          "+10:00"
+        ],
+        "summerOffsets": [
+          "+11:00",
+          "+10:00"
+        ]
+      }
+    },
+    {
+      "id": "real-release-drift-paraguay",
+      "status": "pass",
+      "observed": {
+        "interpretationMismatch": true,
+        "results": [
+          {
+            "release": "2024b",
+            "selected": {
+              "instant": "2025-04-15T16:00:00Z",
+              "offset": "-04:00"
+            }
+          },
+          {
+            "release": "2025b",
+            "selected": {
+              "instant": "2025-04-15T15:00:00Z",
+              "offset": "-03:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "aes-unknown-overlap-round-trip",
+      "status": "pass",
+      "observed": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aes-known-gap-round-trip",
+      "status": "pass",
+      "observed": {
+        "datatype": "wtc",
+        "payload": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aes-utc-zone-round-trip",
+      "status": "pass",
+      "observed": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00Z&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aeos-unknown-overlap-round-trip",
+      "status": "pass",
+      "observed": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aeos-known-gap-round-trip",
+      "status": "pass",
+      "observed": {
+        "datatype": "wtc",
+        "payload": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aeos-utc-zone-round-trip",
+      "status": "pass",
+      "observed": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00Z&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "tonic-drop-offset-refused",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "loss_not_authorized"
+      }
+    },
+    {
+      "id": "tonic-drop-offset-allowed",
+      "status": "pass",
+      "observed": {
+        "disposition": "transformed",
+        "value": "2025-04-06T02:30:00&Australia/Melbourne",
+        "losses": [
+          "authoredOffset"
+        ],
+        "reportedExact": false,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": null,
+          "authoredZone": "Australia/Melbourne",
+          "authority": {
+            "id": "iana:tzdb",
+            "release": "2025b",
+            "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+          }
+        }
+      }
+    },
+    {
+      "id": "tonic-drop-zone-refused",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "loss_not_authorized"
+      }
+    },
+    {
+      "id": "tonic-drop-zone-allowed",
+      "status": "pass",
+      "observed": {
+        "disposition": "transformed",
+        "value": "2025-04-06T02:30:00+11:00",
+        "losses": [
+          "authoredZone"
+        ],
+        "reportedExact": false,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": "+11:00",
+          "authoredZone": null,
+          "authority": {
+            "id": "iana:tzdb",
+            "release": "2025b",
+            "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+          }
+        }
+      }
+    },
+    {
+      "id": "tonic-drop-provenance-refused",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "loss_not_authorized"
+      }
+    },
+    {
+      "id": "tonic-drop-provenance-allowed",
+      "status": "pass",
+      "observed": {
+        "disposition": "transformed",
+        "value": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "losses": [
+          "authorityProvenance"
+        ],
+        "reportedExact": false,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": "+11:00",
+          "authoredZone": "Australia/Melbourne",
+          "authority": null
+        }
+      }
+    },
+    {
+      "id": "tonic-exact-export-original-envelope",
+      "status": "pass",
+      "observed": {
+        "disposition": "preserved",
+        "value": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "losses": [],
+        "reportedExact": true,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": "+11:00",
+          "authoredZone": "Australia/Melbourne",
+          "authority": {
+            "id": "iana:tzdb",
+            "release": "2025b",
+            "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+          }
+        }
+      }
+    },
+    {
+      "id": "tonic-target-cannot-represent-authored-fraction",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "target_precision_loss"
+      }
+    },
+    {
+      "id": "gap-conflict-default-reject-with-gap-override",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-conflict-temporal-with-gap-override",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": {
+          "instant": "2025-10-04T16:30:00.25Z",
+          "offset": "+10:00"
+        },
+        "diagnostic": null,
+        "projection": {
+          "local": "2025-10-05T03:30:00.25",
+          "offset": "+11:00",
+          "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "gap-conflict-reference-with-gap-override",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "null",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": null,
+        "diagnostic": "zone_gap",
+        "nullDatatype": "datetime",
+        "intrinsicDisposition": "disregardedByReference",
+        "effectiveConflictAuthority": "reference",
+        "effectiveGapPolicy": "null",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "overlap-conflict-reference-selects-earlier",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "transformed",
+        "intrinsicInstant": "2025-04-05T17:30:00Z",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        },
+        "diagnostic": null,
+        "transformation": "replaceIntrinsicInstant",
+        "intrinsicDisposition": "disregardedByReference",
+        "effectiveConflictAuthority": "reference",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "historical-authority-offset-retains-seconds",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "1971-01-15T12:44:30Z",
+              "offset": "-00:44:30"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "1971-01-15T12:44:30Z",
+          "offset": "-00:44:30"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "coverage-uses-authored-local-date",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2024-12-31T13:30:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2024-12-31T13:30:00Z",
+          "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "production-refuses-leap-second",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "unsupported_second"
+      }
+    },
+    {
+      "id": "production-refuses-reduced-precision",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "incomplete_civil_fields"
+      }
+    },
+    {
+      "id": "production-refuses-fractional-precision",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "unsupported_fraction_precision"
+      }
+    },
+    {
+      "id": "production-refuses-clock-realization",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "unsupported_clock_realization"
+      }
+    },
+    {
+      "id": "tonic-refuses-subminute-offset-in-minute-target",
+      "status": "pass",
+      "observed": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "target_offset_precision_loss"
+      }
+    },
+    {
+      "id": "coverage-uses-utc-date-for-projection",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": null,
+        "offsetAgreement": "notApplicable",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-12-31T23:30:00Z",
+        "selected": {
+          "instant": "2025-12-31T23:30:00Z",
+          "offset": "+00:00"
+        },
+        "projection": {
+          "local": "2026-01-01T10:30:00",
+          "offset": "+11:00",
+          "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
+      }
+    },
+    {
+      "id": "coverage-refuses-utc-outside-even-if-local-is-inside",
+      "status": "pass",
+      "observed": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": "notApplicable",
+        "disposition": "unresolved",
+        "intrinsicInstant": "2024-12-31T13:30:00Z",
+        "selected": null,
+        "projection": null,
+        "diagnostic": "authority_outside_coverage"
+      }
+    }
+  ],
+  "comparison": {
+    "tonicsRevision": "e0635550903ea561fa2e8463a99d726665b40318",
+    "tonicsDirty": true,
+    "mode": "asserted-fields",
+    "compared": 69,
+    "observedCompared": 69,
+    "differences": []
+  },
+  "evidence": {
+    "status": "draft-qualification-candidate",
+    "stableConformanceClaim": false,
+    "transportAttribution": "AEON transport rebuilt from the recorded clean checkout and shared by both CTS runs.",
+    "peerObservation": "The Tonics capture changes only the success report to expose observed values after its existing assertions. Its clean, unmodified replay produced identical per-case verdicts.",
+    "peerReportSha256": {
+      "tonicsClean": "6ef85d301cbe08713a59895ca9c9aedfc6f3eefe424d39bfd46934c4773ec78f",
+      "tonicsObserved": "39585e2863a30042bb11a0c7b3f59c3735b60142ef123994bea5cc7ffe99343d"
+    },
+    "cleanTonicsVerdictComparison": {
+      "tonicsRevision": "e0635550903ea561fa2e8463a99d726665b40318",
+      "tonicsDirty": false,
+      "mode": "verdicts",
+      "compared": 69,
+      "observedCompared": 0,
+      "differences": []
+    },
+    "hostTimezoneInvariance": [
+      "UTC",
+      "Pacific/Honolulu"
+    ],
+    "identicalAeonicCaseObservationsAcrossPython": [
+      "3.9.6",
+      "3.14.3"
+    ]
+  }
+}
