@@ -10,6 +10,7 @@ CLAIM = re.compile(
     r"([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2})(?::([0-9]{2}))?"
     r"(?::([0-9]{2})(?:\.([0-9]+))?)?(Z|[+-][0-9]{2}:[0-9]{2})?(?:&([^\s&]+))?"
 )
+CONTEXT = re.compile(r"[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
 NON_ZONE_CONTEXTS = frozenset(("local", "UTC", "TAI", "UT1", "TT", "GPS"))
 GEO_COMPONENT = r"[+-]?[0-9]+(?:\.[0-9]+)?"
 GEOGRAPHIC = re.compile(rf"{GEO_COMPONENT}/{GEO_COMPONENT}(?:/{GEO_COMPONENT})?")
@@ -102,7 +103,10 @@ def parse_claim(source, *, leap_allowed=False):
     if not match:
         raise ValueError("malformed_wtc")
     day, hour, minute, second, fraction, anchor, name = match.groups()
-    if name is None and not leap_allowed:
+    if name is None:
+        if not leap_allowed:
+            raise ValueError("malformed_wtc")
+    elif not CONTEXT.fullmatch(name) or (name.lower() == "local" and name != "local"):
         raise ValueError("malformed_wtc")
     if minute is None or second is None:
         raise ValueError("incomplete_civil_fields")

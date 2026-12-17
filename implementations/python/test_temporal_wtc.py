@@ -90,3 +90,17 @@ class WtcOperationTests(unittest.TestCase):
         self.assertEqual(result["diagnostic"], "target_year_out_of_range")
         self.assertIsNone(result["projection"])
         self.assertEqual(result["authority"], self.pin.as_dict())
+
+    def test_rejects_invalid_core_context_spelling_before_authority(self):
+        authority = Authority(self.pin, date(2025, 1, 1), date(2026, 1, 1),
+                              lambda name: self.calls.append(name) or self.rules)
+        for name in ("Local", "LOCAL", "Europe//Brussels", "Europe/*Brussels*/", "/Europe", "Europe/"):
+            with self.subTest(context=name):
+                result = resolve_wtc(f"2025-04-06T02:30:00&{name}", authority).as_dict()
+                self.assertEqual(result["profileStatus"], "rejected")
+                self.assertEqual(result["diagnostic"], "malformed_wtc")
+        self.assertEqual(self.calls, [])
+        for name in ("Europe/Belgium/Brussels", "Etc/GMT+1", "Example.Zone"):
+            with self.subTest(context=name):
+                result = resolve_wtc(f"2025-04-06T02:30:00&{name}", authority).as_dict()
+                self.assertEqual(result["disposition"], "selected")
