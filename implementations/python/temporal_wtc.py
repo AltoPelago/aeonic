@@ -1,6 +1,6 @@
 """Draft WTC resolution over explicitly supplied timezone data (Python 3.9+)."""
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone, tzinfo
 import re
 from typing import Callable, Optional, Union
@@ -36,17 +36,32 @@ class AuthorityPin:
 class Zone:
     rules: tzinfo
     alias_target: Optional[str] = None
+    evidence_from: Optional[datetime] = None
+    evidence_until: Optional[datetime] = None
+
+    def has_evidence(self, reading, *, for_civil=False):
+        # tzinfo offsets are strictly within one day. The whole UTC search
+        # interval must be available when enumerating local candidates.
+        center = (reading.replace(tzinfo=timezone.utc) - EPOCH) // SECOND
+        margin = 86400 if for_civil else 0
+        return ((self.evidence_from is None or center - margin >= (self.evidence_from - EPOCH) // SECOND)
+                and (self.evidence_until is None or center + margin < (self.evidence_until - EPOCH) // SECOND))
 
 
 @dataclass(frozen=True)
 class Authority:
     pin: AuthorityPin
     from_date: date
-    until_exclusive: date
+    until_exclusive: Optional[date]
     lookup: Callable[[str], Optional[Zone]]
 
     def covers(self, reading):
-        return self.from_date <= reading.date() < self.until_exclusive
+        return self.from_date <= reading.date() and (
+            self.until_exclusive is None or reading.date() < self.until_exclusive)
+
+    def coverage(self):
+        return {"from": self.from_date.isoformat(),
+                "untilExclusive": self.until_exclusive.isoformat() if self.until_exclusive else None}
 
 
 @dataclass(frozen=True)
@@ -86,6 +101,7 @@ class Resolution:
     _claim: Optional[Claim] = None
     _pin: Optional[AuthorityPin] = None
     _gap: Optional[Gap] = None
+    _overlap: str = "preserve"
 
     def as_dict(self):
         return deepcopy(self._outcome)
@@ -161,24 +177,41 @@ def projection_fields(instant, claim, zone):
     except OverflowError:
         # A target civil reading can exceed datetime's bounds even when the
         # selected UTC coordinate and the authority are valid.
-        return {"projection": None, "diagnostic": "target_year_out_of_range"}
+        return {"projection": None, "diagnostic": "target_year_out_of_range", "diagnosticScope": "projection"}
 
 
 def map_civil(claim, zone):
     """Two fold interpretations, checked by round-tripping their UTC instants."""
-    options = {claim.civil.replace(tzinfo=zone.rules, fold=fold).astimezone(timezone.utc)
-               for fold in (0, 1)}
+    offsets = [claim.civil.replace(tzinfo=zone.rules, fold=fold).utcoffset() for fold in (0, 1)]
+    options = set()
     found = []
-    for instant in sorted(options):
-        reading = instant.astimezone(zone.rules)
+    local = claim.civil.replace(tzinfo=timezone.utc)
+    for offset in sorted(set(offsets), reverse=True):
+        try:
+            instant = local - offset
+        except OverflowError:
+            # Fold offsets are equal for an ordinary reading and descend
+            # across an overlap. An upward change instead brackets a gap.
+            if offsets[0] >= offsets[1]:
+                found.append((offset, None))
+            continue
+        options.add(instant)
+        try:
+            reading = instant.astimezone(zone.rules)
+        except OverflowError:
+            continue
         if reading.replace(tzinfo=None) == claim.civil:
-            found.append(candidate(instant, claim.fraction, reading.utcoffset()))
+            found.append((offset, instant))
     if found or len(options) != 2:
         return found, None
 
     before, after = sorted(options)
-    old_offset = before.astimezone(zone.rules).utcoffset()
-    if old_offset >= after.astimezone(zone.rules).utcoffset():
+    try:
+        old_offset = before.astimezone(zone.rules).utcoffset()
+        new_offset = after.astimezone(zone.rules).utcoffset()
+    except OverflowError:
+        return found, None
+    if old_offset >= new_offset:
         return found, None
     while after - before > SECOND:
         middle = before + ((after - before) // SECOND // 2) * SECOND
@@ -211,12 +244,13 @@ def resolve_wtc(source, authority=None, policies=Policies()):
         claim = parse_claim(source)
         if claim.anchor == "Z" and policies.clock != "directUTC":
             return rejected(source, "unsupported_clock_realization")
-        intrinsic = claim.intrinsic()
+        try:
+            intrinsic = claim.intrinsic()
+        except OverflowError:
+            intrinsic = None
         return assess(claim, intrinsic, authority, policies)
     except ValueError as error:
         return rejected(source, str(error))
-    except OverflowError:
-        return rejected(source, "target_year_out_of_range")
 
 
 def assess(claim, intrinsic, authority, policies):
@@ -224,42 +258,62 @@ def assess(claim, intrinsic, authority, policies):
     agreement = {"Z": "notApplicable", None: "absent", "-00:00": "unknown"}.get(claim.anchor)
     report = dict(claim=claim.source, profile=PROFILE, profileStatus="admitted", authorityAssessment="unresolved",
                   zoneMapping=None if is_utc else {"cardinality": "unresolved", "candidates": []},
-                  offsetAgreement=agreement, disposition="unresolved", selected=None, projection=None,
+                  offsetAgreement=agreement, disposition="unresolved", selected=None, projection=None, diagnostic=None,
                   intrinsicInstant=None if intrinsic is None else instant_text(intrinsic, claim.fraction))
+
+    has_offset = claim.anchor not in (None, "Z", "-00:00")
+    overflow = has_offset and intrinsic is None
+    if overflow:
+        report.update(disposition="rejected", diagnostic="target_year_out_of_range")
+
+    def unresolved(diagnostic):
+        return Resolution(report if overflow else dict(report, diagnostic=diagnostic), claim)
 
     if (claim.zone in NON_ZONE_CONTEXTS or claim.zone.startswith("+/")
             or GEOGRAPHIC.fullmatch(claim.zone)):
-        return Resolution(dict(report, diagnostic="context_not_named_zone"), claim)
+        return unresolved("context_not_named_zone")
     if authority is None:
-        return Resolution(dict(report, diagnostic="authority_unavailable"), claim)
+        return unresolved("authority_unavailable")
     if not authority.covers(intrinsic if is_utc else claim.civil):
-        return Resolution(dict(report, diagnostic="authority_outside_coverage"), claim)
+        return unresolved("authority_outside_coverage")
     zone = authority.lookup(claim.zone)
     if zone is None:
-        return Resolution(dict(report, diagnostic="zone_unavailable"), claim)
+        return unresolved("zone_unavailable")
+    if not zone.has_evidence(intrinsic if is_utc else claim.civil, for_civil=not is_utc):
+        return unresolved("authority_outside_coverage")
     report.update(authority=authority.pin.as_dict(), authorityAssessment="confirmed", authoredZone=claim.zone,
-                  authorityCoverage={"from": authority.from_date.isoformat(),
-                                     "untilExclusive": authority.until_exclusive.isoformat()})
+                  authorityCoverage=authority.coverage())
     if zone.alias_target is not None:
         report["canonicalZone"] = zone.alias_target
 
     if is_utc:
-        report.update(disposition="selected", selected=candidate(intrinsic, claim.fraction, timedelta(0)),
+        report.update(disposition="selected", selected=dict(candidate(intrinsic, claim.fraction, timedelta(0)), origin="intrinsic"),
                       **projection_fields(intrinsic, claim, zone))
         return Resolution(report, claim, authority.pin)
 
-    candidates, gap = map_civil(claim, zone)
-    count = len(candidates)
+    matches, gap = map_civil(claim, zone)
+    count = len(matches)
     if count == 0 and gap is None:
-        report.update(authorityAssessment="unresolved", diagnostic="zone_mapping_unavailable")
-        return Resolution(report, claim)
+        report.update(authorityAssessment="unresolved")
+        return unresolved("authority_outside_coverage")
+    candidates = [candidate(instant, claim.fraction, offset) for offset, instant in matches if instant is not None]
+    omitted = count - len(candidates)
     report["zoneMapping"] = {"cardinality": "zero" if count == 0 else "one" if count == 1 else "many",
                              "candidates": candidates}
-    if intrinsic is not None:
-        match = next((item for item in candidates if item["offset"] == claim.anchor), None)
+    if omitted:
+        report["zoneMapping"]["omittedOutOfRange"] = omitted
+        report["diagnostic"] = "target_year_out_of_range"
+    if has_offset:
+        numeric_offset = timedelta(seconds=offset_seconds(claim.anchor))
+        match = next((pair for pair in matches if pair[0] == numeric_offset), None)
         report["offsetAgreement"] = "matching" if match else "nonmatching"
+        if overflow:
+            if not match:
+                report["authorityAssessment"] = "contradicted"
+            return Resolution(report, claim, authority.pin)
         if match:
-            return Resolution(dict(report, disposition="selected", selected=match), claim, authority.pin)
+            selected = dict(candidate(match[1], claim.fraction, match[0]), origin="zoneCandidate")
+            return Resolution(dict(report, disposition="selected", selected=selected), claim, authority.pin)
         decision = policies.conflict
         report.update(authorityAssessment="contradicted", effectiveConflictAuthority=decision)
         if decision == "reject":
@@ -268,30 +322,35 @@ def assess(claim, intrinsic, authority, policies):
             return Resolution(dict(report, disposition="preserved"), claim, authority.pin, gap)
         if decision == "temporal":
             report.update(disposition="selected",
-                          selected=candidate(intrinsic, claim.fraction, timedelta(seconds=offset_seconds(claim.anchor))),
-                          diagnostic=None)
+                          selected=dict(candidate(intrinsic, claim.fraction, numeric_offset), origin="intrinsic"))
             if authority.covers(intrinsic):
-                report.update(projection_fields(intrinsic, claim, zone))
+                if zone.has_evidence(intrinsic):
+                    report.update(projection_fields(intrinsic, claim, zone))
+                else:
+                    report.update(diagnostic="authority_outside_coverage", diagnosticScope="projection")
             return Resolution(report, claim, authority.pin, gap)
         report["intrinsicDisposition"] = "disregardedByReference"
 
     if gap is not None:
         report["effectiveGapPolicy"] = policies.gap
-        prior = Resolution(report, claim, authority.pin, gap)
+        prior = Resolution(report, claim, authority.pin, gap, policies.overlap)
         if policies.gap in ("previousValid", "nextValid") and policies.target_digits is None:
-            return Resolution(dict(report, disposition="rejected", diagnostic="target_precision_required"),
-                              claim, authority.pin, gap)
+            return replace(prior, _outcome=dict(report, disposition="rejected", diagnostic="target_precision_required"))
         result = materialize_gap(prior, policies.gap, policies.target_digits, authority)
-        return Resolution(dict(report, **result), claim, authority.pin, gap)
+        return replace(prior, _outcome=dict(report, **result))
 
     if count > 1:
         report["effectiveDisambiguation"] = policies.overlap
         if policies.overlap in ("reject", "preserve"):
             return Resolution(dict(report, disposition="rejected" if policies.overlap == "reject" else "preserved"),
                               claim, authority.pin)
-    chosen = candidates[-1] if policies.overlap == "later" else candidates[0]
+    offset, selected_instant = matches[-1] if policies.overlap == "later" else matches[0]
+    if selected_instant is None:
+        return Resolution(dict(report, disposition="rejected", diagnostic="target_year_out_of_range"),
+                          claim, authority.pin)
+    chosen = dict(candidate(selected_instant, claim.fraction, offset), origin="zoneCandidate")
     if intrinsic is not None:
-        return Resolution(dict(report, disposition="transformed", selected=chosen, diagnostic=None,
+        return Resolution(dict(report, disposition="transformed", selected=chosen,
                                transformation="replaceIntrinsicInstant"), claim, authority.pin)
     return Resolution(dict(report, disposition="selected", selected=chosen), claim, authority.pin)
 
@@ -324,10 +383,13 @@ def materialize_gap(prior: Union[Resolution, dict], policy, digits, authority):
     if (not isinstance(prior, Resolution) or prior._gap is None or
             (report["authorityAssessment"] != "confirmed" and report.get("intrinsicDisposition") != "disregardedByReference")):
         return refuse("confirmed_zone_gap_required")
-    if authority is None or prior._pin != authority.pin or not authority.covers(prior._claim.civil):
+    if authority is None or prior._pin != authority.pin:
         return refuse("authority_mismatch")
 
-    bound = dict(claim=source, authority=prior._pin.as_dict(), effectiveGapPolicy=policy)
+    if report["authorityCoverage"] != authority.coverage():
+        return refuse("assessment_context_mismatch")
+    bound = dict(claim=source, authority=prior._pin.as_dict(), effectiveGapPolicy=policy,
+                 authorityCoverage=report["authorityCoverage"].copy())
     if report.get("intrinsicDisposition") == "disregardedByReference":
         bound.update(effectiveConflictAuthority=report["effectiveConflictAuthority"],
                      intrinsicDisposition=report["intrinsicDisposition"],
@@ -347,7 +409,19 @@ def materialize_gap(prior: Union[Resolution, dict], policy, digits, authority):
         local = instant.astimezone(prior._gap.zone.rules)
     except OverflowError:
         return refuse("target_year_out_of_range")
-    offset = offset_text(local.utcoffset())
+    civil = local.replace(tzinfo=None)
+    if not prior._gap.zone.has_evidence(civil, for_civil=True):
+        return refuse("authority_outside_coverage")
+    boundary = Claim(source, civil, "", None, prior._claim.zone)
+    matches, _ = map_civil(boundary, prior._gap.zone)
+    if len(matches) > 1 and prior._overlap in ("preserve", "reject"):
+        return refuse("ambiguous_gap_boundary")
+    if not matches:
+        return refuse("authority_outside_coverage")
+    boundary_offset, boundary_instant = matches[-1] if prior._overlap == "later" else matches[0]
+    if boundary_instant is None:
+        return refuse("target_year_out_of_range")
+    offset = offset_text(boundary_offset)
     if len(offset) != 6:
         return refuse("target_offset_precision_loss")
     value = civil_text(local, ("9" if earlier else "0") * digits) + offset + "&" + prior._claim.zone

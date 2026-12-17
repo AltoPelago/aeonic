@@ -69,3 +69,21 @@ case verdicts. The capture checkout is deliberately reported as dirty.
 The [candidate comparison report](../conformance/results/temporal-wtc-zone-resolution-python-candidate.json)
 binds the run to an exact Aeonic implementation commit. The result is evidence
 for the shared draft cases only.
+
+## Sun-dial boundary replay
+
+With the checkout containing the separately pinned Sun-dial CTS manifest, run:
+
+```sh
+python3 scripts/run-wtc-zone-resolution-cts.py --sun-dial --cts-root "$CTS_ROOT"
+```
+
+Pass `--tonics-report` with the JSON output of the Tonics Sun-dial replay to
+compare both case verdicts and observed assertion fields. This suite has no
+transport vectors. Use the original invocation for the 69-case corpus and
+its AEON and AEOS transport checks.
+
+Selected results identify their origin, and raw mappings count proven
+out-of-range candidates separately from emitted candidates. Gap materialization
+reuses the assessed authority and coverage and refuses a changed assessment
+context. The caller can explicitly resolve again under new trusted configuration.
