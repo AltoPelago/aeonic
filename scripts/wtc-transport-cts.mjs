@@ -21,8 +21,7 @@ const sdk = await import(pathToFileURL(entries.sdk).href);
 const aeos = await import(pathToFileURL(entries.aeos).href);
 const schema = aeos.parseSchemaSource(schemaBytes.toString('utf8'));
 const ids = JSON.parse(readFileSync(0, 'utf8'));
-const results = {};
-for (const {id, input: {claim, channel}} of ids) {
+function checkTransport({id, input: {claim, channel}}) {
   const {compile, records, telex} = sdk.aeonToTelex('value:wtc = ' + claim + '\n');
   assert.deepEqual(compile.errors, [], id);
   const outbound = records.find(record => record.path === '$.value');
@@ -40,8 +39,15 @@ for (const {id, input: {claim, channel}} of ids) {
   assert.equal(inbound?.value, outbound.value, id);
   // These public transport functions accept no timezone callback. The Python
   // authority provider is never passed to or invoked by this boundary.
-  results[id] = {datatype: inbound.datatype, payload: inbound.value, authorityLookups: 0};
+  return {datatype: inbound.datatype, payload: inbound.value, authorityLookups: 0};
 }
+const results = Object.fromEntries(ids.map(row => {
+  try {
+    return [row.id, checkTransport(row)];
+  } catch (error) {
+    return [row.id, {failure: error.message}];
+  }
+}));
 const git = args => execFileSync('git', args, {cwd: root, encoding: 'utf8'}).trim();
 console.log(JSON.stringify({results, transport: {
   checkoutHead: git(['rev-parse', 'HEAD']),

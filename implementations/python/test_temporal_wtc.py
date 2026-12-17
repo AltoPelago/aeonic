@@ -67,3 +67,26 @@ class WtcOperationTests(unittest.TestCase):
         exported = export_wtc(prior, "drop-offset")
         self.assertEqual(exported["losses"], [])
         self.assertEqual(exported["envelope"]["authority"]["release"], "fixed")
+    def test_reserved_contexts_are_never_resolved_as_zones(self):
+        authority = Authority(self.pin, date(2025, 1, 1), date(2026, 1, 1),
+                              lambda name: self.calls.append(name) or self.rules)
+        for name in ("UTC", "local", "+/Named/Place", "-37.8/144.96"):
+            with self.subTest(context=name):
+                result = resolve_wtc(f"2025-04-06T02:30:00Z&{name}", authority).as_dict()
+                self.assertEqual(result["intrinsicInstant"], "2025-04-06T02:30:00Z")
+                self.assertEqual(result["diagnostic"], "context_not_named_zone")
+                self.assertIsNone(result["projection"])
+        self.assertEqual(self.calls, [])
+        result = resolve_wtc("2025-04-06T02:30:00Z&Etc/UTC", authority).as_dict()
+        self.assertEqual(result["disposition"], "selected")
+
+    def test_out_of_range_local_projection_keeps_a_valid_utc_instant(self):
+        authority = Authority(self.pin, date(1, 1, 1), date(2, 1, 1),
+                              lambda _: Zone(timezone(timedelta(hours=-12))))
+        result = resolve_wtc("0001-01-01T00:30:00Z&Etc/GMT+12", authority).as_dict()
+        self.assertEqual(result["profileStatus"], "admitted")
+        self.assertEqual(result["authorityAssessment"], "confirmed")
+        self.assertEqual(result["selected"], {"instant": "0001-01-01T00:30:00Z", "offset": "+00:00"})
+        self.assertEqual(result["diagnostic"], "target_year_out_of_range")
+        self.assertIsNone(result["projection"])
+        self.assertEqual(result["authority"], self.pin.as_dict())

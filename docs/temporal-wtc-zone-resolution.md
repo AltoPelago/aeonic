@@ -43,15 +43,19 @@ AEON TypeScript source/emission and Telex decoding paths, including selected
 GP schema validation. These are shared transport dependencies. The WTC
 mapping and materialization execute in Aeonic Python. The authority-lookup
 count observes the injected provider; the transport APIs receive no such
-callback.
+callback. Transport fixture failures are reported per case, including
+when another case in the same invocation succeeds.
 
 ## Cross-implementation comparison
 
 Pass `--tonics-report "$TONICS_REPORT"` to compare case IDs, verdicts, and
 the pinned authority, schema and transport identities against the Tonics
 runner's JSON. If its successful rows include `observed`, Aeonic also compares
-every CTS-asserted field against those actual values. The comparison reports
-the peer checkout revision, dirty state, and comparison mode.
+every CTS-asserted field and required full authority identity against those
+values. A failed peer case still reports its verdict difference. A partial
+capture also reports missing successful observations, while checking the
+observations it has. The comparison records the peer revision, dirty state,
+mode, and how many observed cases were compared.
 
 For the field-level comparison, replay the
 [merged Tonics adapter](https://github.com/AltoPelago/aeon-tonics/tree/e0635550903ea561fa2e8463a99d726665b40318/packages/temporal/reference-resolver)

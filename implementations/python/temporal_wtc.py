@@ -10,6 +10,9 @@ CLAIM = re.compile(
     r"([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2})(?::([0-9]{2}))?"
     r"(?::([0-9]{2})(?:\.([0-9]+))?)?(Z|[+-][0-9]{2}:[0-9]{2})?(?:&([^\s&]+))?"
 )
+NON_ZONE_CONTEXTS = frozenset(("local", "UTC", "TAI", "UT1", "TT", "GPS"))
+GEO_COMPONENT = r"[+-]?[0-9]+(?:\.[0-9]+)?"
+GEOGRAPHIC = re.compile(rf"{GEO_COMPONENT}/{GEO_COMPONENT}(?:/{GEO_COMPONENT})?")
 CONFLICTS = frozenset(("reject", "temporal", "reference", "preserve"))
 OVERLAPS = frozenset(("reject", "earlier", "later", "preserve"))
 GAPS = frozenset(("reject", "null", "previousValid", "nextValid", "preserveClaim"))
@@ -148,6 +151,15 @@ def projection(instant, claim, zone):
             "zone": claim.zone}
 
 
+def projection_fields(instant, claim, zone):
+    try:
+        return {"projection": projection(instant, claim, zone)}
+    except OverflowError:
+        # A target civil reading can exceed datetime's bounds even when the
+        # selected UTC coordinate and the authority are valid.
+        return {"projection": None, "diagnostic": "target_year_out_of_range"}
+
+
 def map_civil(claim, zone):
     """Two fold interpretations, checked by round-tripping their UTC instants."""
     options = {claim.civil.replace(tzinfo=zone.rules, fold=fold).astimezone(timezone.utc)
@@ -211,6 +223,9 @@ def assess(claim, intrinsic, authority, policies):
                   offsetAgreement=agreement, disposition="unresolved", selected=None, projection=None,
                   intrinsicInstant=None if intrinsic is None else instant_text(intrinsic, claim.fraction))
 
+    if (claim.zone in NON_ZONE_CONTEXTS or claim.zone.startswith("+/")
+            or GEOGRAPHIC.fullmatch(claim.zone)):
+        return Resolution(dict(report, diagnostic="context_not_named_zone"), claim)
     if authority is None:
         return Resolution(dict(report, diagnostic="authority_unavailable"), claim)
     if not authority.covers(intrinsic if is_utc else claim.civil):
@@ -226,7 +241,7 @@ def assess(claim, intrinsic, authority, policies):
 
     if is_utc:
         report.update(disposition="selected", selected=candidate(intrinsic, claim.fraction, timedelta(0)),
-                      projection=projection(intrinsic, claim, zone))
+                      **projection_fields(intrinsic, claim, zone))
         return Resolution(report, claim, authority.pin)
 
     candidates, gap = map_civil(claim, zone)
@@ -248,10 +263,12 @@ def assess(claim, intrinsic, authority, policies):
         if decision == "preserve":
             return Resolution(dict(report, disposition="preserved"), claim, authority.pin, gap)
         if decision == "temporal":
-            return Resolution(dict(report, disposition="selected",
-                                   selected=candidate(intrinsic, claim.fraction, timedelta(seconds=offset_seconds(claim.anchor))),
-                                   projection=projection(intrinsic, claim, zone) if authority.covers(intrinsic) else None,
-                                   diagnostic=None), claim, authority.pin, gap)
+            report.update(disposition="selected",
+                          selected=candidate(intrinsic, claim.fraction, timedelta(seconds=offset_seconds(claim.anchor))),
+                          diagnostic=None)
+            if authority.covers(intrinsic):
+                report.update(projection_fields(intrinsic, claim, zone))
+            return Resolution(report, claim, authority.pin, gap)
         report["intrinsicDisposition"] = "disregardedByReference"
 
     if gap is not None:
@@ -306,7 +323,11 @@ def materialize_gap(prior: Union[Resolution, dict], policy, digits, authority):
     if authority is None or prior._pin != authority.pin or not authority.covers(prior._claim.civil):
         return refuse("authority_mismatch")
 
-    bound = dict(claim=source, authority=prior._pin.as_dict())
+    bound = dict(claim=source, authority=prior._pin.as_dict(), effectiveGapPolicy=policy)
+    if report.get("intrinsicDisposition") == "disregardedByReference":
+        bound.update(effectiveConflictAuthority=report["effectiveConflictAuthority"],
+                     intrinsicDisposition=report["intrinsicDisposition"],
+                     intrinsicInstant=report["intrinsicInstant"])
     if policy == "preserveClaim":
         return dict(bound, disposition="preserved", value=source)
     if policy == "null":

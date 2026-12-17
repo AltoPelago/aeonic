@@ -181,8 +181,10 @@ def run_case(case, suite, authorities, leap, transported):
         observed = materialize_gap(prior, request["gapPolicy"], request["targetFractionDigits"],
                                    materialization_authority)
         demand(observed["claim"] == source, "Materialization changed the source claim")
-        if observed.get("authority") is not None:
-            demand(authority and observed["authority"] == authority.pin.as_dict(), "Materialization changed the authority")
+        provenance_required = "resultAuthority" in case["expected"] or observed.get("authority") is not None
+        if provenance_required:
+            demand(authority and observed.get("authority") == authority.pin.as_dict(),
+                   "Materialization lost or changed the assessed authority")
         return observed
     if operation == "compare-authorities":
         results = []
@@ -201,7 +203,9 @@ def run_case(case, suite, authorities, leap, transported):
         equivalent = False if not same_offset or len(set(summer)) > 1 else None
         return dict(winterOffsets=winter, summerOffsets=summer, sameOffsetAtSample=same_offset, equivalent=equivalent)
     if operation == "transport":
-        return transported[case["id"]]
+        observed = transported[case["id"]]
+        demand("failure" not in observed, observed.get("failure", "Transport failed"))
+        return observed
     if operation == "export":
         result = export_wtc(resolve(source, authority), request["target"], allow_lossy=request["allowLossyExport"],
                             maximum_digits=request.get("targetFractionDigits"))
@@ -246,19 +250,25 @@ def compare_tonics(path, report):
     ours = {row["id"]: row for row in report["results"]}
     theirs = {row["id"]: row for row in peer["results"]}
     demand(len(theirs) == len(peer["results"]) and ours.keys() == theirs.keys(), "Tonics case selection differs")
-    detailed = all("observed" in row for row in theirs.values())
+    peer_passes = [row for row in theirs.values() if row["status"] == "pass"]
+    captures = sum("observed" in row for row in peer_passes)
+    mode = "verdicts" if not captures else "asserted-fields" if captures == len(peer_passes) else "partial-asserted-fields"
     differences = []
+    observed_compared = 0
     for case_id, own in ours.items():
         other = theirs[case_id]
         if other["status"] != own["status"]:
             differences.append({"id": case_id, "detail": "verdict differs"})
-        elif detailed and own["status"] == "pass":
+        elif captures and own["status"] == "pass":
             try:
-                project_assertions(own["observed"], other["observed"], case_id)
+                peer_values = other.get("observed")
+                demand(isinstance(peer_values, dict), f"{case_id}: missing peer observation")
+                observed_compared += 1
+                project_assertions(own["observed"], peer_values, case_id)
             except ValueError as error:
                 differences.append({"id": case_id, "detail": str(error)})
-    return dict(tonicsRevision=peer["implementationRevision"], tonicsDirty=peer["dirty"], mode="asserted-fields" if detailed else "verdicts",
-                compared=len(ours), differences=differences)
+    return dict(tonicsRevision=peer["implementationRevision"], tonicsDirty=peer["dirty"], mode=mode,
+                compared=len(ours), observedCompared=observed_compared, differences=differences)
 
 
 def main():
@@ -278,6 +288,9 @@ def main():
             try:
                 actual = run_case(case, suite, authorities, leap, transported)
                 observed = project_assertions(case["expected"], actual, case["id"])
+                if ((case["operation"] == "resolve" and actual.get("authorityAssessment") != "unresolved")
+                        or (case["operation"] == "materialize" and "resultAuthority" in case["expected"])):
+                    observed["authority"] = actual["authority"]
                 results.append(dict(id=case["id"], status="pass", observed=observed))
             except (ValueError, KeyError) as error:
                 results.append(dict(id=case["id"], status="fail", detail=str(error)))
