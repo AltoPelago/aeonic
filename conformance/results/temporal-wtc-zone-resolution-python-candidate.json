@@ -2,7 +2,7 @@
   "ctsCommit": "0b923809b1f61b31835a747262655fe489f10ca9",
   "suiteSha256": "ed79588c72904e385d00e0b7602746a539b1284efd9fc34ca55344f1c80e2a69",
   "implementation": "aeonic-python-zoneinfo",
-  "implementationRevision": "c1ec1b6c45c57191668210cef37dd88eede86734",
+  "implementationRevision": "e0602d0a3300ff55b22a848bda308cdf267864d2",
   "dirty": false,
   "authorities": [
     {
@@ -55,6 +55,11 @@
         "selected": {
           "instant": "2025-01-15T01:00:00Z",
           "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -79,7 +84,12 @@
           "instant": "2025-01-15T01:00:00Z",
           "offset": "+11:00"
         },
-        "intrinsicInstant": "2025-01-15T01:00:00Z"
+        "intrinsicInstant": "2025-01-15T01:00:00Z",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -102,6 +112,11 @@
         "selected": {
           "instant": "2025-01-15T01:00:00Z",
           "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -124,7 +139,12 @@
         "disposition": "rejected",
         "intrinsicInstant": "2025-01-15T02:00:00Z",
         "diagnostic": "offset_zone_conflict",
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -153,6 +173,11 @@
           "local": "2025-01-15T13:00:00",
           "offset": "+11:00",
           "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -180,7 +205,12 @@
         },
         "transformation": "replaceIntrinsicInstant",
         "intrinsicDisposition": "disregardedByReference",
-        "effectiveConflictAuthority": "reference"
+        "effectiveConflictAuthority": "reference",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -201,7 +231,12 @@
         "offsetAgreement": "nonmatching",
         "disposition": "preserved",
         "intrinsicInstant": "2025-01-15T02:00:00Z",
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -225,7 +260,12 @@
         },
         "offsetAgreement": "absent",
         "disposition": "preserved",
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -252,6 +292,11 @@
         "selected": {
           "instant": "2025-04-05T15:30:00Z",
           "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -279,6 +324,11 @@
         "selected": {
           "instant": "2025-04-05T16:30:00Z",
           "offset": "+10:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -303,7 +353,12 @@
         },
         "offsetAgreement": "absent",
         "disposition": "rejected",
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -327,7 +382,12 @@
         },
         "offsetAgreement": "unknown",
         "disposition": "preserved",
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -354,6 +414,11 @@
         "selected": {
           "instant": "2025-04-05T15:30:00Z",
           "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -381,6 +446,11 @@
         "selected": {
           "instant": "2025-04-05T16:30:00Z",
           "offset": "+10:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -405,7 +475,12 @@
         },
         "offsetAgreement": "unknown",
         "disposition": "rejected",
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -433,7 +508,12 @@
           "instant": "2025-04-05T15:30:00Z",
           "offset": "+11:00"
         },
-        "intrinsicInstant": "2025-04-05T15:30:00Z"
+        "intrinsicInstant": "2025-04-05T15:30:00Z",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -461,7 +541,12 @@
           "instant": "2025-04-05T16:30:00Z",
           "offset": "+10:00"
         },
-        "intrinsicInstant": "2025-04-05T16:30:00Z"
+        "intrinsicInstant": "2025-04-05T16:30:00Z",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -487,7 +572,12 @@
         "disposition": "rejected",
         "intrinsicInstant": "2025-04-05T17:30:00Z",
         "selected": null,
-        "diagnostic": "offset_zone_conflict"
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -559,7 +649,12 @@
         },
         "offsetAgreement": "absent",
         "disposition": "preserved",
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -580,6 +675,11 @@
           "local": "2025-04-06T12:30:00",
           "offset": "+10:00",
           "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -596,7 +696,12 @@
         "offsetAgreement": "absent",
         "disposition": "preserved",
         "intrinsicInstant": null,
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -612,7 +717,12 @@
         "offsetAgreement": "unknown",
         "disposition": "preserved",
         "intrinsicInstant": null,
-        "selected": null
+        "selected": null,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -629,7 +739,12 @@
         "disposition": "rejected",
         "intrinsicInstant": "2025-10-04T16:30:00.25Z",
         "selected": null,
-        "diagnostic": "offset_zone_conflict"
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -646,7 +761,12 @@
         "disposition": "rejected",
         "intrinsicInstant": "2025-10-04T15:30:00.25Z",
         "selected": null,
-        "diagnostic": "offset_zone_conflict"
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -663,7 +783,12 @@
         "disposition": "rejected",
         "intrinsicInstant": "2025-10-04T17:30:00.25Z",
         "selected": null,
-        "diagnostic": "offset_zone_conflict"
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -702,7 +827,12 @@
           "civilCoordinate"
         ],
         "resultAuthority": "2025b",
-        "targetFractionDigits": 3
+        "targetFractionDigits": 3,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -716,7 +846,12 @@
           "civilCoordinate"
         ],
         "resultAuthority": "2025b",
-        "targetFractionDigits": 1
+        "targetFractionDigits": 1,
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -824,7 +959,12 @@
         "disposition": "preserved",
         "selected": null,
         "authoredZone": "Australia/Victoria",
-        "canonicalZone": "Australia/Melbourne"
+        "canonicalZone": "Australia/Melbourne",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -1064,7 +1204,12 @@
         "disposition": "rejected",
         "intrinsicInstant": "2025-10-04T16:30:00.25Z",
         "selected": null,
-        "diagnostic": "offset_zone_conflict"
+        "diagnostic": "offset_zone_conflict",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -1089,6 +1234,11 @@
           "local": "2025-10-05T03:30:00.25",
           "offset": "+11:00",
           "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -1110,7 +1260,12 @@
         "nullDatatype": "datetime",
         "intrinsicDisposition": "disregardedByReference",
         "effectiveConflictAuthority": "reference",
-        "effectiveGapPolicy": "null"
+        "effectiveGapPolicy": "null",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -1142,7 +1297,12 @@
         "diagnostic": null,
         "transformation": "replaceIntrinsicInstant",
         "intrinsicDisposition": "disregardedByReference",
-        "effectiveConflictAuthority": "reference"
+        "effectiveConflictAuthority": "reference",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        }
       }
     },
     {
@@ -1165,6 +1325,11 @@
         "selected": {
           "instant": "1971-01-15T12:44:30Z",
           "offset": "-00:44:30"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -1188,6 +1353,11 @@
         "selected": {
           "instant": "2024-12-31T13:30:00Z",
           "offset": "+11:00"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -1274,6 +1444,11 @@
           "local": "2026-01-01T10:30:00",
           "offset": "+11:00",
           "zone": "Australia/Melbourne"
+        },
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
         }
       }
     },
@@ -1298,6 +1473,7 @@
     "tonicsDirty": true,
     "mode": "asserted-fields",
     "compared": 69,
+    "observedCompared": 69,
     "differences": []
   },
   "evidence": {
@@ -1314,6 +1490,7 @@
       "tonicsDirty": false,
       "mode": "verdicts",
       "compared": 69,
+      "observedCompared": 0,
       "differences": []
     },
     "hostTimezoneInvariance": [
