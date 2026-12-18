@@ -28,6 +28,10 @@ class WtcCivilDayTests(unittest.TestCase):
             ("2025-01-01T12:00:00&UTC", "1", "unsupported_temporal_context"),
             ("2025-01-01T12:00:00Z&Etc/UTC", "1", "unsupported_temporal_anchor"),
             ("2025-01-01T12:00&Etc/UTC", "1", "incomplete_civil_fields"),
+            ("2025-01T12:00:00&Etc/UTC", "1", "incomplete_civil_fields"),
+            ("2025-T12:00:00&Etc/UTC", "1", "incomplete_civil_fields"),
+            ("2025-13T12:00:00&Etc/UTC", "1", "malformed_wtc"),
+            ("2025-01T25:00:00&Etc/UTC", "1", "malformed_wtc"),
             ("0001-01-01T00:00:00&Etc/UTC", "-1", "target_year_out_of_range"),
             ("9999-12-31T00:00:00&Etc/UTC", "1", "target_year_out_of_range"),
             ("2025-01-01T12:00:00&Etc/UTC", "-0", "invalid_policy"),
@@ -39,3 +43,14 @@ class WtcCivilDayTests(unittest.TestCase):
                 self.assertEqual(result["diagnostic"], expected)
                 self.assertEqual(result["claim"], claim)
                 self.assertIsNone(result["derivedClaim"])
+
+
+    def test_string_subclass_keys_are_rejected_before_comparison(self):
+        class Lookalike(str):
+            __hash__ = str.__hash__
+
+            def __eq__(self, other):
+                raise AssertionError("claim keys must be checked before comparison")
+
+        claim = {Lookalike("datatype"): "wtc", "text": "2025-01-15T09:00:00&Etc/UTC"}
+        self.assertEqual(shift_wtc_civil_day(claim, "1")["diagnostic"], "invalid_operand")

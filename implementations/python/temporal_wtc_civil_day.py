@@ -15,7 +15,8 @@ def shift_wtc_civil_day(claim, count):
     def reject(diagnostic):
         return dict(outcome="diagnostic", diagnostic=diagnostic, claim=original, derivedClaim=None)
 
-    if (type(claim) is not dict or claim.keys() != {"datatype", "text"}
+    if (type(claim) is not dict or len(claim) != 2
+            or any(type(key) is not str for key in claim) or claim.keys() != {"datatype", "text"}
             or type(claim["datatype"]) is not str or claim["datatype"] != "wtc"
             or type(claim["text"]) is not str):
         return reject("invalid_operand")
@@ -26,7 +27,7 @@ def shift_wtc_civil_day(claim, count):
     if type(count) is not str:
         return reject("invalid_policy")
     try:
-        parsed = parse_claim(source)
+        parsed = parse_claim(source, distinguish_reduced_date=True)
     except ValueError as error:
         return reject(str(error))
     if parsed.anchor == "Z":
