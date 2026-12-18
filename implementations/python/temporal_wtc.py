@@ -14,6 +14,8 @@ CLAIM = re.compile(
     r"([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2})(?::([0-9]{2}))?"
     r"(?::([0-9]{2})(?:\.([0-9]+))?)?(Z|[+-][0-9]{2}:[0-9]{2})?(?:&([^\s&]+))?"
 )
+REDUCED_DATE = re.compile(r"([0-9]{4}-(?:[0-9]{2})?)T")
+HOUR_TICK_COLON = re.compile(r"^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}):(?=Z|[+-][0-9]{2}:[0-9]{2}|&|$)")
 CONTEXT = re.compile(r"[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
 NON_ZONE_CONTEXTS = frozenset(("local", "UTC", "TAI", "UT1", "TT", "GPS"))
 GEO_COMPONENT = r"[+-]?[0-9]+(?:\.[0-9]+)?"
@@ -137,8 +139,35 @@ def offset_seconds(text):
     return (-1 if text.startswith("-") else 1) * (hour * 3600 + minute * 60)
 
 
-def parse_claim(source, *, leap_allowed=False):
+def validate_reduced_fields(source, leap_allowed):
+    reduced_date = REDUCED_DATE.match(source)
+    probe = source
+    if reduced_date:
+        prefix = reduced_date[1]
+        probe = prefix + ("01-01" if len(prefix) == 5 else "-01") + source[len(prefix):]
+    match = CLAIM.fullmatch(HOUR_TICK_COLON.sub(r"\1", probe, count=1))
+    if match is None:
+        return
+    day, hour, minute, second, fraction, anchor, name = match.groups()
+    if not reduced_date and minute is not None and second is not None:
+        return
+    # Validate supplied fields in the same grammar. These placeholders are
+    # diagnostic-only and never become an authored or derived coordinate.
+    completed = f"{day}T{hour}:{minute or '00'}:{second or '00'}"
+    if fraction:
+        completed += "." + fraction
+    completed += anchor or ""
+    if name:
+        completed += "&" + name
+    parse_claim(completed, leap_allowed=leap_allowed)
+    raise ValueError("incomplete_civil_fields")
+
+
+def parse_claim(source, *, leap_allowed=False, distinguish_reduced_fields=False):
     match = CLAIM.fullmatch(source) if isinstance(source, str) else None
+    if (distinguish_reduced_fields and isinstance(source, str)
+            and (match is None or match[3] is None or match[4] is None)):
+        validate_reduced_fields(source, leap_allowed)
     if not match:
         raise ValueError("malformed_wtc")
     day, hour, minute, second, fraction, anchor, name = match.groups()
@@ -164,6 +193,13 @@ def parse_claim(source, *, leap_allowed=False):
     except ValueError:
         raise ValueError("malformed_wtc") from None
     return Claim(source, civil, fraction, anchor, name or "", second == 60)
+
+
+def is_named_zone_context(context):
+    """Classify a parsed context before any authority lookup."""
+    return bool(context) and (context not in NON_ZONE_CONTEXTS
+                              and not context.startswith("+/")
+                              and GEOGRAPHIC.fullmatch(context) is None)
 
 
 def offset_text(delta):
@@ -325,8 +361,7 @@ def assess(claim, intrinsic, authority, policies):
     def unresolved(diagnostic):
         return Resolution(report if overflow else dict(report, diagnostic=diagnostic), claim)
 
-    if (claim.zone in NON_ZONE_CONTEXTS or claim.zone.startswith("+/")
-            or GEOGRAPHIC.fullmatch(claim.zone)):
+    if not is_named_zone_context(claim.zone):
         return unresolved("context_not_named_zone")
     if authority is None:
         return unresolved("authority_unavailable")
