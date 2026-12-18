@@ -27,7 +27,7 @@ def shift_wtc_civil_day(claim, count):
     if type(count) is not str:
         return reject("invalid_policy")
     try:
-        parsed = parse_claim(source, distinguish_reduced_date=True)
+        parsed = parse_claim(source, distinguish_reduced_fields=True)
     except ValueError as error:
         return reject(str(error))
     if parsed.anchor == "Z":

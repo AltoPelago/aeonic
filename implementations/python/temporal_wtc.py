@@ -15,6 +15,7 @@ CLAIM = re.compile(
     r"(?::([0-9]{2})(?:\.([0-9]+))?)?(Z|[+-][0-9]{2}:[0-9]{2})?(?:&([^\s&]+))?"
 )
 REDUCED_DATE = re.compile(r"([0-9]{4}-(?:[0-9]{2})?)T")
+HOUR_TICK_COLON = re.compile(r"(?<=T[0-9]{2}):(?=Z|[+-][0-9]{2}:[0-9]{2}|&|$)")
 CONTEXT = re.compile(r"[A-Za-z0-9_+.-]+(?:/[A-Za-z0-9_+.-]+)*")
 NON_ZONE_CONTEXTS = frozenset(("local", "UTC", "TAI", "UT1", "TT", "GPS"))
 GEO_COMPONENT = r"[+-]?[0-9]+(?:\.[0-9]+)?"
@@ -138,21 +139,34 @@ def offset_seconds(text):
     return (-1 if text.startswith("-") else 1) * (hour * 3600 + minute * 60)
 
 
-def parse_claim(source, *, leap_allowed=False, distinguish_reduced_date=False):
+def validate_reduced_fields(source, leap_allowed):
+    reduced_date = REDUCED_DATE.match(source)
+    probe = source
+    if reduced_date:
+        prefix = reduced_date[1]
+        probe = prefix + ("01-01" if len(prefix) == 5 else "-01") + source[len(prefix):]
+    match = CLAIM.fullmatch(HOUR_TICK_COLON.sub("", probe, count=1))
+    if match is None:
+        return
+    day, hour, minute, second, fraction, anchor, name = match.groups()
+    if not reduced_date and minute is not None and second is not None:
+        return
+    # Validate supplied fields in the same grammar. These placeholders are
+    # diagnostic-only and never become an authored or derived coordinate.
+    completed = f"{day}T{hour}:{minute or '00'}:{second or '00'}"
+    if fraction:
+        completed += "." + fraction
+    completed += anchor or ""
+    if name:
+        completed += "&" + name
+    parse_claim(completed, leap_allowed=leap_allowed)
+    raise ValueError("incomplete_civil_fields")
+
+
+def parse_claim(source, *, leap_allowed=False, distinguish_reduced_fields=False):
+    if distinguish_reduced_fields and isinstance(source, str):
+        validate_reduced_fields(source, leap_allowed)
     match = CLAIM.fullmatch(source) if isinstance(source, str) else None
-    if not match and distinguish_reduced_date and isinstance(source, str):
-        reduced = REDUCED_DATE.match(source)
-        if reduced:
-            prefix = reduced[1]
-            date_text = prefix + ("01-01" if len(prefix) == 5 else "-01")
-            try:
-                date.fromisoformat(date_text)
-            except ValueError:
-                raise ValueError("malformed_wtc") from None
-            # Validate the remainder against the same WTC admission rules.
-            # The validation date is never returned as an authored coordinate.
-            parse_claim(date_text + source[len(prefix):], leap_allowed=leap_allowed)
-            raise ValueError("incomplete_civil_fields")
     if not match:
         raise ValueError("malformed_wtc")
     day, hour, minute, second, fraction, anchor, name = match.groups()
