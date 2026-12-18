@@ -2,7 +2,8 @@
 """Replay the draft shared WTC target using the Aeonic Python operation."""
 import argparse
 from collections import Counter
-from datetime import date
+from dataclasses import replace
+from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,7 +12,6 @@ import subprocess
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
-from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "implementations/python"))
@@ -21,6 +21,8 @@ from temporal_wtc import (  # noqa: E402
 )
 
 CTS_REVISION = "0b923809b1f61b31835a747262655fe489f10ca9"
+SUN_DIAL_CTS_REVISION = "f4d3fc8eaae1a7d1c34b208f1957d85f6e544c43"
+SUN_DIAL_MANIFEST_HASH = "16bf56d998207c11cb0dc76b2f794b3d3176ee994a7592ebda5309688283007c"
 MANIFEST_HASH = "94d01e14eae34eb58102a25b2404d362aaeb234f3cc4afe69260cb281edd454f"
 REGIONS = ("africa", "antarctica", "asia", "australasia", "europe", "northamerica",
            "southamerica", "etcetera", "backward")
@@ -67,16 +69,17 @@ def compile_zones(archive, release, destination):
             filename = (compiled / name).resolve()
             if not filename.is_relative_to(compiled.resolve()) or not filename.is_file():
                 return None
-            with filename.open("rb") as raw:
-                cache[name] = Zone(ZoneInfo.from_file(raw, key=name), links.get(name))
+            cache[name] = Zone.from_tzif(filename.read_bytes(), key=name, alias_target=links.get(name))
         return cache[name]
 
     return lookup
 
 
-def load_fixture(cts_root, scratch):
+def load_fixture(cts_root, scratch, sun_dial=False):
     root = cts_root / "cts/wtc-zone-resolution/v1"
-    manifest = json.loads(pinned(root / "wtc-zone-resolution-cts.v1.next.json", MANIFEST_HASH))
+    name, digest = (("wtc-zone-resolution-cts.v1.sun-dial.next.json", SUN_DIAL_MANIFEST_HASH)
+                    if sun_dial else ("wtc-zone-resolution-cts.v1.next.json", MANIFEST_HASH))
+    manifest = json.loads(pinned(root / name, digest))
     entry, = manifest["suites"]
     suite_bytes = pinned(root / entry["file"], entry["content_sha256"])
     suite = json.loads(suite_bytes)
@@ -90,8 +93,8 @@ def load_fixture(cts_root, scratch):
         pinned(archive, pin["sha256"])
         identity = AuthorityPin(pin["id"], release, pin["sha256"])
         authorities[release] = (identity, compile_zones(archive, release, scratch / release))
-    leap_asset = assets["ietf:leap-seconds.list@2017-01-01-fixture"]
-    leap = json.loads(pinned(root / leap_asset["file"], leap_asset["content_sha256"]))
+    leap_asset = assets.get("ietf:leap-seconds.list@2017-01-01-fixture")
+    leap = json.loads(pinned(root / leap_asset["file"], leap_asset["content_sha256"])) if leap_asset else None
     return suite, authorities, leap, entry["content_sha256"]
 
 
@@ -138,19 +141,32 @@ def run_case(case, suite, authorities, leap, transported):
         clock=request.get("clockInterpretation", default["clockInterpretation"]),
     )
 
-    def authority_for(release):
+    def authority_for(release, coverage=None):
         if release not in authorities:
             return None
         pin, lookup = authorities[release]
-        coverage = request.get("authorityCoverage", default["authorityCoverage"])
+        coverage = coverage or request.get("authorityCoverage", default["authorityCoverage"])
 
         def counted(name):
             nonlocal lookups
             lookups += 1
-            return lookup(name)
+            zone = lookup(name)
+            evidence = request.get("authorityEvidence")
+            if zone is not None and evidence == "withholdPreTransitionInterval":
+                cutoff = datetime(2025, 4, 5, 16, tzinfo=timezone.utc)
+                post_transition = cutoff.astimezone(zone.rules).utcoffset()
+                demand(post_transition and post_transition.total_seconds() == 36000,
+                       "Expected Melbourne post-transition offset")
+                zone = replace(zone, rules=timezone(post_transition), evidence_from=cutoff,
+                               evidence_until=datetime(2025, 4, 7, tzinfo=timezone.utc), transition_epochs=())
+            elif evidence is not None and evidence != "withholdPreTransitionInterval":
+                raise ValueError(f"Unsupported authority evidence mode: {evidence}")
+            return zone
 
         return Authority(pin, date.fromisoformat(coverage["from"]),
-                         date.fromisoformat(coverage["untilExclusive"]), counted)
+                         date.fromisoformat(coverage["untilExclusive"])
+                         if coverage["untilExclusive"] is not None else None,
+                         counted)
 
     release = request.get("authority", default["authority"])
     authority = authority_for(release)
@@ -177,9 +193,14 @@ def run_case(case, suite, authorities, leap, transported):
                    "Leap fixture did not produce an authority-contradicted zero mapping")
         else:
             prior = resolve(source, authority)
-        materialization_authority = authority_for(request.get("materializationAuthority", release))
-        observed = materialize_gap(prior, request["gapPolicy"], request["targetFractionDigits"],
+        materialization_authority = authority_for(request.get("materializationAuthority", release),
+                                                  request.get("materializationAuthorityCoverage"))
+        demand(request.get("allowReassessment", False) is False, "Only bound assessments are supported")
+        before = json.loads(json.dumps(prior)) if isinstance(prior, dict) else prior.as_dict()
+        observed = materialize_gap(prior, request["gapPolicy"], request.get("targetFractionDigits"),
                                    materialization_authority)
+        after = prior if isinstance(prior, dict) else prior.as_dict()
+        observed["assessmentUnchanged"] = before == after
         demand(observed["claim"] == source, "Materialization changed the source claim")
         provenance_required = "resultAuthority" in case["expected"] or observed.get("authority") is not None
         if provenance_required:
@@ -239,14 +260,22 @@ def project_assertions(expected, observed, path):
 
 
 def compare_tonics(path, report):
-    peer = json.loads(path.read_bytes())
+    peer_bytes = path.read_bytes()
+    peer = json.loads(peer_bytes)
     demand(peer["ctsCommit"] == report["ctsCommit"] and peer["authorities"] == report["authorities"],
            "Tonics CTS or authority pins differ")
-    peer_transport = peer["transportArtifacts"]
-    demand(peer["gpSchemaSha256"] == report["transport"]["gpSchemaSha256"] and
-           peer_transport["checkoutHead"] == report["transport"]["checkoutHead"] and
-           peer_transport["workspaceDist"] == report["transport"]["workspaceDist"],
-           "Tonics GP schema or AEON transport build differs")
+    peer_transport = peer.get("transportArtifacts")
+    own_transport = report["transport"]
+    if own_transport is None:
+        demand(peer_transport is None and peer["suiteSha256"] == report["suiteSha256"],
+               "Tonics suite or transport selection differs")
+        demand(all("observed" in row for row in peer["results"] if row["status"] == "pass"),
+               "Sun-dial parity requires checked observations for every peer pass")
+    else:
+        demand(peer_transport and peer["gpSchemaSha256"] == own_transport["gpSchemaSha256"] and
+               peer_transport["checkoutHead"] == own_transport["checkoutHead"] and
+               peer_transport["workspaceDist"] == own_transport["workspaceDist"],
+               "Tonics GP schema or AEON transport build differs")
     ours = {row["id"]: row for row in report["results"]}
     theirs = {row["id"]: row for row in peer["results"]}
     demand(len(theirs) == len(peer["results"]) and ours.keys() == theirs.keys(), "Tonics case selection differs")
@@ -268,21 +297,28 @@ def compare_tonics(path, report):
             except ValueError as error:
                 differences.append({"id": case_id, "detail": str(error)})
     return dict(tonicsRevision=peer["implementationRevision"], tonicsDirty=peer["dirty"], mode=mode,
-                compared=len(ours), observedCompared=observed_compared, differences=differences)
+                compared=len(ours), observedCompared=observed_compared, differences=differences,
+                peerReportSha256=sha256(peer_bytes).hexdigest())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cts-root", required=True, type=Path)
-    parser.add_argument("--aeon-typescript", required=True, type=Path)
-    parser.add_argument("--gp-schema", required=True, type=Path)
+    parser.add_argument("--aeon-typescript", type=Path)
+    parser.add_argument("--gp-schema", type=Path)
+    parser.add_argument("--sun-dial", action="store_true", help="Replay the separate Sun-dial boundary suite")
     parser.add_argument("--tonics-report", type=Path)
     args = parser.parse_args()
     with TemporaryDirectory(prefix="aeonic-wtc-cts-") as temp:
-        suite, authorities, leap, suite_digest = load_fixture(args.cts_root, Path(temp))
+        suite, authorities, leap, suite_digest = load_fixture(args.cts_root, Path(temp), args.sun_dial)
         tests = suite["tests"]
         demand(len({case["id"] for case in tests}) == len(tests), "Duplicate case ID")
-        transported, transport = transport_cases(tests, args.aeon_typescript, args.gp_schema)
+        if args.sun_dial:
+            demand(args.aeon_typescript is None and args.gp_schema is None, "Sun-dial has no transport cases")
+            transported, transport = {}, None
+        else:
+            demand(args.aeon_typescript and args.gp_schema, "The WTC transport suite requires both transport inputs")
+            transported, transport = transport_cases(tests, args.aeon_typescript, args.gp_schema)
         results = []
         for case in tests:
             try:
@@ -299,7 +335,7 @@ def main():
     def git(*args):
         return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
 
-    report = dict(ctsCommit=CTS_REVISION, suiteSha256=suite_digest, implementation="aeonic-python-zoneinfo",
+    report = dict(ctsCommit=SUN_DIAL_CTS_REVISION if args.sun_dial else CTS_REVISION, suiteSha256=suite_digest, implementation="aeonic-python-zoneinfo",
                   implementationRevision=git("rev-parse", "HEAD"), dirty=bool(git("status", "--porcelain")),
                   authorities=[pin.as_dict() for pin, _ in authorities.values()], transport=transport,
                   python=sys.version.split()[0], counts={k: counts[k] for k in ("pass", "fail")}, results=results)

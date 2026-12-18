@@ -1,4 +1,8 @@
-from datetime import date, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from shutil import which
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 
 from temporal_wtc import Authority, AuthorityPin, Policies, Zone, export_wtc, materialize_gap, resolve_wtc
@@ -23,7 +27,7 @@ class WtcOperationTests(unittest.TestCase):
         result = self.resolve(source).as_dict()
         self.assertEqual(result["claim"], source)
         self.assertEqual(result["offsetAgreement"], "unknown")
-        self.assertEqual(result["selected"], {"instant": "2024-12-31T13:30:00.000000007Z", "offset": "+11:00"})
+        self.assertEqual(result["selected"], {"instant": "2024-12-31T13:30:00.000000007Z", "offset": "+11:00", "origin": "zoneCandidate"})
         self.assertEqual(result["canonicalZone"], "Etc/Target")
         self.assertEqual(result["authoredZone"], "Etc/Test")
 
@@ -86,7 +90,7 @@ class WtcOperationTests(unittest.TestCase):
         result = resolve_wtc("0001-01-01T00:30:00Z&Etc/GMT+12", authority).as_dict()
         self.assertEqual(result["profileStatus"], "admitted")
         self.assertEqual(result["authorityAssessment"], "confirmed")
-        self.assertEqual(result["selected"], {"instant": "0001-01-01T00:30:00Z", "offset": "+00:00"})
+        self.assertEqual(result["selected"], {"instant": "0001-01-01T00:30:00Z", "offset": "+00:00", "origin": "intrinsic"})
         self.assertEqual(result["diagnostic"], "target_year_out_of_range")
         self.assertIsNone(result["projection"])
         self.assertEqual(result["authority"], self.pin.as_dict())
@@ -104,3 +108,56 @@ class WtcOperationTests(unittest.TestCase):
             with self.subTest(context=name):
                 result = resolve_wtc(f"2025-04-06T02:30:00&{name}", authority).as_dict()
                 self.assertEqual(result["disposition"], "selected")
+
+
+    @unittest.skipUnless(which("zic"), "requires zic to build a synthetic TZif")
+    def test_gap_shift_applies_overlap_policy_at_the_boundary(self):
+        with TemporaryDirectory() as scratch:
+            directory = Path(scratch)
+            source = directory / "source"
+            source.write_text(
+                "Zone Test/Adjacent 0 - ZZZ 2025 Jan 1 00:00u\n"
+                "                   2:00 - TST 2025 Jan 1 01:00u\n"
+                "                   1:00 - TST\n"
+            )
+            subprocess.run(["zic", "-d", scratch, str(source)], check=True, capture_output=True)
+            zone = Zone.from_tzif((directory / "Test/Adjacent").read_bytes())
+        authority = Authority(self.pin, date(2025, 1, 1), date(2026, 1, 1), lambda _: zone)
+        claim = "2025-01-01T01:00:00&Test/Adjacent"
+        preserve = resolve_wtc(claim, authority)
+        self.assertEqual(preserve.as_dict()["zoneMapping"]["cardinality"], "zero")
+        self.assertEqual(materialize_gap(preserve, "nextValid", 0, authority)["diagnostic"],
+                         "ambiguous_gap_boundary")
+        for policy, offset in (("earlier", "+02:00"), ("later", "+01:00")):
+            with self.subTest(policy=policy):
+                assessment = resolve_wtc(claim, authority, Policies(overlap=policy))
+                self.assertEqual(materialize_gap(assessment, "nextValid", 0, authority)["value"],
+                                 f"2025-01-01T02:00:00{offset}&Test/Adjacent")
+
+    def test_utc_evidence_respects_fractional_half_open_bounds(self):
+        cutoff = datetime(2025, 1, 1, 12, microsecond=900000, tzinfo=timezone.utc)
+        for edge, expected in (("evidence_from", ["unresolved", "selected"]),
+                               ("evidence_until", ["selected", "unresolved"])):
+            zone = Zone(timezone.utc, **{edge: cutoff})
+            authority = Authority(self.pin, date(2025, 1, 1), date(2026, 1, 1), lambda _: zone)
+            actual = [resolve_wtc(f"2025-01-01T12:00:00.{digits}Z&Etc/Test", authority)
+                      .as_dict()["disposition"] for digits in ("899999999", "900000000")]
+            self.assertEqual(actual, expected, edge)
+
+    @unittest.skipUnless(which("zic"), "requires zic to build a synthetic TZif")
+    def test_next_valid_uses_nearest_boundary_after_adjacent_transitions(self):
+        with TemporaryDirectory() as scratch:
+            directory = Path(scratch)
+            source = directory / "source"
+            source.write_text(
+                "Zone Test/Adjacent 0 - ZZZ 2025 Jan 1 00:00u\n"
+                "                   2:00 - TST 2025 Jan 1 00:30u\n"
+                "                   1:00 - TST\n"
+            )
+            subprocess.run(["zic", "-d", scratch, str(source)], check=True, capture_output=True)
+            zone = Zone.from_tzif((directory / "Test/Adjacent").read_bytes())
+        authority = Authority(self.pin, date(2025, 1, 1), date(2026, 1, 1), lambda _: zone)
+        prior = resolve_wtc("2025-01-01T01:00:00&Test/Adjacent", authority)
+        self.assertEqual(prior.as_dict()["zoneMapping"]["cardinality"], "zero")
+        self.assertEqual(materialize_gap(prior, "nextValid", 0, authority)["value"],
+                         "2025-01-01T01:30:00+01:00&Test/Adjacent")
