@@ -88,3 +88,21 @@ out-of-range candidates separately from emitted candidates. Gap materialization
 reuses the assessed authority and coverage and refuses a changed assessment
 context. Use `Zone.from_tzif` with the pinned bytes to provide the transition
 index for adjacent gap edges. The caller can explicitly resolve again under new trusted configuration.
+
+## Experimental civil-day shift
+
+Use the Python `shift_wtc_civil_day` operation in
+`implementations/python/temporal_wtc_civil_day.py`. Pass a typed claim
+`{"datatype": "wtc", "text": "..."}` and a signed Gregorian day count as
+canonical integer text. The experimental domain requires a named-zone
+candidate context and complete civil fields through seconds.
+
+The result keeps `claim` and `derivedClaim` separate. It preserves the exact
+wall-clock and zone spellings. A nonzero shift retains an unknown offset
+marker and omits a known source offset from the derived claim. A zero
+shift preserves the complete payload. A diagnostic result retains the
+typed source and has no derived claim.
+
+The shift accepts no authority and invokes no resolver. A consumer may
+explicitly pass `derivedClaim["text"]` to `resolve_wtc` with trusted authority
+and policy.

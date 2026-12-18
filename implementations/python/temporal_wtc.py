@@ -166,6 +166,13 @@ def parse_claim(source, *, leap_allowed=False):
     return Claim(source, civil, fraction, anchor, name or "", second == 60)
 
 
+def is_named_zone_context(context):
+    """Classify a parsed context before any authority lookup."""
+    return bool(context) and (context not in NON_ZONE_CONTEXTS
+                              and not context.startswith("+/")
+                              and GEOGRAPHIC.fullmatch(context) is None)
+
+
 def offset_text(delta):
     seconds = delta // SECOND
     hours, residual = divmod(abs(seconds), 3600)
@@ -325,8 +332,7 @@ def assess(claim, intrinsic, authority, policies):
     def unresolved(diagnostic):
         return Resolution(report if overflow else dict(report, diagnostic=diagnostic), claim)
 
-    if (claim.zone in NON_ZONE_CONTEXTS or claim.zone.startswith("+/")
-            or GEOGRAPHIC.fullmatch(claim.zone)):
+    if not is_named_zone_context(claim.zone):
         return unresolved("context_not_named_zone")
     if authority is None:
         return unresolved("authority_unavailable")
