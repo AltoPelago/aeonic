@@ -1,8 +1,8 @@
 {
-  "ctsCommit": "68ef90318c79524c63202223ea4d2f1652a92381",
-  "suiteSha256": "027dd6aafe04f35b4cbb8600330a3638d6d08a142bf968750eb29bb92e877c1f",
+  "ctsCommit": "f4d3fc8eaae1a7d1c34b208f1957d85f6e544c43",
+  "suiteSha256": "102e066d33ec9f39f1866546759c8a08468e7ddacd120875ccce97fc2d14c3a0",
   "implementation": "aeonic-python-zoneinfo",
-  "implementationRevision": "7215a1af22aee747a65099574c937028fb18ff3e",
+  "implementationRevision": "cfe0c49b29f5a8cf96de73087a47522d841f886a",
   "dirty": false,
   "authorities": [
     {
@@ -14,7 +14,7 @@
   "transport": null,
   "python": "3.14.3",
   "counts": {
-    "pass": 18,
+    "pass": 21,
     "fail": 0
   },
   "results": [
@@ -27,11 +27,23 @@
         "selected": null,
         "intrinsicInstant": null,
         "diagnostic": "target_year_out_of_range",
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
         "authority": {
           "id": "iana:tzdb",
           "release": "2025b",
           "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
-        }
+        },
+        "authorityCoverage": {
+          "from": "0001-01-01",
+          "untilExclusive": "0001-01-02"
+        },
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [],
+          "omittedOutOfRange": 1
+        },
+        "offsetAgreement": "matching"
       }
     },
     {
@@ -43,11 +55,23 @@
         "selected": null,
         "intrinsicInstant": null,
         "diagnostic": "target_year_out_of_range",
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
         "authority": {
           "id": "iana:tzdb",
           "release": "2025b",
           "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
-        }
+        },
+        "authorityCoverage": {
+          "from": "9999-12-31",
+          "untilExclusive": null
+        },
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [],
+          "omittedOutOfRange": 1
+        },
+        "offsetAgreement": "matching"
       }
     },
     {
@@ -167,7 +191,11 @@
         "disposition": "null",
         "diagnostic": "zone_gap",
         "nullDatatype": "datetime",
-        "assessmentUnchanged": true
+        "assessmentUnchanged": true,
+        "authorityCoverage": {
+          "from": "2025-01-01",
+          "untilExclusive": "2026-01-01"
+        }
       }
     },
     {
@@ -190,7 +218,11 @@
         "losses": [
           "civilCoordinate"
         ],
-        "assessmentUnchanged": true
+        "assessmentUnchanged": true,
+        "authorityCoverage": {
+          "from": "2025-01-01",
+          "untilExclusive": "2026-01-01"
+        }
       }
     },
     {
@@ -409,7 +441,11 @@
         "losses": [
           "civilCoordinate"
         ],
-        "assessmentUnchanged": true
+        "assessmentUnchanged": true,
+        "authorityCoverage": {
+          "from": "2025-01-01",
+          "untilExclusive": "2026-01-01"
+        }
       }
     },
     {
@@ -432,7 +468,11 @@
         "losses": [
           "civilCoordinate"
         ],
-        "assessmentUnchanged": true
+        "assessmentUnchanged": true,
+        "authorityCoverage": {
+          "from": "2025-01-01",
+          "untilExclusive": "2026-01-01"
+        }
       }
     },
     {
@@ -445,15 +485,77 @@
         "diagnostic": "assessment_context_mismatch",
         "assessmentUnchanged": true
       }
+    },
+    {
+      "id": "sun-dial-year-limit-diagnostic-survives-offset-conflict",
+      "status": "pass",
+      "observed": {
+        "claim": "0001-01-01T00:30:00+00:00&Etc/GMT-1",
+        "disposition": "rejected",
+        "selected": null,
+        "intrinsicInstant": "0001-01-01T00:30:00Z",
+        "diagnostic": "target_year_out_of_range",
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        },
+        "authorityCoverage": {
+          "from": "0001-01-01",
+          "untilExclusive": "0001-01-02"
+        },
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [],
+          "omittedOutOfRange": 1
+        },
+        "offsetAgreement": "nonmatching"
+      }
+    },
+    {
+      "id": "sun-dial-resolved-export-reports-projection-year-limit",
+      "status": "pass",
+      "observed": {
+        "claim": "0001-01-01T00:30:00Z&Etc/GMT+12",
+        "disposition": "rejected",
+        "diagnostic": "target_year_out_of_range",
+        "value": null
+      }
+    },
+    {
+      "id": "sun-dial-refused-gap-output-keeps-assessment-provenance",
+      "status": "pass",
+      "observed": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        },
+        "authorityCoverage": {
+          "from": "2025-01-01",
+          "untilExclusive": "2026-01-01"
+        },
+        "effectiveConflictAuthority": "reference",
+        "effectiveGapPolicy": "nextValid",
+        "intrinsicDisposition": "disregardedByReference",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "assessmentUnchanged": true,
+        "disposition": "rejected",
+        "diagnostic": "unsupported_fraction_precision",
+        "value": null
+      }
     }
   ],
   "comparison": {
-    "tonicsRevision": "f7513c3f08748ff56df447cdb64c438e5ae26752",
+    "tonicsRevision": "4d5db26267bb7d44ea8d772f05539eba3df71ea5",
     "tonicsDirty": false,
     "mode": "asserted-fields",
-    "compared": 18,
-    "observedCompared": 18,
+    "compared": 21,
+    "observedCompared": 21,
     "differences": [],
-    "peerReportSha256": "4ae2b2348071837bfc5ff1af8b5c82c7838586eebc357195b26991499392952b"
+    "peerReportSha256": "e5e4d0015043919ea0ff656528c1597608a6c00d4d0e253ae3d5fff38258de8b"
   }
 }
