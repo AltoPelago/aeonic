@@ -1,9 +1,13 @@
 """Draft WTC resolution over explicitly supplied timezone data (Python 3.9+)."""
+from bisect import bisect_left, bisect_right
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone, tzinfo
+from io import BytesIO
 import re
+from struct import unpack_from
 from typing import Callable, Optional, Union
+from zoneinfo import ZoneInfo
 
 PROFILE = "aeon.wtc.zone-resolution.v1"
 CLAIM = re.compile(
@@ -39,13 +43,30 @@ class Zone:
     evidence_from: Optional[datetime] = None
     evidence_until: Optional[datetime] = None
 
-    def has_evidence(self, reading, *, for_civil=False):
-        # tzinfo offsets are strictly within one day. The whole UTC search
-        # interval must be available when enumerating local candidates.
-        center = (reading.replace(tzinfo=timezone.utc) - EPOCH) // SECOND
-        margin = 86400 if for_civil else 0
-        return ((self.evidence_from is None or center - margin >= (self.evidence_from - EPOCH) // SECOND)
-                and (self.evidence_until is None or center + margin < (self.evidence_until - EPOCH) // SECOND))
+    transition_epochs: tuple[int, ...] = ()
+
+    @classmethod
+    def from_tzif(cls, data, key=None, alias_target=None):
+        rules = ZoneInfo.from_file(BytesIO(data), key=key)
+        header, width = 0, 4
+        if data[4:5] != b"\x00":
+            utc, standard, leap, transitions, types, chars = unpack_from(">6I", data, 20)
+            header = 44 + 5 * transitions + 6 * types + chars + 8 * leap + standard + utc
+            width = 8
+        count, = unpack_from(">I", data, header + 32)
+        code = "q" if width == 8 else "i"
+        epochs = unpack_from(f">{count}{code}", data, header + 44)
+        return cls(rules, alias_target, transition_epochs=epochs)
+
+    def has_evidence(self, reading, *, fraction="", for_civil=False):
+        def nanos(stamp):
+            delta = stamp - EPOCH
+            return (delta // SECOND) * 1_000_000_000 + delta.microseconds * 1000
+
+        coordinate = nanos(reading.replace(tzinfo=timezone.utc)) + int(fraction.ljust(9, "0"))
+        margin = 86_400_000_000_000 if for_civil else 0
+        return ((self.evidence_from is None or coordinate - margin >= nanos(self.evidence_from))
+                and (self.evidence_until is None or coordinate + margin < nanos(self.evidence_until)))
 
 
 @dataclass(frozen=True)
@@ -93,6 +114,8 @@ class Claim:
 class Gap:
     transition: datetime
     zone: Zone
+    previous_civil: Optional[datetime] = None
+    next_civil: Optional[datetime] = None
 
 
 @dataclass(frozen=True)
@@ -180,6 +203,28 @@ def projection_fields(instant, claim, zone):
         return {"projection": None, "diagnostic": "target_year_out_of_range", "diagnosticScope": "projection"}
 
 
+def gap_coordinates(local, zone):
+    # Intervals on the same civil axis can overlap after adjacent transitions.
+    # At a proved gap, the closest interval end and start bound the hole.
+    center = (local - EPOCH) // SECOND
+    lower = bisect_left(zone.transition_epochs, center - 86400)
+    upper = bisect_right(zone.transition_epochs, center + 86400)
+    previous = following = None
+    for epoch in zone.transition_epochs[lower:upper]:
+        try:
+            instant = EPOCH + timedelta(seconds=epoch)
+            end = instant - SECOND
+            end = end.astimezone(zone.rules).replace(tzinfo=timezone.utc)
+            start = instant.astimezone(zone.rules).replace(tzinfo=timezone.utc)
+        except OverflowError:
+            continue
+        if end < local and (previous is None or end > previous):
+            previous = end
+        if start > local and (following is None or start < following):
+            following = start
+    return previous, following
+
+
 def map_civil(claim, zone):
     """Two fold interpretations, checked by round-tripping their UTC instants."""
     offsets = [claim.civil.replace(tzinfo=zone.rules, fold=fold).utcoffset() for fold in (0, 1)]
@@ -219,7 +264,18 @@ def map_civil(claim, zone):
             before = middle
         else:
             after = middle
-    return found, Gap(after, zone)
+    previous, following = gap_coordinates(local, zone)
+    # Providers without an explicit index still support ordinary isolated
+    # ZoneInfo gaps. If the bracket observes another offset, do not guess.
+    try:
+        pre = (after - SECOND).astimezone(zone.rules)
+        post = after.astimezone(zone.rules)
+    except OverflowError:
+        return found, Gap(after, zone, previous, following)
+    if pre.utcoffset() == old_offset and post.utcoffset() == new_offset:
+        previous = previous or pre.replace(tzinfo=timezone.utc)
+        following = following or post.replace(tzinfo=timezone.utc)
+    return found, Gap(after, zone, previous, following)
 
 
 def rejected(source, diagnostic):
@@ -279,7 +335,7 @@ def assess(claim, intrinsic, authority, policies):
     zone = authority.lookup(claim.zone)
     if zone is None:
         return unresolved("zone_unavailable")
-    if not zone.has_evidence(intrinsic if is_utc else claim.civil, for_civil=not is_utc):
+    if not zone.has_evidence(intrinsic if is_utc else claim.civil, fraction=claim.fraction, for_civil=not is_utc):
         return unresolved("authority_outside_coverage")
     report.update(authority=authority.pin.as_dict(), authorityAssessment="confirmed", authoredZone=claim.zone,
                   authorityCoverage=authority.coverage())
@@ -317,14 +373,14 @@ def assess(claim, intrinsic, authority, policies):
         decision = policies.conflict
         report.update(authorityAssessment="contradicted", effectiveConflictAuthority=decision)
         if decision == "reject":
-            return Resolution(dict(report, disposition="rejected", diagnostic="offset_zone_conflict"), claim, authority.pin, gap)
+            return Resolution(dict(report, disposition="rejected", diagnostic=report["diagnostic"] or "offset_zone_conflict"), claim, authority.pin, gap)
         if decision == "preserve":
             return Resolution(dict(report, disposition="preserved"), claim, authority.pin, gap)
         if decision == "temporal":
             report.update(disposition="selected",
                           selected=dict(candidate(intrinsic, claim.fraction, numeric_offset), origin="intrinsic"))
             if authority.covers(intrinsic):
-                if zone.has_evidence(intrinsic):
+                if zone.has_evidence(intrinsic, fraction=claim.fraction):
                     report.update(projection_fields(intrinsic, claim, zone))
                 else:
                     report.update(diagnostic="authority_outside_coverage", diagnosticScope="projection")
@@ -400,31 +456,34 @@ def materialize_gap(prior: Union[Resolution, dict], policy, digits, authority):
         return dict(bound, disposition="null", diagnostic="zone_gap", nullDatatype="datetime")
     if policy == "reject":
         return dict(bound, disposition="rejected", diagnostic="zone_gap")
-    if type(digits) is not int or not 0 <= digits <= 9:
-        return refuse("unsupported_fraction_precision")
+    def refuse_bound(diagnostic):
+        return dict(bound, **refuse(diagnostic))
 
+    if type(digits) is not int or not 0 <= digits <= 9:
+        return refuse_bound("unsupported_fraction_precision")
     earlier = policy == "previousValid"
-    try:
-        instant = prior._gap.transition - SECOND if earlier else prior._gap.transition
-        local = instant.astimezone(prior._gap.zone.rules)
-    except OverflowError:
-        return refuse("target_year_out_of_range")
-    civil = local.replace(tzinfo=None)
-    if not prior._gap.zone.has_evidence(civil, for_civil=True):
-        return refuse("authority_outside_coverage")
-    boundary = Claim(source, civil, "", None, prior._claim.zone)
+    coordinate = prior._gap.previous_civil if earlier else prior._gap.next_civil
+    if coordinate is None:
+        return refuse_bound("authority_outside_coverage")
+    civil = coordinate.replace(tzinfo=None)
+    fraction = ("9" if earlier else "0") * digits
+    if not prior._gap.zone.has_evidence(civil, fraction=fraction, for_civil=True):
+        return refuse_bound("authority_outside_coverage")
+    boundary = Claim(source, civil, fraction, None, prior._claim.zone)
     matches, _ = map_civil(boundary, prior._gap.zone)
     if len(matches) > 1 and prior._overlap in ("preserve", "reject"):
-        return refuse("ambiguous_gap_boundary")
+        return refuse_bound("ambiguous_gap_boundary")
     if not matches:
-        return refuse("authority_outside_coverage")
+        return refuse_bound("authority_outside_coverage")
     boundary_offset, boundary_instant = matches[-1] if prior._overlap == "later" else matches[0]
     if boundary_instant is None:
-        return refuse("target_year_out_of_range")
+        return refuse_bound("target_year_out_of_range")
     offset = offset_text(boundary_offset)
     if len(offset) != 6:
-        return refuse("target_offset_precision_loss")
-    value = civil_text(local, ("9" if earlier else "0") * digits) + offset + "&" + prior._claim.zone
+        return refuse_bound("target_offset_precision_loss")
+    if len(matches) > 1:
+        bound["effectiveDisambiguation"] = prior._overlap
+    value = civil_text(civil, fraction) + offset + "&" + prior._claim.zone
     return dict(bound, disposition="transformed", value=value, effectivePolicy=policy,
                 losses=["civilCoordinate"], resultAuthority=prior._pin.release, targetFractionDigits=digits)
 
@@ -464,7 +523,8 @@ def export_wtc(resolution, target, *, allow_lossy=False, maximum_digits=None):
             projected = report["projection"]
             needs_projection = claim.anchor == "Z" or report.get("effectiveConflictAuthority") == "temporal"
             if selected is None or (needs_projection and projected is None):
-                return refuse("unresolved_export")
+                diagnostic = report.get("diagnostic") if report.get("diagnosticScope") == "projection" else None
+                return refuse(diagnostic or "unresolved_export")
             offset = projected["offset"] if projected else selected["offset"]
             if len(offset) != 6:
                 return refuse("target_offset_precision_loss")

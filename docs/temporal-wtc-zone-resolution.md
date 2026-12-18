@@ -86,4 +86,5 @@ its AEON and AEOS transport checks.
 Selected results identify their origin, and raw mappings count proven
 out-of-range candidates separately from emitted candidates. Gap materialization
 reuses the assessed authority and coverage and refuses a changed assessment
-context. The caller can explicitly resolve again under new trusted configuration.
+context. Use `Zone.from_tzif` with the pinned bytes to provide the transition
+index for adjacent gap edges. The caller can explicitly resolve again under new trusted configuration.

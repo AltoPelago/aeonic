@@ -12,7 +12,6 @@ import subprocess
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
-from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "implementations/python"))
@@ -22,8 +21,8 @@ from temporal_wtc import (  # noqa: E402
 )
 
 CTS_REVISION = "0b923809b1f61b31835a747262655fe489f10ca9"
-SUN_DIAL_CTS_REVISION = "68ef90318c79524c63202223ea4d2f1652a92381"
-SUN_DIAL_MANIFEST_HASH = "3a39503736f587be4a7cf22a2fcaa8dc15298321b59c92730cb6cc93cd75a0ea"
+SUN_DIAL_CTS_REVISION = "f4d3fc8eaae1a7d1c34b208f1957d85f6e544c43"
+SUN_DIAL_MANIFEST_HASH = "16bf56d998207c11cb0dc76b2f794b3d3176ee994a7592ebda5309688283007c"
 MANIFEST_HASH = "94d01e14eae34eb58102a25b2404d362aaeb234f3cc4afe69260cb281edd454f"
 REGIONS = ("africa", "antarctica", "asia", "australasia", "europe", "northamerica",
            "southamerica", "etcetera", "backward")
@@ -70,8 +69,7 @@ def compile_zones(archive, release, destination):
             filename = (compiled / name).resolve()
             if not filename.is_relative_to(compiled.resolve()) or not filename.is_file():
                 return None
-            with filename.open("rb") as raw:
-                cache[name] = Zone(ZoneInfo.from_file(raw, key=name), links.get(name))
+            cache[name] = Zone.from_tzif(filename.read_bytes(), key=name, alias_target=links.get(name))
         return cache[name]
 
     return lookup
@@ -160,7 +158,7 @@ def run_case(case, suite, authorities, leap, transported):
                 demand(post_transition and post_transition.total_seconds() == 36000,
                        "Expected Melbourne post-transition offset")
                 zone = replace(zone, rules=timezone(post_transition), evidence_from=cutoff,
-                               evidence_until=datetime(2025, 4, 7, tzinfo=timezone.utc))
+                               evidence_until=datetime(2025, 4, 7, tzinfo=timezone.utc), transition_epochs=())
             elif evidence is not None and evidence != "withholdPreTransitionInterval":
                 raise ValueError(f"Unsupported authority evidence mode: {evidence}")
             return zone
