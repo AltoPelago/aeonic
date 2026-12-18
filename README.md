@@ -176,21 +176,24 @@ Source provenance and the adapted SANSA comparator are recorded in `NOTICE.md`.
 
 ## Continuous integration
 
-The comparison workflow runs both implementations, API/ingress tests, shared
-runner regression tests, and the baseline-only configuration on Node 20/Python
-3.9 and Node 24/Python 3.14. Its required snapshot jobs pin the specification
-commit `8322fecd90d941bf1a5eced2d983b8354e0aa1f9` and CTS commit
-`127c6abe047ef74f54d2c966d191c6f744b13f91`; a passing working target cannot
-replace a frozen-snapshot failure. Configure the snapshot jobs as required
-checks when enabling branch protection.
+The **Aeonic conformance** workflow runs all ten suites on every pull request
+using Node 24 and Python 3.14. It cancels older runs for the same PR after a new
+push. Use the **PR conformance** result in QA and as the required status check
+if branch protection is enabled.
 
-The comparison advisory job reads CTS `main` and checks both implementations
-against `.next`, using specification commit
-`d4801c7e4814af1ef6e51951c0af3f3d429f04fb` to match that manifest’s source and
-schema fingerprints. Update this source pin together with the mutable manifest.
-The original coordinated comparison delivery’s first post-merge run passed;
-that result remains historical evidence. Advisory results never establish a 0.1 claim.
-The workflow runs on pushes to `main`, pull requests, and manual dispatch.
+For a release candidate, run `gh workflow run conformance.yml --ref <branch-or-tag>`.
+Confirm the passing run matches the commit being released. This runs all ten frozen suites with both supported
+runtime pairs (Node 20/Python 3.9 and Node 24/Python 3.14) and includes their
+advisory jobs. Each suite keeps its own specification and CTS revisions.
+Advisory results provide development evidence. Frozen snapshot jobs must pass
+for release qualification.
+
+The comparison snapshot pins specification commit
+`8322fecd90d941bf1a5eced2d983b8354e0aa1f9` and CTS commit
+`127c6abe047ef74f54d2c966d191c6f744b13f91`. Its advisory job pairs the CTS
+revision selected in the workflow with specification commit
+`d4801c7e4814af1ef6e51951c0af3f3d429f04fb` for the matching source and schema
+fingerprints. Update that pair together when advancing the mutable manifest.
 
 ## SANSA compatibility audit
 

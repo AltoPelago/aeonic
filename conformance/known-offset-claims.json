@@ -142,9 +142,9 @@
     "implementations/python/test_temporal_known_offset.py": "0c59c5757280c5ddd6415edeb50aa85b38e7a2a99d10c3ed65c4548cd288b9b8",
     "test/known-offset-target.test.js": "5cf666e48ed902c2703d14d220a1aea081b9e7da67be326f90536ee3b9f9a9c9",
     "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
-    ".github/workflows/temporal-known-offset.yml": "3e28f4e14e004b7ddc1a26a032f8f4b11d89fcbcd2552ca04d33b712e177c7d0",
+    ".github/workflows/temporal-known-offset.yml": "08825ece84489dea6a7d8e6033f18a1f01d7502f9f5dccf9fdba98c5dbce5dae",
     "docs/temporal-known-offset.md": "01bcd11ef5071fcda32d00ca42327101ca9a18b6ecaeb208a54f24f3cea6102f",
-    "README.md": "c2a6a2167cbefd6f104df4759d7bd2db66a27597ba00eef1ed9a81a91a80d8cc",
+    "README.md": "3829e71246d4e619c8d9b7222af9db4e7d165ec89d9ccf6ed3bca14cea85b367",
     "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",

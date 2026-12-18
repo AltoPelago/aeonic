@@ -1,0 +1,90 @@
+name: Aeonic conformance
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aeonic-conformance-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  arithmetic:
+    uses: ./.github/workflows/arithmetic.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  comparison:
+    uses: ./.github/workflows/comparison.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  rational-arithmetic:
+    uses: ./.github/workflows/rational-arithmetic.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  temporal-civil-anchor:
+    uses: ./.github/workflows/temporal-civil-anchor.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  temporal-civil-clock:
+    uses: ./.github/workflows/temporal-civil-clock.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  temporal-civil-date:
+    uses: ./.github/workflows/temporal-civil-date.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  temporal-civil-datetime:
+    uses: ./.github/workflows/temporal-civil-datetime.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  temporal-known-offset-arithmetic:
+    uses: ./.github/workflows/temporal-known-offset-arithmetic.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  temporal-known-offset-materialization:
+    uses: ./.github/workflows/temporal-known-offset-materialization.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  temporal-known-offset:
+    uses: ./.github/workflows/temporal-known-offset.yml
+    with:
+      release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
+
+  pr-conformance:
+    name: PR conformance
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    needs:
+      - arithmetic
+      - comparison
+      - rational-arithmetic
+      - temporal-civil-anchor
+      - temporal-civil-clock
+      - temporal-civil-date
+      - temporal-civil-datetime
+      - temporal-known-offset-arithmetic
+      - temporal-known-offset-materialization
+      - temporal-known-offset
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every suite to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [[ "$result" != success ]]; then
+              echo "Conformance suite results: $RESULTS"
+              exit 1
+            fi
+          done
