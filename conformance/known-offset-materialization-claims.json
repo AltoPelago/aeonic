@@ -197,13 +197,13 @@
     "tools/playground/index.html": "0f0ab7462a0d73cc860b0a08acc2a74c2f5cb42bd43ed52a75f9818fbbd57bd3",
     "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13",
     "package.json": "052ec468ad5325d2dc5d63617d6738413db8813560112351c08e99b2f4c52a9b",
-    "README.md": "c2a6a2167cbefd6f104df4759d7bd2db66a27597ba00eef1ed9a81a91a80d8cc",
+    "README.md": "3829e71246d4e619c8d9b7222af9db4e7d165ec89d9ccf6ed3bca14cea85b367",
     "docs/temporal-known-offset-materialization.md": "f7e856be391197af1031e7f38be01452d588d75cb4eba833351747cf439ef2c0",
     "test/temporal-known-offset-materialization.test.js": "304c17ac6fca76342c4342e6ef068ea1ce2e4760d23f65b5ac07f6ce48fdd325",
     "test/known-offset-materialization-target.test.js": "1db83256711663fd849e833f03b8baedff6a7d01d809472675ac987938bf1ae1",
     "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
     "implementations/python/test_temporal_known_offset_materialization.py": "9d3945c6ebe4e32db711d063dc70702d4fe0701f7d6767f7be441b01a8f19f85",
-    ".github/workflows/temporal-known-offset-materialization.yml": "e3e05711aa60fdee7c304c3372b8824137ace104b9175e8c747d5650b44e3770"
+    ".github/workflows/temporal-known-offset-materialization.yml": "c8113900f3ad6c5e3e3af86ea59bb97fc40f5371464113f3c61f0f499c9ef4fc"
   },
   "report_sha256": {
     "results/offset-materialization-adoption-javascript-all-snapshot-0.1.json": "c219d87390fa6f70eaf5a49ca66a6e3b1735db3cbe680ed9159e7103c3d67352",
