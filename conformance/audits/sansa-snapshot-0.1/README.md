@@ -7,7 +7,7 @@ The target is the immutable `aeonic-operations-cts-v1-snapshot-0.1`; the exact
 manifest, source, schema, implementation, and audit-tool fingerprints are in
 [observations.json](observations.json).
 
-**SANSA's exported descriptor comparison API does not currently conform to
+**SANSA 0.14.2’s exported descriptor comparison API did not conform to
 Aeonic comparison snapshot 0.1.** Its exact numerical and string comparison
 behavior is useful for an Aeonic consumer implementation. This finding concerns
 `evaluateValueSemanticsOperation`, not the query evaluator, parser, Rust code,
@@ -99,7 +99,7 @@ These observations do not label historical API behavior as a regression. For
 example, the old minimum-profile CTS explicitly requires Boolean ordering and
 symbol ordering to fail. Changing that profile silently would break its contract.
 
-## Recommended implementation step
+## Recommendation at the time of the audit
 
 Add an explicit Aeonic comparison consumer entry point, keeping the historical
 `aeon.value.*` profiles and their results intact. Give the new entry point the
@@ -107,12 +107,10 @@ full validation, policy, admission and result boundary of snapshot 0.1. Reuse or
 adapt the existing exact-number and Unicode comparators after validation;
 implement the missing Boolean/symbol behavior in that surface.
 
-The existing private Aeonic implementation already provides a conforming
-boundary. SANSA may consume it when packaging permits, or retain adapted copies
-verified against the same CTS. Code duplication does not prevent compliance.
-The private, unpublished package is not yet a distributable dependency for the
-public SANSA package. There is no need to change repository visibility as part
-of this audit.
+Aeonic provides a comparison implementation that can be studied independently.
+A SANSA implementation can reuse it or implement the same contract and verify
+the result against the same frozen suite. This audit covers the historical
+descriptor API only. It does not assess later Aeonic entry points in SANSA.
 
 Start by claiming the baseline capability set. Declared order may remain
 unavailable with the specified diagnostic until deliberately implemented.
@@ -127,7 +125,7 @@ installed as described in the repository README. From this Aeonic checkout:
 
 ```sh
 npm test
-npm run audit:sansa
+npm run audit:sansa -- --report-dir "$(mktemp -d)"
 ```
 
 The default workspace layout uses sibling `altopelago/sansa` and

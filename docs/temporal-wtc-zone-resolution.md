@@ -1,8 +1,14 @@
-# Working WTC named-zone resolution
+# Experimental WTC named-zone resolution
 
-This experimental Python resolver maps a civil clock reading to a named time zone using explicitly supplied rules.
-It is explicitly selected. Existing Aeonic temporal operations continue to
-use their own contracts and snapshot identifiers.
+This Python-only experiment resolves a local date and time in a named zone.
+A clock reading can occur twice when clocks move back, or fall into a gap
+when clocks move forward. The caller supplies the zone rules and chooses
+how to handle those cases. The frozen civil and known-offset profiles do
+not depend on this resolver.
+
+See the [resolver tests](../implementations/python/test_temporal_wtc.py)
+and [civil-day shift tests](../implementations/python/test_temporal_wtc_civil_day.py)
+for executable examples. These operations have no frozen conformance claim.
 
 ## Python operation
 
@@ -72,7 +78,8 @@ for the shared draft cases only.
 
 ## Sun-dial boundary replay
 
-With the checkout containing the separately pinned Sun-dial CTS manifest, run:
+Set `CTS_ROOT` to the [Sun-dial CTS revision](https://github.com/aeonite-org/aeonite-cts/tree/f4d3fc8eaae1a7d1c34b208f1957d85f6e544c43)
+and run the following command from the Aeonic root.
 
 ```sh
 python3 scripts/run-wtc-zone-resolution-cts.py --sun-dial --cts-root "$CTS_ROOT"
