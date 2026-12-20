@@ -146,7 +146,7 @@ class Invocation {
   if(r.status!=='ok'&&r.status!=='target_year_out_of_range'){diag(r.status,'authority');return this.sorted(a);}
   a.authority=clone(this.ctx.pin);a.authorityAssessment='confirmed';a.canonicalZone=this.ctx.authority.aliases[c.zone]??null;
   if(c.anchor==='Z'){a.disposition='selected';a.selected={instant:intrinsic,offsetSeconds:'0',origin:'intrinsic'};if(r.status==='ok')a.projection=r.projection;else diag(r.status,'projection');return this.sorted(a);}
-  check(r.status==='ok','malformed_adapter_output','query','authorityResponse');a.zoneMapping=r.mapping;const all=r._all;
+  if(r.status==='target_year_out_of_range'){a.disposition='rejected';diag(r.status,'selection');return this.sorted(a);}a.zoneMapping=r.mapping;const all=r._all;
   let chosen=null;
   if(known){chosen=all.find(k=>BigInt(k.offset)===offset(c.anchor));a.offsetAgreement=chosen?'matching':'nonmatching';if(!chosen)a.authorityAssessment='contradicted';if(overflow)return this.sorted(a);
    if(!chosen){if(policies.conflictAuthority==='reject'){a.disposition='rejected';diag('offset_zone_conflict','selection');return this.sorted(a);}if(policies.conflictAuthority==='preserve'){a.disposition='preserved';return a;}if(policies.conflictAuthority==='temporal'){a.disposition='selected';a.selected={instant:intrinsic,offsetSeconds:String(offset(c.anchor)),origin:'intrinsic'};if(covers(this.ctx.pin,coordinate(intrinsic))){const p=yield* this.query('projection',c,coordinate(intrinsic));if(p.status==='ok')a.projection=p.projection;else diag(p.status,'projection');}else diag('authority_outside_coverage','projection');return this.sorted(a);}a.intrinsicDisposition='disregardedByReference';}

@@ -243,7 +243,8 @@ class Invocation:
    if r['status']=='ok':a['projection']=r['projection']
    else:diag(r['status'],'projection')
    return self.sorted(a)
-  check(r['status']=='ok','malformed_adapter_output','query','authorityResponse');a['zoneMapping']=r['mapping'];all_positions=self.orders[id(r)];chosen=None
+  if r['status']=='target_year_out_of_range':a['disposition']='rejected';diag(r['status'],'selection');return self.sorted(a)
+  a['zoneMapping']=r['mapping'];all_positions=self.orders[id(r)];chosen=None
   if known:
    chosen=next((k for k in all_positions if integer_value(k['offset'])==offset(c['anchor'])),None);a['offsetAgreement']='matching' if chosen else 'nonmatching'
    if not chosen:a['authorityAssessment']='contradicted'

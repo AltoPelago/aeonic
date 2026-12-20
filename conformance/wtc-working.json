@@ -4,14 +4,13 @@
   "stable_conformance_claim": false,
   "semantic_execution": false,
   "provider_execution_verified": false,
-  "owning_specification_revision": "3c51907bc06fa32125c1708106ba18da8b64318c",
-  "merged_specs_commit": "8bee9b482e8c63fdf3da39140e8a7ac2aa74dbcf",
-  "cts_commit": "bafd696b09c1b18b0b67e7ceca4fe2263be0e4b1",
+  "owning_specification_revision": "b26d27d1e9a9b8a4acf3336fe226bf17713073ca",
+  "cts_commit": "3414bf879bd9923a8f1baee36d5c13f70137e2e9",
   "artifact_sha256": {
-    "manifest": "fa9a08181310136abcfbcf9f5a57865487b8017d936603bef297d143ac095bb3",
+    "manifest": "11da627658b6577d7ae0f6a6983e4e133a2982c0f93be1e3b2ed6ac98c67c7fd",
     "runner": "a7e1a56f8088cf51a715c97c17d01928c2ef0eff3deb68d3eaaeb797d30c3f41",
-    "source": "687b4c59bf6ddb550a711b808a97e459444ddf4cd6f89c4bdd016e1afec6fe50",
-    "schema": "4466b56be0cd096a41b2f9b909a4b3f1fd68f934097b225351a67d710afc6785",
+    "source": "95b366879dad13ffa1a49a62ea40399d0c408415c950357cab30830976601173",
+    "schema": "fed3b72999120a8b69cd084a52d173d890619d642a0c3ebccf5d133c1ac3bafc",
     "defaults": "bbf959aefca9d18d39b8e2979412efa9be208147e005f3e4440ae38e1fdab964",
     "authority": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
     "binding_schema": "aedc3cfda9726e9755857d8e811f8ec946249f77b568c0b1e3a3c89b482cdf59"
@@ -58,25 +57,25 @@
     }
   },
   "report_sha256": {
-    "results/wtc-javascript-all-working.json": "df8804994b515f5cff77c13b081adccda46fef83814859d8fc60058f1ce60a7d",
-    "results/wtc-javascript-resolution-working.json": "1e22947ca4d5d77435d1566ea6c307842e3d45cc24339400a99cfc8377dbf7cd",
-    "results/wtc-javascript-materialization-working.json": "9725483c99234c5739dd6f6da332263b6f20a8ddc2327406d92de815ea71c129",
-    "results/wtc-javascript-export-working.json": "5945ca0c5584c08fe5df7740ac2fcf28706fed3f1f3354b6fafe6a22b2900c97",
-    "results/wtc-python39-all-working.json": "df8804994b515f5cff77c13b081adccda46fef83814859d8fc60058f1ce60a7d",
-    "results/wtc-python39-resolution-working.json": "1e22947ca4d5d77435d1566ea6c307842e3d45cc24339400a99cfc8377dbf7cd",
-    "results/wtc-python39-materialization-working.json": "9725483c99234c5739dd6f6da332263b6f20a8ddc2327406d92de815ea71c129",
-    "results/wtc-python39-export-working.json": "5945ca0c5584c08fe5df7740ac2fcf28706fed3f1f3354b6fafe6a22b2900c97",
-    "results/wtc-python314-all-working.json": "df8804994b515f5cff77c13b081adccda46fef83814859d8fc60058f1ce60a7d",
-    "results/wtc-python314-resolution-working.json": "1e22947ca4d5d77435d1566ea6c307842e3d45cc24339400a99cfc8377dbf7cd",
-    "results/wtc-python314-materialization-working.json": "9725483c99234c5739dd6f6da332263b6f20a8ddc2327406d92de815ea71c129",
-    "results/wtc-python314-export-working.json": "5945ca0c5584c08fe5df7740ac2fcf28706fed3f1f3354b6fafe6a22b2900c97"
+    "results/wtc-javascript-all-working.json": "d5bf4e01446b552b2406e6895261812b48db9099ccee9228660c835caa93e99b",
+    "results/wtc-javascript-resolution-working.json": "0e82e8590810baf85ff1f2002fb37bd8658c835252632dc3c0a03bc723ebb261",
+    "results/wtc-javascript-materialization-working.json": "0a3f08f7903238e7c0c546d12b649685e741117f1be9cbabe72d4499e44b8a7f",
+    "results/wtc-javascript-export-working.json": "5345c42bb4166e833ef9c3627ad17c551d2d58836cee95ec0dd4f2a8cd1f0591",
+    "results/wtc-python39-all-working.json": "d5bf4e01446b552b2406e6895261812b48db9099ccee9228660c835caa93e99b",
+    "results/wtc-python39-resolution-working.json": "0e82e8590810baf85ff1f2002fb37bd8658c835252632dc3c0a03bc723ebb261",
+    "results/wtc-python39-materialization-working.json": "0a3f08f7903238e7c0c546d12b649685e741117f1be9cbabe72d4499e44b8a7f",
+    "results/wtc-python39-export-working.json": "5345c42bb4166e833ef9c3627ad17c551d2d58836cee95ec0dd4f2a8cd1f0591",
+    "results/wtc-python314-all-working.json": "d5bf4e01446b552b2406e6895261812b48db9099ccee9228660c835caa93e99b",
+    "results/wtc-python314-resolution-working.json": "0e82e8590810baf85ff1f2002fb37bd8658c835252632dc3c0a03bc723ebb261",
+    "results/wtc-python314-materialization-working.json": "0a3f08f7903238e7c0c546d12b649685e741117f1be9cbabe72d4499e44b8a7f",
+    "results/wtc-python314-export-working.json": "5345c42bb4166e833ef9c3627ad17c551d2d58836cee95ec0dd4f2a8cd1f0591"
   },
   "implementation_files_sha256": {
-    "src/temporal-wtc.js": "b789da7e4e04b796d98ab9c454fabe27fd49b97e1a44f0c06f734d0902d1a6c3",
-    "src/wtc-data.js": "6616eb6dfd80ee2ae3248505bd49e33c15823ea909766a10440d2f1f217fffa2",
+    "src/temporal-wtc.js": "06e8e608b06a29255573f7de8b7d436e0085f347173dfc8a3978791ab4c82800",
+    "src/wtc-data.js": "f9858ad4ad210167c118c43649127c87285cf59a13ce94e0cedf36bd1d89d9a2",
     "src/wtc-authority.js": "04adbd533919aa4b0809e34bfbfe7872898a269f7d5b62b7ad82177013d4e55d",
-    "src/wtc-schema.js": "8ba0f58fd95d13e522a9e0380c321257fd6dc4f0d854b17532ce3392660aa18b",
-    "implementations/python/wtc_binding.py": "d7c2343f27f9db17cf24e428278f17a814f8c034a67637e88f6b3682b01e2dcd",
+    "src/wtc-schema.js": "743d41d9b9d9c257085a1ee184e51a6b0ab2568679c0f1685744a06524cf23b2",
+    "implementations/python/wtc_binding.py": "c5c532dbf1b7c3d6763a1fc6ea3b024662053d264917df14460698168bdbdb13",
     "implementations/python/wtc_data.py": "fe9a94c79a4b61485a5a5612e1ce9f24a15479282a6c114afbc0cb5721fb0440",
     "implementations/python/wtc_authority.py": "83403a5eb2c9e6d4079272e95168f3ef7df7d5bffa418b290081008f2d3fc6af",
     "scripts/wtc-cts-adapter.mjs": "3ccb68d089eb876cbbb47bf9951b70fd220bee4fc8006d407a9e4dcb500e23f8",
@@ -91,5 +90,6 @@
     "package.json": "40ddd79680b17d4684c9e5137e64aee751f4f1c57475ec6471fec00bd3c5f00a",
     "scripts/wtc-cts-schema.mjs": "f1ad77d9e0b209db6822355a87dc2739f58a20fe3263ae88fbae57c9d58a5d0e",
     "resources/wtc/cts-binding.schema.json": "aedc3cfda9726e9755857d8e811f8ec946249f77b568c0b1e3a3c89b482cdf59"
-  }
+  },
+  "specs_commit": "b26d27d1e9a9b8a4acf3336fe226bf17713073ca"
 }

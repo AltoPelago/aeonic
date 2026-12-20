@@ -100,3 +100,18 @@ class WtcQaRegressions(unittest.TestCase):
   for value in [None,True,False,'é😀\n\u0001"\\',[],{'a':['x',None,False],'b':{'c':''}}]:
    n=logical_bytes(value);self.assertEqual(bounded_bytes(value,n,'trust','verificationInput'),n)
    with self.assertRaises(Failure):bounded_bytes(value,n-1,'trust','verificationInput')
+
+
+class WtcUnavailableStatuses(unittest.TestCase):
+ def test_gap_query_unavailability_is_closed_and_preserves_status(self):
+  seed=create_wtc_context(authority=authority()).evaluate(resolve('2024-03-31T02:30:00&Test/Shift'))
+  for phase in ['gapBounds','mapping']:
+   for status in ['authority_unavailable','zone_unavailable','authority_outside_coverage','target_year_out_of_range']:
+    calls=[]
+    def query(r):
+     calls.append(r['kind'])
+     return dict(kind=r['kind'],status='ok',start='2024-03-31T02:00:00',end='2024-03-31T03:00:00') if r['kind']=='gapBounds' and phase=='mapping' else dict(kind=r['kind'],status=status)
+    a=register_wtc_authority(pin=create_wtc_context(authority=authority()).authority,zones=['Test/Shift'],identity='statuses',verify=lambda p:True,query=query);c=create_wtc_context(authority=a,verify_assessment=lambda r:dict(accepted=True,evidence=''));out=c.evaluate(dict(binding=BINDING,profile=PROFILE,operation='materializeGap',input=dict(assessment=seed.result['assessment']),outputPolicy=dict(action='nextValid',fractionScale='0')))
+    self.assertEqual(out.result['reason'],status);self.assertEqual(out.result['stage'],'output');self.assertTrue(matches('failure',out.result));self.assertIsNone(out.assessment_handle);self.assertEqual(out.result['work']['authority'],'2' if phase=='mapping' else '1');self.assertEqual(calls,['gapBounds','mapping'] if phase=='mapping' else ['gapBounds'])
+ def test_mapping_domain_refusal_does_not_invent_candidates(self):
+  a=register_wtc_authority(pin=create_wtc_context(authority=authority()).authority,zones=['Test/Constant'],identity='mapping-domain',verify=lambda p:True,query=lambda r:dict(kind=r['kind'],status='target_year_out_of_range'));out=create_wtc_context(authority=a).evaluate(resolve());a=out.result['assessment'];self.assertEqual(a['disposition'],'rejected');self.assertEqual(a['zoneMapping']['cardinality'],'unresolved');self.assertEqual(a['diagnostics'],[dict(reason='target_year_out_of_range',scope='selection')]);self.assertTrue(matches('assessment',a))

@@ -1,6 +1,6 @@
 # Portable Sun-dial WTC binding
 
-This mutable binding implements the owning unpublished [WTC contract](https://github.com/aeonite-org/aeonite-specs/blob/3c51907bc06fa32125c1708106ba18da8b64318c/sources/aes/v1/aeonic-temporal-wtc-v1.aeon). Resolution, Gap Materialization and Export are independently selectable complete capabilities. Existing frozen temporal profiles and the earlier Python experiment are separate APIs. There is no stable conformance claim.
+This mutable binding implements the owning unpublished [WTC contract](https://github.com/aeonite-org/aeonite-specs/blob/b26d27d1e9a9b8a4acf3336fe226bf17713073ca/sources/aes/v1/aeonic-temporal-wtc-v1.aeon). Resolution, Gap Materialization and Export are independently selectable complete capabilities. Existing frozen temporal profiles and the earlier Python experiment are separate APIs. There is no stable conformance claim.
 
 ## JavaScript
 

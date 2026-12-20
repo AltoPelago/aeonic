@@ -60,8 +60,8 @@ export function admit(input,limits,stage='admission',location='root',bad='invali
     if(level>limits.depth)stop();if(active.has(v))invalid();
     if(memo.has(v)){const z=memo.get(v);if(level+z.h-1>limits.depth)stop();return z;}
     const arr=Array.isArray(v),proto=Object.getPrototypeOf(v);
-    if(arr){const c=Object.getOwnPropertyDescriptor(proto??{},'constructor');if(!c||typeof c.value!=='function'||Function.prototype.toString.call(c.value)!==Function.prototype.toString.call(Array))invalid();}
-    else if(proto!==null){const c=Object.getOwnPropertyDescriptor(proto,'constructor');if(Object.getPrototypeOf(proto)!==null||!c||typeof c.value!=='function'||Function.prototype.toString.call(c.value)!==Function.prototype.toString.call(Object))invalid();}
+    if(arr){const c=Object.getOwnPropertyDescriptor(proto??{},'constructor');if(!c||typeof c.value!=='function'||Function.prototype.toString.call(c.value)!==Function.prototype.toString.call(Array)||Object.getOwnPropertyDescriptor(c.value,'prototype')?.value!==proto)invalid();}
+    else if(proto!==null){const c=Object.getOwnPropertyDescriptor(proto,'constructor');if(Object.getPrototypeOf(proto)!==null||!c||typeof c.value!=='function'||Function.prototype.toString.call(c.value)!==Function.prototype.toString.call(Object)||Object.getOwnPropertyDescriptor(c.value,'prototype')?.value!==proto)invalid();}
     active.add(v);const out=arr?[]:Object.create(null);let b=2,n=1,t=0,h=1,count=0;
     if(arr&&v.length>limits.nodes)stop();
     const consume=(key,desc)=>{

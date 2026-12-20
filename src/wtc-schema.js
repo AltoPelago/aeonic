@@ -1031,6 +1031,8 @@ export default {
         "confirmed_zone_gap_required",
         "zone_gap",
         "ambiguous_gap_boundary",
+        "authority_unavailable",
+        "zone_unavailable",
         "authority_outside_coverage",
         "target_year_out_of_range",
         "target_offset_precision_loss",

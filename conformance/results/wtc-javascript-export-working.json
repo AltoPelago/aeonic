@@ -1,7 +1,7 @@
 {
   "status": "passed",
   "target": "aeonic-temporal-wtc-v1-next",
-  "manifest_sha256": "fa9a08181310136abcfbcf9f5a57865487b8017d936603bef297d143ac095bb3",
+  "manifest_sha256": "11da627658b6577d7ae0f6a6983e4e133a2982c0f93be1e3b2ed6ac98c67c7fd",
   "capabilities": [
     "export"
   ],

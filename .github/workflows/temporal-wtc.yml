@@ -23,12 +23,12 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: bafd696b09c1b18b0b67e7ceca4fe2263be0e4b1
+          ref: 3414bf879bd9923a8f1baee36d5c13f70137e2e9
           path: .cts
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: 8bee9b482e8c63fdf3da39140e8a7ac2aa74dbcf
+          ref: b26d27d1e9a9b8a4acf3336fe226bf17713073ca
           path: .specs
       - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
       - run: node --test test/wtc-binding.test.js test/wtc-playground.test.js
@@ -52,12 +52,12 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: bafd696b09c1b18b0b67e7ceca4fe2263be0e4b1
+          ref: 3414bf879bd9923a8f1baee36d5c13f70137e2e9
           path: .cts
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: 8bee9b482e8c63fdf3da39140e8a7ac2aa74dbcf
+          ref: b26d27d1e9a9b8a4acf3336fe226bf17713073ca
           path: .specs
       - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
       - run: python3 -m unittest discover -s implementations/python -p test_wtc_binding.py -v

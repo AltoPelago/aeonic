@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { boundedBytes, bytes } from '../src/wtc-data.js';
+import { boundedBytes, bytes, matches } from '../src/wtc-data.js';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { createWtcTransitionAuthority, createWtcContext, createWtcTrustStore, registerWtcAuthority, evaluateWtcAsync, WTC_BINDING, WTC_PROFILE } from '../src/temporal-wtc.js';
@@ -64,4 +64,21 @@ test('verification inputs are measured before any full evidence serialization',(
  try{for(const n of [1024,2048]){const out=c.evaluate(exporting(seed.result.assessment),{evidence:'x'.repeat(n),resourceLimits:{verificationInputBytes:1024}});assert.equal(out.result.reason,'resource_limit');assert.equal(out.result.location,'verificationInput');assert.equal(out.result.work.verification,'0');}assert.equal(callbacks,0);assert.equal(serializations,0);}finally{JSON.stringify=stringify;}
  assert.equal(c.evaluate(exporting(seed.result.assessment),{evidence:'',resourceLimits:{verificationInputBytes:1024}}).result.outcome,'value');assert.equal(callbacks,1);
  for(const value of [null,true,false,'é😀\n\u0001"\\',[],{a:['x',null,false],b:{c:''}}]){const n=bytes(value);assert.equal(boundedBytes(value,n,'trust','verificationInput'),n);assert.throws(()=>boundedBytes(value,n-1,'trust','verificationInput'));}
+});
+
+test('expected unavailable provider statuses remain bounded failures at either gap phase',()=>{
+ const seed=createWtcContext({authority:authority()}).evaluate(resolve('2024-03-31T02:30:00&Test/Shift'));
+ for(const phase of ['gapBounds','mapping'])for(const status of ['authority_unavailable','zone_unavailable','authority_outside_coverage','target_year_out_of_range']){
+  const calls=[],a=registerWtcAuthority({pin:authority().pin,zones:['Test/Shift'],identity:'status-test',verify:()=>true,query:r=>{calls.push(r.kind);return r.kind==='gapBounds'&&phase==='mapping'?{kind:r.kind,status:'ok',start:'2024-03-31T02:00:00',end:'2024-03-31T03:00:00'}:{kind:r.kind,status};}});
+  const c=createWtcContext({authority:a,verifyAssessment:()=>({accepted:true,evidence:''})}),out=c.evaluate({binding:WTC_BINDING,profile:WTC_PROFILE,operation:'materializeGap',input:{assessment:seed.result.assessment},outputPolicy:{action:'nextValid',fractionScale:'0'}});
+  assert.equal(out.result.reason,status);assert.equal(out.result.stage,'output');assert.equal(matches('failure',out.result),true);assert.equal(out.assessmentHandle,null);assert.equal(out.result.work.authority,phase==='mapping'?'2':'1');assert.deepEqual(calls,phase==='mapping'?['gapBounds','mapping']:['gapBounds']);
+ }
+ const a=registerWtcAuthority({pin:authority().pin,zones:['Test/Constant'],identity:'mapping-domain',verify:()=>true,query:r=>({kind:r.kind,status:'target_year_out_of_range'})}),out=createWtcContext({authority:a}).evaluate(resolve());
+ assert.equal(out.result.outcome,'assessment');assert.equal(out.result.assessment.disposition,'rejected');assert.equal(out.result.assessment.zoneMapping.cardinality,'unresolved');assert.deepEqual(out.result.assessment.diagnostics,[{reason:'target_year_out_of_range',scope:'selection'}]);assert.equal(matches('assessment',out.result.assessment),true);
+});
+
+test('copying native constructors does not make a custom prototype ordinary',()=>{
+ const c=createWtcContext();
+ for(const value of [resolve(),[]]){const native=Array.isArray(value)?Array:Object,proto=Object.assign(Object.create(native===Array?Array.prototype:null),{constructor:native});Object.setPrototypeOf(value,proto);assert.equal(c.evaluate(value).result.reason,'invalid_request');}
+ const foreign=runInContext('({binding:"'+WTC_BINDING+'",profile:"'+WTC_PROFILE+'",operation:"resolve",input:{claim:{datatype:"wtc",text:"2024-01-01T10:00:00&Test/Constant"}}})',createContext({}));assert.equal(c.evaluate(foreign).result.outcome,'assessment');
 });
