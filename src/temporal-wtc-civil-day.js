@@ -182,6 +182,7 @@ function admit(root, limits, decoded) {
       if (active.has(v)) throw invalid;
       spend(2);
       active.add(v);
+      if (stack.length) stack.at(-1).nested = true;
       const out = decoded ? (Array.isArray(v) ? [] : Object.create(null)) : null;
       stack.push({ v, out, iterator: members(v, decoded), first: true });
       return out;
@@ -194,6 +195,13 @@ function admit(root, limits, decoded) {
     const frame = stack.at(-1),
       step = frame.iterator.next();
     if (step.done) {
+      // A scalar-only record can be checked now, before a later sibling
+      // exhausts a guard or a deep ancestor reaches the native clone stack.
+      // Never clone a subtree until all of its descriptors have passed.
+      if (!decoded && !frame.nested && !Array.isArray(frame.v)) {
+        const snapshot = structuredClone(frame.v);
+        if (Object.getPrototypeOf(snapshot) !== Object.prototype) throw invalid;
+      }
       active.delete(frame.v);
       stack.pop();
       continue;
@@ -215,7 +223,17 @@ function admit(root, limits, decoded) {
   // or an iterator disguised as a record) without consuming the iterator.
   if (decoded) return result;
   try {
-    return structuredClone(root);
+    const snapshot = structuredClone(root);
+    // Some host instances can be cloned but lose ordinary fields and
+    // recover a built-in prototype. Reject them even in nested positions.
+    const pending = [snapshot];
+    while (pending.length) {
+      const value = pending.pop();
+      if (value === null || typeof value !== 'object') continue;
+      if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) throw invalid;
+      for (const key of Object.keys(value)) pending.push(value[key]);
+    }
+    return snapshot;
   } catch (error) {
     // A raised depth limit can admit plain graphs beyond the host clone
     // stack. Keep the already checked input for synchronous shape checks.

@@ -188,3 +188,15 @@ test('a raised depth allowance preserves the native shape diagnostic', () => {
   assert.equal(shiftCivilDay(deep, { depth: 5001 }).stage, 'shape');
   assert.equal(shiftCivilDay(deep).reason, 'resource_limit');
 });
+
+test('disguised native leaves reject before later guards or a deep clone', () => {
+  const req = request();
+  const module = new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+  req.policy = Object.assign(Object.setPrototypeOf(module, null), req.policy);
+  assert.equal(shiftCivilDay(req).stage, 'admission');
+  const weak = Object.setPrototypeOf(new WeakRef({}), null);
+  assert.equal(shiftCivilDay([weak, null], { nodes: 2 }).reason, 'invalid_request');
+  let deep = [];
+  for (let i = 0; i < 5000; i++) deep = [deep];
+  assert.equal(shiftCivilDay([deep, weak], { depth: 5003 }).stage, 'admission');
+});
