@@ -65,3 +65,15 @@ class CivilDayBindingTests(unittest.TestCase):
             self.assertEqual(shift_civil_day_text(text, dict(nodes=0))["reason"], "resource_limit")
             self.assertEqual(shift_civil_day_text(text)["reason"], "invalid_request")
         self.assertEqual(shift_civil_day_text("["*5000 + "]"*5000)["reason"], "resource_limit")
+
+    def test_fraction_and_context_spelling(self):
+        for text in ("2025-05-01T12:30.1&UTC/Test", "2025-05-01T12:60.0&X",
+                     "2025-05-01T12:30:00&T12:Z", "2025-05-01T12:30:00&Zone/T12:Z"):
+            req = request(text, "0")
+            for out in (shift_civil_day(req), shift_civil_day_text(json.dumps(req))):
+                self.assertEqual(out["reason"], "malformed_wtc")
+                self.assertEqual(out["work"]["calendar"], "0")
+                self.assertNotIn("derivedClaim", out)
+        valid = "2025-05-01T12:30:00.1&T12Z"
+        self.assertEqual(shift_civil_day(request(valid, "0"))["derivedClaim"]["text"], valid)
+        self.assertEqual(shift_civil_day(request("2025-05-01T12:&Etc/UTC"))["reason"], "incomplete_civil_fields")

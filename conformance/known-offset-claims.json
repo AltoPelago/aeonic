@@ -144,7 +144,7 @@
     "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
     ".github/workflows/temporal-known-offset.yml": "08825ece84489dea6a7d8e6033f18a1f01d7502f9f5dccf9fdba98c5dbce5dae",
     "docs/temporal-known-offset.md": "01bcd11ef5071fcda32d00ca42327101ca9a18b6ecaeb208a54f24f3cea6102f",
-    "README.md": "9b951eddb2f074558aa08e89ab5dd4b2b810e9d738e19d91986766a4d5ce43ef",
+    "README.md": "fba3cc8f185551de6cc3488c14f87e776ae735260262d7406ac8d7ab1d9e4121",
     "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",

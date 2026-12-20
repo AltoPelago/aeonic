@@ -220,7 +220,10 @@ def _evaluate(request, raw, limits, profile, available):
         return fail("invalid_operand")
     text = source["text"]
     parsed = parse_claim(text)
-    if not parsed:
+    # Reduced-clock recognition cannot supply seconds without minutes
+    # or repair a clock-like substring inside the authored context.
+    if (not parsed or (parsed["second"] and not parsed["minute"])
+            or parsed["zone"] != text.partition("&")[2]):
         return fail("malformed_wtc")
     if parsed["second"] == "60":
         return fail("unsupported_second")

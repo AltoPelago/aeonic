@@ -111,3 +111,66 @@ test('civil day text syntax precedes logical guards and numbers remain prohibite
   );
   assert.equal(shiftCivilDayText('['.repeat(5000) + ']'.repeat(5000)).reason, 'resource_limit');
 });
+
+test('validate the original context and fraction position before eligibility', () => {
+  for (const text of [
+    '2025-05-01T12:30.1&UTC/Test',
+    '2025-05-01T12:60.0&X',
+    '2025-05-01T12:30:00&T12:Z',
+    '2025-05-01T12:30:00&Zone/T12:Z',
+  ]) {
+    const req = request(text, '0');
+    for (const out of [shiftCivilDay(req), shiftCivilDayText(JSON.stringify(req))]) {
+      assert.equal(out.reason, 'malformed_wtc', text);
+      assert.equal(out.work.calendar, '0');
+      assert.ok(!Object.hasOwn(out, 'derivedClaim'));
+    }
+  }
+  const valid = '2025-05-01T12:30:00.1&T12Z';
+  assert.equal(shiftCivilDay(request(valid, '0')).derivedClaim.text, valid);
+  assert.equal(shiftCivilDay(request('2025-05-01T12:&Etc/UTC')).reason, 'incomplete_civil_fields');
+});
+
+test('literal UTF-16 halves cannot borrow their missing half from an escape', () => {
+  for (const raw of ['"\ud800\\udc00"', '"\\ud800\udc00"', '{"\ud800\\udc00":0}']) {
+    assert.equal(shiftCivilDayText(raw, { nodes: 0 }).reason, 'invalid_request');
+  }
+  for (const raw of ['"\\ud800\\udc00"', '"\ud800\udc00"'])
+    assert.equal(shiftCivilDayText(raw, { nodes: 0 }).reason, 'resource_limit');
+});
+
+test('native brands survive prototype changes and wide input stops before key copies', () => {
+  for (const exotic of [
+    new Map([['count', '-1']]),
+    new Date(),
+    new Number(2),
+    new Set(),
+    Promise.resolve(),
+    new Uint8Array(),
+  ]) {
+    const req = request();
+    req.policy = Object.assign(Object.setPrototypeOf(exotic, null), req.policy);
+    assert.equal(shiftCivilDay(req).reason, 'invalid_request');
+  }
+  const req = request();
+  Object.setPrototypeOf(req.policy, null);
+  assert.equal(shiftCivilDay(req).outcome, 'derived');
+  for (const width of [32, 1024]) {
+    const wide = Object.fromEntries(Array.from({ length: width }, (_, i) => ['k' + i, false]));
+    const extra = Object.assign([], wide);
+    const keys = Reflect.ownKeys;
+    let copies = 0;
+    try {
+      Reflect.ownKeys = (value) => {
+        const result = keys(value);
+        if (value === wide || value === extra) copies += result.length;
+        return result;
+      };
+      assert.equal(shiftCivilDay(wide, { nodes: 1 }).reason, 'resource_limit');
+      assert.equal(shiftCivilDay(extra, { nodes: 1 }).reason, 'invalid_request');
+    } finally {
+      Reflect.ownKeys = keys;
+    }
+    assert.equal(copies, 0);
+  }
+});

@@ -23,8 +23,30 @@ const record = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const shape = (x, keys) =>
   record(x) && Object.keys(x).length === keys.length && keys.every((k) => Object.hasOwn(x, k));
 
+// Internal slots survive replacement of the prototype. Use native brand
+// checks only. Symbol.toStringTag and host property reads can run user code.
+const special = [
+  types.isArgumentsObject,
+  types.isAnyArrayBuffer,
+  types.isArrayBufferView,
+  types.isBoxedPrimitive,
+  types.isDate,
+  types.isExternal,
+  types.isGeneratorObject,
+  types.isMap,
+  types.isMapIterator,
+  types.isModuleNamespaceObject,
+  types.isNativeError,
+  types.isPromise,
+  types.isRegExp,
+  types.isSet,
+  types.isSetIterator,
+  types.isWeakMap,
+  types.isWeakSet,
+];
+
 function plain(value) {
-  if (types.isProxy(value)) return false;
+  if (types.isProxy(value) || special.some((check) => check(value))) return false;
   const proto = Object.getPrototypeOf(value);
   if (!proto || types.isProxy(proto)) return proto === null && !Array.isArray(value);
   const ctor = Object.getOwnPropertyDescriptor(proto, 'constructor')?.value;
@@ -41,7 +63,9 @@ function plain(value) {
 // member names. A numeric token remains an opaque prohibited scalar.
 function decode(raw, limit) {
   if (typeof raw === 'string') {
-    if (Buffer.byteLength(raw) > limit) throw exceeded;
+    if (raw.length > limit || Buffer.byteLength(raw) > limit) throw exceeded;
+    // Reject isolated literal halves before unescaping can combine them.
+    if (/[\ud800-\udfff]/u.test(raw)) throw invalid;
   } else {
     if (!types.isUint8Array(raw)) throw invalid;
     const byteLength = Object.getOwnPropertyDescriptor(
@@ -109,15 +133,23 @@ function* members(obj, decoded) {
     return;
   }
   if (!plain(obj)) throw invalid;
-  if (Array.isArray(obj)) {
-    for (let i = 0; i < obj.length; i++) yield [i, Object.getOwnPropertyDescriptor(obj, i)];
-    if (Reflect.ownKeys(obj).length !== obj.length + 1) throw invalid;
-  } else {
-    for (const key of Reflect.ownKeys(obj)) {
-      if (typeof key !== 'string') throw invalid;
+  const array = Array.isArray(obj);
+  let count = 0;
+  if (array) {
+    for (; count < obj.length; count++) yield [count, Object.getOwnPropertyDescriptor(obj, count)];
+  }
+  // Avoid creating a full key array before the first child has spent a
+  // node. Only audit hidden keys after admitting the enumerable surface.
+  for (const key in obj) {
+    if (!Object.hasOwn(obj, key)) continue;
+    if (array) {
+      if (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= count) throw invalid;
+    } else {
+      count++;
       yield [key, Object.getOwnPropertyDescriptor(obj, key)];
     }
   }
+  if (Reflect.ownKeys(obj).length !== count + (array ? 1 : 0)) throw invalid;
 }
 
 // Only pending siblings and active ancestors are retained. Each shared
@@ -217,7 +249,14 @@ function evaluate(input, raw, limits, profile, available) {
   if (!shape(source, ['datatype', 'text']) || source.datatype !== 'wtc' || typeof source.text !== 'string')
     return reject('invalid_operand');
   const parsed = parseClaim(source.text);
-  if (!parsed) return reject('malformed_wtc');
+  // The shared reader also recognizes reduced clocks. Reject a seconds
+  // field without minutes and any normalization inside the authored zone.
+  if (
+    !parsed ||
+    (parsed.second && !parsed.minute) ||
+    parsed.zone !== source.text.slice(source.text.indexOf('&') + 1)
+  )
+    return reject('malformed_wtc');
   if (parsed.second === '60') return reject('unsupported_second');
   if (parsed.fraction.length > 9) return reject('unsupported_fraction_precision');
   if (parsed.date.length !== 10 || !parsed.second) return reject('incomplete_civil_fields');

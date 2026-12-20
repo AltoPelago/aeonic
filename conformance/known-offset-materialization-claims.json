@@ -197,7 +197,7 @@
     "tools/playground/index.html": "0bbb2f89941139276c48a3be97e0acaf618ce9596f9c5550c93637102f6f7fd0",
     "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13",
     "package.json": "754baa06f373d06b7976d060f9cb7e9fe332a25f70d101db1ef37a064ab916d6",
-    "README.md": "9b951eddb2f074558aa08e89ab5dd4b2b810e9d738e19d91986766a4d5ce43ef",
+    "README.md": "fba3cc8f185551de6cc3488c14f87e776ae735260262d7406ac8d7ab1d9e4121",
     "docs/temporal-known-offset-materialization.md": "f7e856be391197af1031e7f38be01452d588d75cb4eba833351747cf439ef2c0",
     "test/temporal-known-offset-materialization.test.js": "304c17ac6fca76342c4342e6ef068ea1ce2e4760d23f65b5ac07f6ce48fdd325",
     "test/known-offset-materialization-target.test.js": "1db83256711663fd849e833f03b8baedff6a7d01d809472675ac987938bf1ae1",
