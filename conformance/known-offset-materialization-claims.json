@@ -196,8 +196,8 @@
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
     "tools/playground/index.html": "a7b2e735b533aa97e9fb73ec6a6eabe270b58ec2f6a0acf726c7a5012956699d",
     "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13",
-    "package.json": "40ddd79680b17d4684c9e5137e64aee751f4f1c57475ec6471fec00bd3c5f00a",
-    "README.md": "9cb5e35331de9646e7e966e05c418ad235732065c823c7533512c408e4571183",
+    "package.json": "b8681a593f0979760106f07dfbc86c6d5487bc16fdd3a81501cc9def3ac1aada",
+    "README.md": "9b951eddb2f074558aa08e89ab5dd4b2b810e9d738e19d91986766a4d5ce43ef",
     "docs/temporal-known-offset-materialization.md": "f7e856be391197af1031e7f38be01452d588d75cb4eba833351747cf439ef2c0",
     "test/temporal-known-offset-materialization.test.js": "304c17ac6fca76342c4342e6ef068ea1ce2e4760d23f65b5ac07f6ce48fdd325",
     "test/known-offset-materialization-target.test.js": "1db83256711663fd849e833f03b8baedff6a7d01d809472675ac987938bf1ae1",
@@ -260,6 +260,10 @@
       ],
       "evidence": "wtc-working.json",
       "scope": "Shared package, dispatcher, browser entrypoint and documentation fingerprints only. Existing operation engines, adapters, profiles, resource defaults and historical reports retain their exact bytes. Full product tests exercise existing APIs and actual HTTP dispatch; historical semantic/capacity qualification remains separate. No new frozen claim or historical execution date is asserted."
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "WTC snapshot adoption updates package.json, README.md; runtime semantics and retained reports are unchanged. See wtc-claims.json."
     }
   ]
 }

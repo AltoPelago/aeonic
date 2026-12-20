@@ -72,7 +72,7 @@ for example requests and Python support.
 | Work with civil dates and times | [Dates](docs/temporal-civil-date.md), [clocks](docs/temporal-civil-clock.md), [date-times](docs/temporal-civil-datetime.md) and [anchoring](docs/temporal-civil-anchor.md) |
 | Calculate in a known offset frame | [Coordinates](docs/temporal-known-offset.md), [arithmetic](docs/temporal-known-offset-arithmetic.md) and [materialization](docs/temporal-known-offset-materialization.md) |
 
-[Portable WTC binding](docs/temporal-wtc-binding.md) provides JavaScript and Python Resolution, explicit Gap Materialization and Export under the mutable Sun-dial binding. It uses explicitly verified authority/provider inputs, immutable native handles and receipts, exact output and bounded logical work. Try its dedicated WTC page in the local playground. It has no frozen conformance claim.
+[Portable WTC binding](docs/temporal-wtc-binding.md) provides JavaScript and Python Resolution, explicit Gap Materialization and Export under snapshot 0.1 of the Sun-dial binding. It uses explicitly verified authority/provider inputs, immutable native handles and receipts, exact output and bounded logical work. Try its dedicated WTC page in the local playground. The [source-bound frozen claim](conformance/wtc-claims.json) is separate from raw protocol reports; mutable next is explicit.
 
 **Experimental, Python only.** [WTC named-zone resolution and civil-day shifts](docs/temporal-wtc-zone-resolution.md)
 explore how local times behave around zone transitions. These experiments

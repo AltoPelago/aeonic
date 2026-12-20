@@ -1,9 +1,9 @@
-// Generated from resources/wtc/wtc-contract.schema.json; pinned by conformance/wtc-working.json.
+// Generated from resources/wtc/wtc-contract.schema.json; pinned by conformance/wtc-claims.json.
 export default {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aeonic-operations:temporal:wtc:contract:v1:working",
-  "title": "Sun-dial portable Aeonic binding working contract",
-  "description": "Closed mutable contract. Operational invariants and trusted native state require the owning source. Resource settings are trusted native configuration, not portable record numbers.",
+  "$id": "urn:aeonic-operations:temporal:wtc:contract:v1:snapshot-0.1",
+  "title": "Sun-dial portable Aeonic binding v1 snapshot 0.1 contract",
+  "description": "Closed immutable WTC contract. Operational invariants, trusted native state and source-bound qualification additionally require the frozen owning source.",
   "$ref": "#/$defs/request",
   "$defs": {
     "uint": {
