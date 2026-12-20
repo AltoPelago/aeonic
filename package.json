@@ -16,7 +16,8 @@
     "./temporal-civil-anchor": "./src/temporal-civil-anchor.js",
     "./temporal-known-offset": "./src/temporal-known-offset.js",
     "./temporal-known-offset-arithmetic": "./src/temporal-known-offset-arithmetic.js",
-    "./temporal-known-offset-materialization": "./src/temporal-known-offset-materialization.js"
+    "./temporal-known-offset-materialization": "./src/temporal-known-offset-materialization.js",
+    "./temporal-wtc": "./src/temporal-wtc.js"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -64,7 +65,9 @@
     "cts:known-offset-materialization": "python3 scripts/run-temporal-known-offset-materialization-cts.py --sut \"node scripts/temporal-known-offset-materialization-cts-adapter.mjs\"",
     "cts:known-offset-materialization:python": "python3 scripts/run-temporal-known-offset-materialization-cts.py --sut \"python3 implementations/python/temporal_known_offset_materialization.py\"",
     "cts:known-offset-materialization:next": "python3 scripts/run-temporal-known-offset-materialization-cts.py --next --sut \"node scripts/temporal-known-offset-materialization-cts-adapter.mjs\"",
-    "cts:known-offset-materialization:python:next": "python3 scripts/run-temporal-known-offset-materialization-cts.py --next --sut \"python3 implementations/python/temporal_known_offset_materialization.py\""
+    "cts:known-offset-materialization:python:next": "python3 scripts/run-temporal-known-offset-materialization-cts.py --next --sut \"python3 implementations/python/temporal_known_offset_materialization.py\"",
+    "cts:wtc": "python3 scripts/run-wtc-binding-cts.py --sut \"node scripts/wtc-cts-adapter.mjs\"",
+    "cts:wtc:python": "python3 scripts/run-wtc-binding-cts.py --sut \"python3 scripts/wtc-cts-adapter.py\""
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

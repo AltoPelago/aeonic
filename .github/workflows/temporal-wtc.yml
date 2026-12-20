@@ -1,0 +1,68 @@
+name: Portable WTC binding (mutable)
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  javascript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.14'
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: bafd696b09c1b18b0b67e7ceca4fe2263be0e4b1
+          path: .cts
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 8bee9b482e8c63fdf3da39140e8a7ac2aa74dbcf
+          path: .specs
+      - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
+      - run: node --test test/wtc-binding.test.js test/wtc-playground.test.js
+      - name: Complete mutable capability partitions
+        run: |
+          for capability in all resolution materialization export; do
+            python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'node scripts/wtc-cts-adapter.mjs' --capability-set "$capability"
+          done
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.14']
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: bafd696b09c1b18b0b67e7ceca4fe2263be0e4b1
+          path: .cts
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 8bee9b482e8c63fdf3da39140e8a7ac2aa74dbcf
+          path: .specs
+      - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
+      - run: python3 -m unittest discover -s implementations/python -p test_wtc_binding.py -v
+      - name: Complete mutable capability partitions
+        run: |
+          for capability in all resolution materialization export; do
+            python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'python3 scripts/wtc-cts-adapter.py' --capability-set "$capability"
+          done

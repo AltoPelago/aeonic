@@ -1,3 +1,4 @@
+import { runWtcPlaygroundProgram } from './wtc-playground-program.mjs';
 import { evaluateKnownOffsetMaterializationText } from '../src/temporal-known-offset-materialization.js';
 import { evaluateKnownOffsetArithmeticText } from '../src/temporal-known-offset-arithmetic.js';
 import { evaluateKnownOffsetText } from '../src/temporal-known-offset.js';
@@ -12,7 +13,7 @@ import { evaluateRationalArithmeticText } from '../src/rational-arithmetic.js';
 import { evaluateArithmeticAndMaterializeText, evaluateRationalArithmeticAndMaterializeText } from '../src/convenience.js';
 import { parseOutputPolicyText } from './playground-output-policy.mjs';
 
-const engines = { offsetMaterialization: evaluateKnownOffsetMaterializationText, offsetArithmetic: evaluateKnownOffsetArithmeticText, offset: evaluateKnownOffsetText, anchor: evaluateCivilAnchorText, clock: evaluateCivilClockText, datetime: evaluateCivilDateTimeText, temporal: evaluateTemporalText, comparison: evaluateComparisonText, finite: evaluateArithmeticText, rational: evaluateRationalArithmeticText };
+const engines = { wtc: runWtcPlaygroundProgram, offsetMaterialization: evaluateKnownOffsetMaterializationText, offsetArithmetic: evaluateKnownOffsetArithmeticText, offset: evaluateKnownOffsetText, anchor: evaluateCivilAnchorText, clock: evaluateCivilClockText, datetime: evaluateCivilDateTimeText, temporal: evaluateTemporalText, comparison: evaluateComparisonText, finite: evaluateArithmeticText, rational: evaluateRationalArithmeticText };
 let result;
 if (workerData.outputPolicyText !== undefined) {
   if (!['finite', 'rational'].includes(workerData.lane)) throw new TypeError('Combined arithmetic is unavailable for comparison.');

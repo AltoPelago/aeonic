@@ -80,7 +80,7 @@
     "scripts/temporal-civil-datetime-cts-adapter.mjs": "06b2758ce409914660a7ad4b8c876ede4ff282a7680c73a29166502ccc41b2eb",
     "scripts/run-temporal-civil-datetime-cts.py": "a9f0d36a1a67c6ef3c4213b3be053f17f2e88cc7c458884ac63a1452673c844f",
     "scripts/calibrate-temporal-civil-datetime-capacity.py": "16db1a8a4e763b658516230b0a4113e9b520dbb70fbdf7416530ddfd30a4f68f",
-    "package.json": "052ec468ad5325d2dc5d63617d6738413db8813560112351c08e99b2f4c52a9b"
+    "package.json": "40ddd79680b17d4684c9e5137e64aee751f4f1c57475ec6471fec00bd3c5f00a"
   },
   "verification_limits": [
     "Frozen combined reports pass 154 operation cases, four actual-result chains and one relation-law group: 355 SUT executions / 380 assertions. Failed, artifact-only or mutable runs cannot establish this claim.",
@@ -151,6 +151,15 @@
       ],
       "evidence": "known-offset-materialization-claims.json",
       "scope": "Shared package/UI/document/test fingerprints only; previous engines, adapters, profiles and limits remain unchanged. Six predecessor frozen temporal suites pass in all three local runtimes. Historical qualifications/reports remain separate; independent adoption QA pending."
+    },
+    {
+      "verified_on": "2026-12-20",
+      "change": "Add separate portable WTC binding and dedicated playground page",
+      "files": [
+        "package.json"
+      ],
+      "evidence": "wtc-working.json",
+      "scope": "Shared package, dispatcher, browser entrypoint and documentation fingerprints only. Existing operation engines, adapters, profiles, resource defaults and historical reports retain their exact bytes. Full product tests exercise existing APIs and actual HTTP dispatch; historical semantic/capacity qualification remains separate. No new frozen claim or historical execution date is asserted."
     }
   ]
 }
