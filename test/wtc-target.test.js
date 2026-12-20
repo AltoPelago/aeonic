@@ -47,7 +47,7 @@ test('WTC driver defaults to frozen, requires explicit next, and preserves root/
 test('WTC CI and package scripts pin the owning inputs and run frozen plus explicit next',()=>{
   const record=read('conformance/wtc-claims.json'), workflow=readFileSync('.github/workflows/temporal-wtc.yml','utf8'),aggregate=readFileSync('.github/workflows/conformance.yml','utf8'),pkg=read('package.json');
   assert.ok(workflow.includes(record.cts_commit));assert.ok(workflow.includes(record.specification_commit));
-  assert.match(aggregate,/temporal-wtc:\n\s+uses: \.\/\.github\/workflows\/temporal-wtc\.yml/u);assert.match(aggregate,/- temporal-wtc/u);
+  assert.match(aggregate,/temporal-wtc:\r?\n\s+uses: \.\/\.github\/workflows\/temporal-wtc\.yml/u);assert.match(aggregate,/- temporal-wtc/u);
   assert.equal((workflow.match(/--capability-set "\$capability" --next/g)||[]).length,2);
   assert.equal((workflow.match(/--capability-set "\$capability"\n/g)||[]).length,2);
   for(const name of ['cts:wtc','cts:wtc:python']){assert.ok(!pkg.scripts[name].includes('--next'));assert.equal(pkg.scripts[name+':next'],pkg.scripts[name]+' --next');}

@@ -1,6 +1,7 @@
 # Preserve exact bytes for WTC source-bound qualification on text-converting clients.
 src/temporal-wtc.js text eol=lf
 src/wtc-data.js text eol=lf
+src/json.js text eol=lf
 src/wtc-authority.js text eol=lf
 src/wtc-schema.js text eol=lf
 implementations/python/wtc_binding.py text eol=lf
