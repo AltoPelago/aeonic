@@ -68,3 +68,44 @@ jobs:
             python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'python3 scripts/wtc-cts-adapter.py' --capability-set "$capability"
             python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'python3 scripts/wtc-cts-adapter.py' --capability-set "$capability" --next
           done
+  civil-day-next:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { node: 20, python: '3.9' }
+          - { node: 24, python: '3.14' }
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: 4cb36c4d56e6892d75759997a3937d89b81dcc6d
+          path: .cts
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 0bf63a08256754b9303afa8ffbca31405db27c5c
+          path: .specs
+      - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
+      - run: node --test test/wtc-civil-day.test.js test/wtc-playground.test.js
+      - run: python3 -m unittest discover -s implementations/python -p test_wtc_civil_day.py
+      - name: Mutable shift programs
+        run: |
+          for sut in 'node scripts/civil-day-cts.mjs' 'python3 scripts/civil-day-cts.py'; do
+            python3 .cts/runners/run_aeonic_temporal_wtc_civil_day.py --specs-root .specs --sut "$sut"
+          done
+      - name: Separate handoff to pinned Python Sun-dial
+        run: |
+          for sut in 'node scripts/civil-day-cts.mjs' 'python3 scripts/civil-day-cts.py'; do
+            python3 .cts/runners/run_aeonic_temporal_wtc_civil_day.py --specs-root .specs --sut "$sut" --integration \
+              --resolver 'python3 scripts/civil-day-resolver.py .cts/cts/wtc-zone-resolution/v1/fixtures/tzdata2025b.tar.gz'
+          done
