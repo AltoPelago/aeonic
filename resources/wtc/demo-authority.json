@@ -1,0 +1,40 @@
+{
+  "kind": "synthetic",
+  "profile": "aeon.wtc.zone-resolution.v1",
+  "provider": "cts:synthetic-wtc",
+  "release": "1",
+  "coverage": {
+    "from": "0001-01-01",
+    "untilExclusive": "10000-01-01"
+  },
+  "zones": {
+    "Test/Constant": {
+      "initialOffsetSeconds": "3600",
+      "transitions": []
+    },
+    "Test/Seconds": {
+      "initialOffsetSeconds": "36",
+      "transitions": []
+    },
+    "Etc/UTC": {
+      "initialOffsetSeconds": "0",
+      "transitions": []
+    },
+    "Test/Shift": {
+      "initialOffsetSeconds": "3600",
+      "transitions": [
+        {
+          "instant": "2024-03-31T01:00:00Z",
+          "offsetSeconds": "7200"
+        },
+        {
+          "instant": "2024-10-27T01:00:00Z",
+          "offsetSeconds": "3600"
+        }
+      ]
+    },
+    "Test/Alias": {
+      "link": "Test/Shift"
+    }
+  }
+}

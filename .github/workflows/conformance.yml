@@ -62,10 +62,14 @@ jobs:
     with:
       release-candidate: ${{ github.event_name == 'workflow_dispatch' }}
 
+  temporal-wtc:
+    uses: ./.github/workflows/temporal-wtc.yml
+
   pr-conformance:
     name: PR conformance
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     needs:
+      - temporal-wtc
       - arithmetic
       - comparison
       - rational-arithmetic

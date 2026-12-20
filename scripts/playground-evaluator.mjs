@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
-const adapters = { offsetMaterialization: ['temporal_known_offset_materialization.py', 'aeonic-temporal-known-offset-materialization'], offsetArithmetic: ['temporal_known_offset_arithmetic.py', 'aeonic-temporal-known-offset-arithmetic'], offset: ['temporal_known_offset.py', 'aeonic-temporal-known-offset'], anchor: ['temporal_civil_anchor.py', 'aeonic-temporal-civil-anchor'], clock: ['temporal_civil_clock.py', 'aeonic-temporal-civil-clock'], datetime: ['temporal_civil_datetime.py', 'aeonic-temporal-civil-datetime'], temporal: ['temporal_civil_date.py', 'aeonic-temporal-civil-date'], comparison: ['aeonic.py', 'aeonic-operations'], finite: ['arithmetic.py', 'aeonic-arithmetic'],
+const adapters = { wtc: ['../../scripts/wtc-playground-program.py', 'aeonic-temporal-wtc-playground'], offsetMaterialization: ['temporal_known_offset_materialization.py', 'aeonic-temporal-known-offset-materialization'], offsetArithmetic: ['temporal_known_offset_arithmetic.py', 'aeonic-temporal-known-offset-arithmetic'], offset: ['temporal_known_offset.py', 'aeonic-temporal-known-offset'], anchor: ['temporal_civil_anchor.py', 'aeonic-temporal-civil-anchor'], clock: ['temporal_civil_clock.py', 'aeonic-temporal-civil-clock'], datetime: ['temporal_civil_datetime.py', 'aeonic-temporal-civil-datetime'], temporal: ['temporal_civil_date.py', 'aeonic-temporal-civil-date'], comparison: ['aeonic.py', 'aeonic-operations'], finite: ['arithmetic.py', 'aeonic-arithmetic'],
   rational: ['rational_arithmetic.py', 'aeonic-rational-arithmetic'] };
 export const PLAYGROUND_LIMITS = Object.freeze({ maxRequestBytes: 262144, maxTransportBytes: 2097152,
   maxResultBytes: 1048576, timeoutMs: 4000, maxConcurrentRequests: 2 });
@@ -90,7 +90,7 @@ export function evaluatePython(lane, requestText, executable, { signal, outputPo
       try {
         if (code !== 0) throw new Error(stderr.trim() || 'Python exited without a result.');
         const envelope = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        if (!['value', 'diagnostic'].includes(envelope.result?.outcome)) throw new Error('Invalid Python result.');
+        if (!(lane === 'wtc' ? envelope.result?.outcome === 'wtc-program' && Array.isArray(envelope.result.steps) : ['value', 'diagnostic'].includes(envelope.result?.outcome))) throw new Error('Invalid Python result.');
         finish({ status: 'completed', result: envelope.result });
       } catch (error) { finish({ status: 'error', error: error.message.slice(0, 512) }); }
     });

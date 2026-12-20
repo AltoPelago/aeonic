@@ -1,0 +1,20 @@
+{
+  "rawInputBytes": 65536,
+  "logicalRequestBytes": 65536,
+  "depth": 32,
+  "nodes": 8192,
+  "textBytes": 65536,
+  "assessmentBytes": 65536,
+  "candidatesPerQuery": 256,
+  "candidatesTotal": 512,
+  "authorityResponseBytes": 65536,
+  "authorityResponseBytesTotal": 131072,
+  "authorityWork": 8,
+  "verificationWork": 2,
+  "verificationInputBytes": 65536,
+  "verificationInputBytesTotal": 131072,
+  "verificationResponseBytes": 65536,
+  "verificationResponseBytesTotal": 131072,
+  "resultBytes": 262144,
+  "rawOutputBytes": 262144
+}

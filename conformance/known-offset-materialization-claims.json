@@ -188,16 +188,16 @@
     "scripts/temporal-known-offset-materialization-cts-adapter.mjs": "a704f15c4b2be78856d76e11ff70912204e8a42549212fd67a01a45b7edf7c03",
     "scripts/run-temporal-known-offset-materialization-cts.py": "0d21652e226e3b392aaf7cc64116d720abf55a1bf5d7ef71e43b26f4ca69f54c",
     "scripts/calibrate-temporal-known-offset-materialization-capacity.py": "340e936df9641d3909ea36fbceb9363f791b3a84b4b1da4a532619c9bc906501",
-    "scripts/playground-worker.mjs": "33763bf6e81dbab3253dffe4eb8780cc6fb46773a50b74e1a85bad2fe490fddf",
-    "scripts/playground-evaluator.mjs": "c29318118dc6c2efb75494e4760db57dc6e108a49f5e0028bad83861771d0904",
-    "scripts/playground.mjs": "a67a4ddba2114f91ede92ee02331b49421924e892b975694f9fa29d5c84382f8",
+    "scripts/playground-worker.mjs": "3e91996c80be67fc68d4d8309e8d8495df3655414695222474864c85ee275a73",
+    "scripts/playground-evaluator.mjs": "1c9bb74f9c28e13a3861f649501dcbda143e1a58098cc36436a71ba5bb06553a",
+    "scripts/playground.mjs": "079a58c13c41e5a2862d2a03dc1c50959aad5f45fc09a4f2b38eb26e0ffc82cf",
     "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
-    "tools/playground/index.html": "0f0ab7462a0d73cc860b0a08acc2a74c2f5cb42bd43ed52a75f9818fbbd57bd3",
+    "tools/playground/index.html": "a7b2e735b533aa97e9fb73ec6a6eabe270b58ec2f6a0acf726c7a5012956699d",
     "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13",
-    "package.json": "052ec468ad5325d2dc5d63617d6738413db8813560112351c08e99b2f4c52a9b",
-    "README.md": "2ef8e6798492e2d6c8a122899d03a01925254e1fc8c98c3a868836e1a5d99036",
+    "package.json": "40ddd79680b17d4684c9e5137e64aee751f4f1c57475ec6471fec00bd3c5f00a",
+    "README.md": "9cb5e35331de9646e7e966e05c418ad235732065c823c7533512c408e4571183",
     "docs/temporal-known-offset-materialization.md": "f7e856be391197af1031e7f38be01452d588d75cb4eba833351747cf439ef2c0",
     "test/temporal-known-offset-materialization.test.js": "304c17ac6fca76342c4342e6ef068ea1ce2e4760d23f65b5ac07f6ce48fdd325",
     "test/known-offset-materialization-target.test.js": "1db83256711663fd849e833f03b8baedff6a7d01d809472675ac987938bf1ae1",
@@ -245,5 +245,21 @@
     "All six predecessor frozen temporal combined suites re-executed in all three runtimes. Historical working record/reports retain original bytes; current shared integration fingerprints refresh separately.",
     "Retained reports normalize only executable/cwd paths. Artifact/helper hashes, limits, flags and counters are preserved. Historical mutable-at-capture hashes do not track live next evolution.",
     "Independent implementation and owning snapshot QA are historical at their recorded heads. This adoption is author-verified. Independent adoption QA, SANSA integration, timezone/WTC authority and physical elapsed-time semantics remain separate."
+  ],
+  "integration_maintenance": [
+    {
+      "verified_on": "2026-12-20",
+      "change": "Add separate portable WTC binding and dedicated playground page",
+      "files": [
+        "scripts/playground-worker.mjs",
+        "scripts/playground-evaluator.mjs",
+        "scripts/playground.mjs",
+        "tools/playground/index.html",
+        "package.json",
+        "README.md"
+      ],
+      "evidence": "wtc-working.json",
+      "scope": "Shared package, dispatcher, browser entrypoint and documentation fingerprints only. Existing operation engines, adapters, profiles, resource defaults and historical reports retain their exact bytes. Full product tests exercise existing APIs and actual HTTP dispatch; historical semantic/capacity qualification remains separate. No new frozen claim or historical execution date is asserted."
+    }
   ]
 }
