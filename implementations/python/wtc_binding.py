@@ -271,7 +271,7 @@ class Invocation:
   state=registry_get(registry,handle)
   return state if state and self.ctx['trust'].recognizes(state['producer']) and state['record']==record and state['semantic']==self.ctx['semantic'] else None
  def verify(self,record,kind):
-  inp=dict(kind=kind,record=record,evidence=self.options.get('evidence','')) if kind=='assessment' else dict(kind=kind,materialization=record,evidence=self.options.get('receipt_evidence',''));size=logical_bytes(inp);self.resource(size<=self.lim['verificationInputBytes'] and self.verification_input+size<=self.lim['verificationInputBytesTotal'],'trust','verificationInput');self.verification_input+=size;self.stop('beforeQuery','trust');self.work['verification']+=1;self.work['verifierCallbacks']+=1;self.trace.append('verifyAssessment' if kind=='assessment' else 'verifyReceipt');observation=yield self.ctx['verify_assessment' if kind=='assessment' else 'verify_receipt'],deepcopy(inp);self.stop('afterQuery','trust')
+  inp=dict(kind=kind,record=record,evidence=self.options.get('evidence','')) if kind=='assessment' else dict(kind=kind,materialization=record,evidence=self.options.get('receipt_evidence',''));size=bounded_bytes(inp,min(self.lim['verificationInputBytes'],self.lim['verificationInputBytesTotal']-self.verification_input),'trust','verificationInput');self.verification_input+=size;self.stop('beforeQuery','trust');self.work['verification']+=1;self.work['verifierCallbacks']+=1;self.trace.append('verifyAssessment' if kind=='assessment' else 'verifyReceipt');observation=yield self.ctx['verify_assessment' if kind=='assessment' else 'verify_receipt'],deepcopy(inp);self.stop('afterQuery','trust')
   if not observation[0]:fail('callback_failure','trust','verificationResponse')
   r=admit(observation[1],self.lim,'trust','verificationResponse','malformed_adapter_output',self.lim['verificationResponseBytes']);self.verification_response+=logical_bytes(r);self.resource(self.verification_response<=self.lim['verificationResponseBytesTotal'],'trust','verificationResponse');check(matches('verificationResponse',r),'malformed_adapter_output','trust','verificationResponse');return r['accepted']
  def consume(self,inp):
@@ -285,14 +285,16 @@ class Invocation:
    if record_mismatch:fail('assessment_context_mismatch','trust','assessment')
    need_a=not aa or m and not ma;need_r=m and m['target']['kind']=='typedNull' and not receipt
    if need_a and not self.ctx['verify_assessment']:
-    if self.options.get('allow_reassess') and self.ctx['assessment_source_available'] and self.ctx['authority']:a=yield from self.resolve(a['claim'],self.ctx['policies']);reevaluate=True;ah=mh=rh=receipt=None
+    if self.options.get('allow_reassess') and self.ctx['assessment_source_available'] and self.ctx['authority']:a=yield from self.resolve(a['claim'],self.ctx['policies']);new_assessment=True;reevaluate=True;ah=mh=rh=receipt=None
     else:fail('assessment_context_mismatch','trust','assessment')
    else:
     if need_r and not self.ctx['verify_receipt']:fail('materialization_authorization_required','trust','receipt')
     self.phase(integer_value(bool(need_a))+integer_value(bool(need_r)),'verification')
     if need_a:accepted=yield from self.verify(m or a,'assessment');check(accepted,'assessment_context_mismatch','trust','assessment');new_assessment=True
     if need_r:accepted=yield from self.verify(m,'receipt');check(accepted,'materialization_authorization_required','trust','receipt');receipt=dict(verified=True)
-  if reevaluate and m and m['target']['kind']=='typedNull':fail('materialization_authorization_required','trust','receipt')
+  if reevaluate and m:
+   if m['target']['kind']=='typedNull':fail('materialization_authorization_required','trust','receipt')
+   fail('assessment_context_mismatch','trust','assessment')
   self.resource(logical_bytes(a)<=self.lim['assessmentBytes'],'eligibility','assessment');return dict(a=a,m=m,ah=None if new_assessment else ah or ma['assessment_handle'],new_assessment=new_assessment,mh=mh if ma else None,rh=None if receipt and receipt.get('verified') else rh,receipt_verified=bool(receipt and receipt.get('verified')))
  def target(self,a,text=None,datatype='wtc'):return dict(kind='temporal',datatype=datatype,text=a['claim']['text'] if text is None else text,authority=deepcopy(a['authority']))
  def resolved_text(self,local,seconds,zone,scale):

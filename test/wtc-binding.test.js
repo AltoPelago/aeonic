@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { boundedBytes, bytes } from '../src/wtc-data.js';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { createWtcTransitionAuthority, createWtcContext, createWtcTrustStore, registerWtcAuthority, evaluateWtcAsync, WTC_BINDING, WTC_PROFILE } from '../src/temporal-wtc.js';
@@ -25,3 +27,41 @@ test('configuration capacity is explicit; null and booleans cannot disable guard
 test('independent authority digest verification precedes parsing',()=>{assert.throws(()=>createWtcTransitionAuthority({artifact,expectedDigest:'0'.repeat(64)}),TypeError);assert.throws(()=>createWtcTransitionAuthority({artifact,expectedDigest:digest,maxArtifactBytes:1}),RangeError);});
 
 test('Core hour ticks are profile-rejected and reserved local case variants stay invalid',()=>{const c=createWtcContext({authority:authority()});for(const text of ['2024-01-01T09:&Test/Constant','2024-01-01T09:Z&Test/Constant']){const r=c.evaluate(resolve(text));assert.equal(r.result.outcome,'assessment');assert.equal(r.result.assessment.profileStatus,'rejected');assert.deepEqual(r.trace,[]);assert.equal(r.result.assessment.claim.text,text);}for(const zone of ['Local','LOCAL'])assert.equal(c.evaluate(resolve('2024-01-01T09:00:00&'+zone)).result.reason,'invalid_operand');});
+
+const materializationRecord=r=>({record:'materialization.v1',...Object.fromEntries(['assessment','target','outputPolicy','transformations','losses'].map(k=>[k,structuredClone(r.result[k])]))});
+test('reassessment never authorizes a submitted materialized target',()=>{
+ const a=authority(),c=createWtcContext({authority:a}),seed=c.evaluate(resolve('2024-03-31T02:30:00&Test/Shift'));
+ const material=c.evaluate({binding:WTC_BINDING,profile:WTC_PROFILE,operation:'materializeGap',input:{assessment:seed.result.assessment},outputPolicy:{action:'nextValid',fractionScale:'0'}},{assessmentHandle:seed.assessmentHandle});
+ const genuine=materializationRecord(material),edited=structuredClone(genuine);edited.target.text='2030-01-01T12:00:00+02:00&Test/Shift';
+ const request=m=>({...exporting(null,{mode:'resolved-wtc',spelling:'canonical',fractionScale:'minimal'}),input:{materialization:m}});
+ for(const context of [c,createWtcContext({authority:a,coverage:{from:'2024-01-01',untilExclusive:'2025-01-01'}})])for(const record of [genuine,edited]){
+  const out=context.evaluate(request(record),{assessmentHandle:seed.assessmentHandle,allowReassess:true});assert.equal(out.result.reason,'assessment_context_mismatch');assert.equal(out.assessmentHandle,null);assert.equal(out.result.work.authority,'1');
+ }
+ assert.equal(c.evaluate(request(genuine),{materializationHandle:material.materializationHandle}).result.target.text,'2024-03-31T03:00:00+02:00&Test/Shift');
+ const verified=createWtcContext({authority:a,verifyAssessment:()=>({accepted:true,evidence:''})});assert.equal(verified.evaluate(request(genuine)).result.outcome,'value');
+ const reassessed=c.evaluate(exporting(seed.result.assessment),{allowReassess:true});assert.equal(reassessed.state.assessment,'new');assert.notEqual(reassessed.assessmentHandle,seed.assessmentHandle);
+});
+test('callback response getters are rejected without being read in sync and async bindings',async()=>{
+ const pin=authority().pin;
+ for(const role of ['authority','verifier'])for(const async of [false,true]){
+  let calls=0;const response={};Object.defineProperty(response,'then',{enumerable:true,get(){calls++;throw Error('hook');}});
+  const c=createWtcContext(role==='authority'?{authority:registerWtcAuthority({pin,zones:['Test/Constant'],identity:'returned-getter',verify:()=>true,query:()=>response})}:{authority:authority(),verifyAssessment:()=>response});
+  const request=role==='authority'?resolve():exporting(createWtcContext({authority:authority()}).evaluate(resolve()).result.assessment);
+  const out=async?await c.evaluateAsync(request):c.evaluate(request);assert.equal(out.result.reason,'malformed_adapter_output');assert.equal(calls,0);assert.equal(out.assessmentHandle,null);
+ }
+});
+test('previousValid lower domain boundary refuses before mapping for every scale',()=>{
+ const artifact=JSON.stringify({kind:'synthetic',profile:WTC_PROFILE,provider:'test',release:'1',coverage:{from:'0001-01-01',untilExclusive:'10000-01-01'},zones:{'Test/Edge':{initialOffsetSeconds:'-3600',transitions:[{instant:'0001-01-01T01:00:00Z',offsetSeconds:'0'}]}}});
+ const c=createWtcContext({authority:createWtcTransitionAuthority({artifact,expectedDigest:createHash('sha256').update(artifact).digest('hex')})}),a=c.evaluate(resolve('0001-01-01T00:30:00&Test/Edge'));
+ for(let n=0;n<=9;n++){
+  const out=c.evaluate({binding:WTC_BINDING,profile:WTC_PROFILE,operation:'materializeGap',input:{assessment:a.result.assessment},outputPolicy:{action:'previousValid',fractionScale:String(n)}},{assessmentHandle:a.assessmentHandle});assert.equal(out.result.reason,'target_year_out_of_range');assert.deepEqual(out.trace,['gapBounds']);
+ }
+});
+test('verification inputs are measured before any full evidence serialization',()=>{
+ const seed=createWtcContext().evaluate(resolve());let callbacks=0,serializations=0;
+ const c=createWtcContext({verifyAssessment:()=>{callbacks++;return {accepted:true,evidence:''};}}),stringify=JSON.stringify;
+ JSON.stringify=function(value,...rest){if(value?.kind==='assessment'&&typeof value.evidence==='string'&&value.evidence.length>=1024)serializations++;return stringify(value,...rest);};
+ try{for(const n of [1024,2048]){const out=c.evaluate(exporting(seed.result.assessment),{evidence:'x'.repeat(n),resourceLimits:{verificationInputBytes:1024}});assert.equal(out.result.reason,'resource_limit');assert.equal(out.result.location,'verificationInput');assert.equal(out.result.work.verification,'0');}assert.equal(callbacks,0);assert.equal(serializations,0);}finally{JSON.stringify=stringify;}
+ assert.equal(c.evaluate(exporting(seed.result.assessment),{evidence:'',resourceLimits:{verificationInputBytes:1024}}).result.outcome,'value');assert.equal(callbacks,1);
+ for(const value of [null,true,false,'é😀\n\u0001"\\',[],{a:['x',null,false],b:{c:''}}]){const n=bytes(value);assert.equal(boundedBytes(value,n,'trust','verificationInput'),n);assert.throws(()=>boundedBytes(value,n-1,'trust','verificationInput'));}
+});

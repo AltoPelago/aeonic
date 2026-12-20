@@ -41,6 +41,32 @@ def valid(s,x):
 def matches(name,x):return valid(SCHEMA['$defs'][name],x)
 def logical_bytes(x):return len(json.dumps(x,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8'))
 
+def bounded_bytes(value,limit,stage,location):
+ # Only already-admitted records and exact evidence strings enter this wrapper.
+ size=0
+ def add(n):
+  nonlocal size
+  size+=n
+  if size>limit:fail('resource_limit',stage,location)
+ def string(s):
+  add(2)
+  for ch in s:
+   cp=ord(ch)
+   if 0xd800<=cp<=0xdfff:fail('invalid_operand',stage,location)
+   add(2 if ch in ('"','\\') else 2 if cp in (8,9,10,12,13) else 6 if cp<32 else len(ch.encode('utf-8')))
+ def walk(x):
+  if type(x) is str:string(x)
+  elif x is None or type(x) is bool:add(4 if x is None or x else 5)
+  else:
+   add(2);first=True;arr=type(x) is list
+   for key,child in enumerate(x) if arr else x.items():
+    if not first:add(1)
+    first=False
+    if not arr:string(key);add(1)
+    walk(child)
+ walk(value);return size
+
+
 def admit(value,limits,stage='admission',location='root',bad='invalid_request',byte_limit=None):
  byte_limit=limits['logicalRequestBytes'] if byte_limit is None else byte_limit
  memo,active={},set()

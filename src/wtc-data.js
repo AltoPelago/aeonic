@@ -35,6 +35,16 @@ export function valid(s,x) {
 export const matches = (name,x) => valid(schema.$defs[name],x);
 export const definition = name => schema.$defs[name];
 export const bytes = x => Buffer.byteLength(JSON.stringify(x));
+// The verifier wrapper contains only already-admitted records and exact strings.
+// Count its compact encoding incrementally before allocating an escaped copy.
+export function boundedBytes(value,limit,stage,location){
+ let size=0;
+ const add=n=>{size+=n;if(size>limit)fail('resource_limit',stage,location);};
+ const string=s=>{add(2);for(const ch of s){const cp=ch.codePointAt(0);if(cp>=0xd800&&cp<=0xdfff)fail('invalid_operand',stage,location);add(ch==='"'||ch==='\\'?2:cp<32?([8,9,10,12,13].includes(cp)?2:6):Buffer.byteLength(ch));}};
+ const walk=x=>{if(typeof x==='string')string(x);else if(x===null||typeof x==='boolean')add(x===null?4:x?4:5);else {add(2);let first=true;for(const key of Object.keys(x)){if(!first)add(1);first=false;if(!Array.isArray(x)){string(key);add(1);}walk(x[key]);}}};
+ walk(value);return size;
+}
+
 
 // Descriptors avoid invoking getters or serialization hooks. Memoized size summaries
 // count shared occurrences without expanding their logical tree before admission.

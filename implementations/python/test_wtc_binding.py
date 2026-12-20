@@ -76,3 +76,27 @@ class WtcBinding(unittest.TestCase):
   n=integer_value('1'+'0'*5000);self.assertEqual(n,10**5000)
 
 if __name__=='__main__':unittest.main()
+
+
+class WtcQaRegressions(unittest.TestCase):
+ def test_reassessment_does_not_authorize_materialized_target(self):
+  c=create_wtc_context(authority=authority());a=c.evaluate(resolve('2024-03-31T02:30:00&Test/Shift'));m=c.evaluate(dict(binding=BINDING,profile=PROFILE,operation='materializeGap',input=dict(assessment=a.result['assessment']),outputPolicy=dict(action='nextValid',fractionScale='0')),assessment_handle=a.assessment_handle)
+  record=dict(record='materialization.v1',**{k:m.result[k] for k in ['assessment','target','outputPolicy','transformations','losses']});request=dict(binding=BINDING,profile=PROFILE,operation='export',input=dict(materialization=record),outputPolicy=dict(mode='resolved-wtc',spelling='canonical',fractionScale='minimal'))
+  self.assertEqual(c.evaluate(request,materialization_handle=m.materialization_handle).result['outcome'],'value')
+  for context in [c,create_wtc_context(authority=authority(),coverage={'from':'2024-01-01','untilExclusive':'2025-01-01'})]:
+   for text in ['2024-03-31T03:00:00+02:00&Test/Shift','2030-01-01T12:00:00+02:00&Test/Shift']:
+    record['target']['text']=text;out=context.evaluate(request,assessment_handle=a.assessment_handle,allow_reassess=True);self.assertEqual(out.result['reason'],'assessment_context_mismatch');self.assertIsNone(out.assessment_handle);self.assertEqual(out.result['work']['authority'],'1')
+ def test_verification_evidence_guard_precedes_serialization(self):
+  seed=create_wtc_context().evaluate(resolve());calls=[];c=create_wtc_context(verify_assessment=lambda r:(calls.append(1) or dict(accepted=True,evidence='')));original=json.dumps;sizes=[]
+  def observing(value,*args,**kwargs):
+   if type(value) is dict and value.get('kind')=='assessment' and len(value.get('evidence',''))>=1024:sizes.append(len(value['evidence']))
+   return original(value,*args,**kwargs)
+  json.dumps=observing
+  try:
+   for n in [1024,2048]:
+    out=c.evaluate(exporting(seed.result['assessment']),evidence='x'*n,resource_limits=dict(verificationInputBytes=1024));self.assertEqual(out.result['reason'],'resource_limit');self.assertEqual(out.result['location'],'verificationInput');self.assertEqual(out.result['work']['verification'],'0')
+  finally:json.dumps=original
+  self.assertEqual(sizes,[]);self.assertEqual(calls,[]);self.assertEqual(c.evaluate(exporting(seed.result['assessment']),resource_limits=dict(verificationInputBytes=1024)).result['outcome'],'value');self.assertEqual(calls,[1])
+  for value in [None,True,False,'é😀\n\u0001"\\',[],{'a':['x',None,False],'b':{'c':''}}]:
+   n=logical_bytes(value);self.assertEqual(bounded_bytes(value,n,'trust','verificationInput'),n)
+   with self.assertRaises(Failure):bounded_bytes(value,n-1,'trust','verificationInput')

@@ -1,4 +1,5 @@
-import { BINDING, PROFILE, LIMITS, object, same, freeze, clone, Failure, fail, check, matches, valid, definition, bytes, admit, readText, coordinate, coordinateText, offset, suffix, shift, END, nanos, parseClaim, namedZone } from './wtc-data.js';
+import { types as utilTypes } from 'node:util';
+import { BINDING, PROFILE, LIMITS, object, same, freeze, clone, Failure, fail, check, matches, valid, definition, bytes, boundedBytes, admit, readText, coordinate, coordinateText, offset, suffix, shift, END, nanos, parseClaim, namedZone } from './wtc-data.js';
 import { authorityState, createWtcTrustStore, isTrustStore, validPin, validCoverage, covers, datePoint } from './wtc-authority.js';
 export { createWtcTransitionAuthority, registerWtcAuthority, createWtcTrustStore } from './wtc-authority.js';
 export { BINDING as WTC_BINDING, PROFILE as WTC_PROFILE, LIMITS as WTC_LIMITS };
@@ -158,7 +159,7 @@ class Invocation {
  recognized(registry,handle,record){const state=handle&&registry.get(handle);return state&&this.ctx.trust.recognizes(state.producer)&&same(state.record,record)&&same(state.semantic,this.ctx.semantic)?state:null;}
  *verify(record,kind){
   const input=kind==='assessment'?{kind,record,evidence:this.options.evidence??''}:{kind,materialization:record,evidence:this.options.receiptEvidence??''};
-  const size=bytes(input);this.resource(size<=this.lim.verificationInputBytes&&this.verificationInput+size<=this.lim.verificationInputBytesTotal,'trust','verificationInput');this.verificationInput+=size;
+  const size=boundedBytes(input,Math.min(this.lim.verificationInputBytes,this.lim.verificationInputBytesTotal-this.verificationInput),'trust','verificationInput');this.verificationInput+=size;
   this.stop('beforeQuery','trust');this.work.verification++;this.work.verifierCallbacks++;this.trace.push(kind==='assessment'?'verifyAssessment':'verifyReceipt');
   const observation=yield {callback:kind==='assessment'?this.ctx.verifyAssessment:this.ctx.verifyReceipt,request:freeze(clone(input))};this.stop('afterQuery','trust');if(!observation.ok)fail('callback_failure','trust','verificationResponse');
   const r=admit(observation.value,this.lim,'trust','verificationResponse','malformed_adapter_output',this.lim.verificationResponseBytes);this.verificationResponse+=bytes(r);this.resource(this.verificationResponse<=this.lim.verificationResponseBytesTotal,'trust','verificationResponse');check(matches('verificationResponse',r),'malformed_adapter_output','trust','verificationResponse');return r.accepted;
@@ -175,7 +176,7 @@ class Invocation {
    if(recordMismatch)fail('assessment_context_mismatch','trust','assessment');
    const needA=!aa||m&&!ma,needR=m?.target.kind==='typedNull'&&!receipt;
    if(needA&&!this.ctx.verifyAssessment){
-    if(this.options.allowReassess&&this.ctx.assessmentSourceAvailable&&this.ctx.authority){a=yield* this.resolve(a.claim,this.ctx.policies);reevaluate=true;ah=null;mh=null;rh=null;receipt=null;}
+    if(this.options.allowReassess&&this.ctx.assessmentSourceAvailable&&this.ctx.authority){a=yield* this.resolve(a.claim,this.ctx.policies);newAssessment=true;reevaluate=true;ah=null;mh=null;rh=null;receipt=null;}
     else fail('assessment_context_mismatch','trust','assessment');
    }else {
     if(needR&&!this.ctx.verifyReceipt)fail('materialization_authorization_required','trust','receipt');
@@ -184,7 +185,7 @@ class Invocation {
     if(needR){check(yield* this.verify(m,'receipt'),'materialization_authorization_required','trust','receipt');receipt={verified:true};}
    }
   }
-  if(reevaluate&&m?.target.kind==='typedNull')fail('materialization_authorization_required','trust','receipt');
+  if(reevaluate&&m){if(m.target.kind==='typedNull')fail('materialization_authorization_required','trust','receipt');fail('assessment_context_mismatch','trust','assessment');}
   this.resource(bytes(a)<=this.lim.assessmentBytes,'eligibility','assessment');
   return {a,m,ah:newAssessment?null:ah??ma?.assessmentHandle,newAssessment,mh:ma?mh:null,rh:receipt?.verified?null:rh,receiptVerified:receipt?.verified===true};
  }
@@ -195,7 +196,7 @@ class Invocation {
   if(p.action==='reject')fail('zone_gap','output','target');if(p.action==='preserveClaim')return {target:this.target(a),transformations:[]};
   if(p.action==='null')return {target:{kind:'typedNull',datatype:'null',of:p.nullType,reason:p.reason,authority:clone(a.authority)},transformations:['typedNull']};
   this.phase(2);const c=parseClaim(a.claim.text),g=yield* this.query('gapBounds',c,c.position);check(g.status==='ok',g.status,'output','target');const quantum=10n**BigInt(9-Number(p.fractionScale));
-  const at=p.action==='previousValid'?(coordinate(g.start)-1n)/quantum*quantum:(coordinate(g.end)+quantum-1n)/quantum*quantum;
+  const at=p.action==='previousValid'?((coordinate(g.start)+quantum-1n)/quantum-1n)*quantum:(coordinate(g.end)+quantum-1n)/quantum*quantum;
   check(at>=0n&&at<END,'target_year_out_of_range','output','target');check(covers(this.ctx.pin,at),'authority_outside_coverage','output','target');const r=yield* this.query('mapping',c,at);check(r.status==='ok',r.status,'output','target');
   check(r._all.length>0,'ambiguous_gap_boundary','output','target');const policy=a.effectivePolicies.disambiguation;check(r._all.length===1||['earlier','later'].includes(policy),'ambiguous_gap_boundary','output','target');const chosen=policy==='later'?r._all.at(-1):r._all[0];check(chosen.candidate!==null,'target_year_out_of_range','output','target');
   return {target:this.target(a,this.resolvedText(coordinateText(at),chosen.offset,c.zone,p.fractionScale)),transformations:[p.action]};
@@ -233,8 +234,8 @@ class Invocation {
  }
  failure(e){if(!(e instanceof Failure))throw e;return wrap({outcome:'failure',reason:e.reason,stage:e.stage,location:e.location,work:this.counts()},{},emptyState(),this.trace);}
 }
-function driver(prepared,request,text=false){const op=new Invocation(prepared);try{const value=text?readText(request,prepared.lim):request,g=op.run(value);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);if(v&&typeof v.then==='function')throw new TypeError('Async callback in sync registration');response={ok:true,value:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
+function driver(prepared,request,text=false){const op=new Invocation(prepared);try{const value=text?readText(request,prepared.lim):request,g=op.run(value);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);response={ok:true,value:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
 export function evaluateWtcStructuredJson(request,context,options={}){return driver(optionsFor(context,options,false),request);}
 export function evaluateWtcText(text,context,options={}){return driver(optionsFor(context,options,false),text,true);}
-export async function evaluateWtcAsync(request,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const g=op.run(request);let step=g.next();while(!step.done){let response;try{response={ok:true,value:await step.value.callback(step.value.request)};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
-export async function evaluateWtcTextAsync(text,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const value=readText(text,prepared.lim),g=op.run(value);let step=g.next();while(!step.done){let response;try{response={ok:true,value:await step.value.callback(step.value.request)};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
+export async function evaluateWtcAsync(request,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const g=op.run(request);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);response={ok:true,value:utilTypes.isPromise(v)?await v:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
+export async function evaluateWtcTextAsync(text,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const value=readText(text,prepared.lim),g=op.run(value);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);response={ok:true,value:utilTypes.isPromise(v)?await v:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
