@@ -1,11 +1,205 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aeonic · WTC playground</title><link rel="stylesheet" href="/tools/playground/playground.css"><script type="module" src="/tools/playground/wtc.mjs"></script></head>
-<body><a class="skip-link" href="#workspace">Skip to WTC playground</a><header class="site-header"><a class="brand" href="/tools/playground/">Aeonic <span>Playground</span></a><span class="source-badge">WTC snapshot 0.1</span><a class="repo-link" href="/tools/playground/">← Other operations</a></header>
-<main><section class="intro"><div><p class="eyebrow">SUN-DIAL · EXPLICIT AUTHORITY</p><h1>Assess first. Choose output.</h1><p>Resolve a named-zone claim, explicitly handle a gap, then export with fresh loss permissions.</p></div><div class="runtime-picker"><label for="runtime">Implementation</label><select id="runtime"><option value="javascript">JavaScript</option><option value="python" disabled>Python</option><option value="both" disabled>Compare both</option></select><small id="runtime-info">Checking Python…</small></div></section>
-<p class="aside-note"><strong>Synthetic demonstration authority.</strong> Test/Constant is +01:00. Test/Shift has an invented March gap and October overlap. Test/Seconds uses a 36-second offset. These names and transitions are not an IANA release or a physical UTC realization.</p>
-<div class="workspace" id="workspace"><aside class="examples"><h2>Starting points</h2><label for="example">Claim example</label><select id="example"><option value="normal">Ordinary local time</option><option value="gap">Spring gap</option><option value="overlap">Autumn overlap</option><option value="conflict">Offset/zone conflict</option><option value="projection">UTC claim and zone projection</option><option value="seconds">Historical-style second offset</option></select><button type="button" id="reset">Start a new chain</button><p>Each run replays this bounded program in a fresh context. Steps within the run reuse actual immutable handles. Previous resolution work is not charged again by a consuming step.</p><details><summary>Limits and trust</summary><p>Up to eight steps and 256 KiB per playground program. Native operations have separate finite byte, work and response limits. Provider callbacks are trusted host code; logical allowances are not a CPU, memory or network sandbox. No ambient timezone database or network lookup is used.</p></details></aside>
-<section class="panel input-panel"><div class="panel-heading"><h2>Your operation</h2></div><p id="description" class="description" aria-live="polite"></p><form id="operation-form"><label for="operation">Operation<select id="operation"><option value="resolve">Assess claim</option><option value="materializeGap">Materialize confirmed gap</option><option value="export">Export assessment/value</option></select></label><div id="claim-fields"><label for="claim">Authored WTC claim<input id="claim" spellcheck="false" value="2024-01-01T10:00:00&amp;Test/Constant"></label><label for="conflict">Conflicting offset authority<select id="conflict"><option>reject</option><option>preserve</option><option>temporal</option><option>reference</option></select></label><label for="overlap">Overlap decision<select id="overlap"><option>preserve</option><option>earlier</option><option>later</option><option>reject</option></select></label></div>
-<div id="source-field" hidden><label for="source">Prior returned state<select id="source"></select></label></div><div id="gap-fields" hidden><label for="gap-action">Explicit gap action<select id="gap-action"><option>preserveClaim</option><option>reject</option><option>null</option><option>previousValid</option><option>nextValid</option></select></label><div id="null-fields" hidden><label for="null-type">Null target type<select id="null-type"><option>datetime</option><option>wtc</option></select></label><label for="null-reason">Custom null reason<input id="null-reason" value="zone_gap"></label></div></div>
-<div id="export-fields" hidden><label for="export-mode">Export mode<select id="export-mode"><option>preserve</option><option>resolved-wtc</option><option>omit-offset</option><option>omit-zone</option><option>omit-provenance</option><option>preserve-null</option></select></label><fieldset><legend>Fresh loss permissions · empty by default</legend><label><input type="checkbox" name="loss" value="authoredOffset"> Remove/replace authored offset</label><label><input type="checkbox" name="loss" value="authoredZone"> Remove authored zone</label><label><input type="checkbox" name="loss" value="authorityProvenance"> Remove outbound authority provenance</label></fieldset></div>
-<label id="scale-field" for="scale" hidden>Exact output fraction scale<select id="scale"><option value="minimal">Minimal exact digits</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label><button type="button" id="build" class="text-button">Update request from controls</button><label for="request">Logical request JSON · editable<textarea id="request" class="code-editor" rows="16" spellcheck="false"></textarea></label><small>JSON never grants provenance. A selected earlier result supplies the corresponding native handles separately. Edited records still have to match.</small><button type="submit" id="run">Run operation</button></form></section>
-<section class="panel result-panel"><div class="panel-heading"><h2>Result</h2></div><p id="status" role="status" aria-live="polite">No operation run.</p><div id="results"></div><details><summary>Verified demonstration authority</summary><pre id="authority"></pre></details><details><summary>Program and operation budgets</summary><pre id="history"></pre></details><p><strong>Failures create no value or trusted state.</strong> A typed null requires explicit gap materialization and its matching native receipt.</p></section></div></main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aeonic · WTC playground</title>
+    <link rel="stylesheet" href="/tools/playground/playground.css" />
+    <script type="module" src="/tools/playground/wtc.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">Skip to WTC playground</a>
+    <header class="site-header">
+      <a class="brand" href="/tools/playground/">Aeonic <span>Playground</span></a
+      ><span class="source-badge">Sun-dial 0.1 · Civil-day next</span
+      ><a class="repo-link" href="/tools/playground/">← Other operations</a>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">SUN-DIAL · EXPLICIT AUTHORITY</p>
+          <h1>Shift a day. Assess the reading.</h1>
+          <p>
+            Move a wall clock by calendar days without a timezone lookup. Assess the resulting claim
+            separately, then choose how to handle gaps or export values.
+          </p>
+        </div>
+        <div class="runtime-picker">
+          <label for="runtime">Implementation</label
+          ><select id="runtime">
+            <option value="javascript">JavaScript</option>
+            <option value="python" disabled>Python</option>
+            <option value="both" disabled>Compare both</option></select
+          ><small id="runtime-info">Checking Python…</small>
+        </div>
+      </section>
+      <p class="aside-note">
+        <strong>Synthetic demonstration authority.</strong> Test/Constant is +01:00. Test/Shift has an
+        invented March gap and October overlap. Test/Seconds uses a 36-second offset. These names and
+        transitions are not an IANA release or a physical UTC realization.
+      </p>
+      <div class="workspace" id="workspace">
+        <aside class="examples">
+          <h2>Starting points</h2>
+          <label for="example">Claim example</label
+          ><select id="example">
+            <option value="normal">Ordinary local time</option>
+            <option value="shiftGap">Shift into a gap</option>
+            <option value="shiftOverlap">Shift into an overlap</option>
+            <option value="shiftLeap">Leap day with unknown offset</option>
+            <option value="gap">Spring gap</option>
+            <option value="overlap">Autumn overlap</option>
+            <option value="conflict">Offset/zone conflict</option>
+            <option value="projection">UTC claim and zone projection</option>
+            <option value="seconds">Historical-style second offset</option></select
+          ><button type="button" id="reset">Start a new chain</button>
+          <p>
+            Each run replays this bounded program in a fresh context. Steps within the run reuse actual
+            immutable handles. Previous resolution work is not charged again by a consuming step.
+          </p>
+          <details>
+            <summary>Limits and trust</summary>
+            <p>
+              Up to eight steps and 256 KiB per playground program. Native operations have separate finite
+              byte, work and response limits. Provider callbacks are trusted host code; logical allowances are
+              not a CPU, memory or network sandbox. No ambient timezone database or network lookup is used.
+            </p>
+          </details>
+        </aside>
+        <section class="panel input-panel">
+          <div class="panel-heading"><h2>Your operation</h2></div>
+          <p id="description" class="description" aria-live="polite"></p>
+          <form id="operation-form">
+            <label for="operation"
+              >Operation<select id="operation">
+                <option value="shiftCivilDay">Shift civil days · next</option>
+                <option value="resolve">Assess claim</option>
+                <option value="materializeGap">Materialize confirmed gap</option>
+                <option value="export">Export assessment/value</option>
+              </select></label
+            >
+            <div id="claim-fields">
+              <label for="claim"
+                >WTC claim<input
+                  id="claim"
+                  spellcheck="false"
+                  value="2024-01-01T10:00:00&amp;Test/Constant" /></label
+              ><label id="count-field" for="count" hidden
+                >Calendar days<input id="count" type="text" value="1" spellcheck="false" /><small
+                  >Use 1, 0 or −1 (ASCII minus). A nonzero shift removes a known offset.</small
+                ></label
+              >
+              <div id="resolve-fields">
+                <label for="conflict"
+                  >Conflicting offset authority<select id="conflict">
+                    <option>reject</option>
+                    <option>preserve</option>
+                    <option>temporal</option>
+                    <option>reference</option>
+                  </select></label
+                ><label for="overlap"
+                  >Overlap decision<select id="overlap">
+                    <option>preserve</option>
+                    <option>earlier</option>
+                    <option>later</option>
+                    <option>reject</option>
+                  </select></label
+                >
+              </div>
+            </div>
+            <div id="source-field" hidden>
+              <label for="source">Prior returned state<select id="source"></select></label>
+            </div>
+            <div id="gap-fields" hidden>
+              <label for="gap-action"
+                >Explicit gap action<select id="gap-action">
+                  <option>preserveClaim</option>
+                  <option>reject</option>
+                  <option>null</option>
+                  <option>previousValid</option>
+                  <option>nextValid</option>
+                </select></label
+              >
+              <div id="null-fields" hidden>
+                <label for="null-type"
+                  >Null target type<select id="null-type">
+                    <option>datetime</option>
+                    <option>wtc</option>
+                  </select></label
+                ><label for="null-reason"
+                  >Custom null reason<input id="null-reason" value="zone_gap"
+                /></label>
+              </div>
+            </div>
+            <div id="export-fields" hidden>
+              <label for="export-mode"
+                >Export mode<select id="export-mode">
+                  <option>preserve</option>
+                  <option>resolved-wtc</option>
+                  <option>omit-offset</option>
+                  <option>omit-zone</option>
+                  <option>omit-provenance</option>
+                  <option>preserve-null</option>
+                </select></label
+              >
+              <fieldset>
+                <legend>Fresh loss permissions · empty by default</legend>
+                <label
+                  ><input type="checkbox" name="loss" value="authoredOffset" /> Remove/replace authored
+                  offset</label
+                ><label><input type="checkbox" name="loss" value="authoredZone" /> Remove authored zone</label
+                ><label
+                  ><input type="checkbox" name="loss" value="authorityProvenance" /> Remove outbound authority
+                  provenance</label
+                >
+              </fieldset>
+            </div>
+            <label id="scale-field" for="scale" hidden
+              >Exact output fraction scale<select id="scale">
+                <option value="minimal">Minimal exact digits</option>
+                <option>0</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+                <option>6</option>
+                <option>7</option>
+                <option>8</option>
+                <option>9</option>
+              </select></label
+            ><button type="button" id="build" class="text-button">Update request from controls</button
+            ><label for="request"
+              >Logical request JSON · editable<textarea
+                id="request"
+                class="code-editor"
+                rows="16"
+                spellcheck="false"
+              ></textarea></label
+            ><small
+              >JSON never grants provenance. A selected earlier result supplies the corresponding native
+              handles separately. Edited records still have to match.</small
+            ><button type="submit" id="run">Run operation</button>
+          </form>
+        </section>
+        <section class="panel result-panel">
+          <div class="panel-heading"><h2>Result</h2></div>
+          <p id="status" role="status" aria-live="polite">No operation run.</p>
+          <div id="results"></div>
+          <details>
+            <summary>Verified demonstration authority</summary>
+            <pre id="authority"></pre>
+          </details>
+          <details>
+            <summary>Program and operation budgets</summary>
+            <pre id="history"></pre>
+          </details>
+          <p>
+            <strong>Failures create no value or trusted state.</strong> A typed null requires explicit gap
+            materialization and its matching native receipt.
+          </p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

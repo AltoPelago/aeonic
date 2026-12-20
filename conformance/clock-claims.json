@@ -91,8 +91,8 @@
     "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
-    "tools/playground/index.html": "a7b2e735b533aa97e9fb73ec6a6eabe270b58ec2f6a0acf726c7a5012956699d",
-    "package.json": "b8681a593f0979760106f07dfbc86c6d5487bc16fdd3a81501cc9def3ac1aada"
+    "tools/playground/index.html": "0bbb2f89941139276c48a3be97e0acaf618ce9596f9c5550c93637102f6f7fd0",
+    "package.json": "754baa06f373d06b7976d060f9cb7e9fe332a25f70d101db1ef37a064ab916d6"
   },
   "verification_limits": [
     "Frozen combined reports pass180 operation cases,2 actual-result chains and1 law group:378 SUT executions/420 assertions. Failed, artifact-only or mutable results cannot establish this claim.",

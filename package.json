@@ -17,6 +17,7 @@
     "./temporal-known-offset": "./src/temporal-known-offset.js",
     "./temporal-known-offset-arithmetic": "./src/temporal-known-offset-arithmetic.js",
     "./temporal-known-offset-materialization": "./src/temporal-known-offset-materialization.js",
+    "./temporal-wtc-civil-day": "./src/temporal-wtc-civil-day.js",
     "./temporal-wtc": "./src/temporal-wtc.js"
   },
   "engines": {

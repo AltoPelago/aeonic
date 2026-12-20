@@ -10,3 +10,34 @@ test('playground chains real null authorization and refuses edited records',()=>
 test('playground does not recognize wire-declared trust recipes',()=>{const p=program();p.steps[0].trust='recognized';assert.throws(()=>runWtcPlaygroundProgram(JSON.stringify(p)),TypeError);const q=program();delete q.steps[2].source;assert.equal(runWtcPlaygroundProgram(JSON.stringify(q)).steps[2].result.reason,'assessment_context_mismatch');});
 test('program limits and source references are guarded',()=>{assert.throws(()=>runWtcPlaygroundProgram(JSON.stringify({steps:Array(9).fill({requestText:'{}'})})),TypeError);assert.throws(()=>runWtcPlaygroundProgram(JSON.stringify({steps:[{requestText:'{}',source:0}]})),TypeError);});
 test('loopback endpoint runs the complete program through both actual providers',async t=>{const server=createPlaygroundServer({python:process.env.AEONIC_TEST_PYTHON??'python3'});server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)));const base=`http://127.0.0.1:${server.address().port}`;const page=await fetch(base+'/tools/playground/wtc.html');assert.equal(page.status,200);assert.match(await page.text(),/Synthetic demonstration authority/);const response=await fetch(base+'/api/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lane:'wtc',runtime:'both',requestText:JSON.stringify(program())})});assert.equal(response.status,200);const body=await response.json();assert.equal(body.runs.length,2);for(const run of body.runs){assert.equal(run.status,'completed',run.error);assert.equal(run.result.steps[2].result.target.kind,'typedNull');}assert.deepEqual(body.runs[0].result,body.runs[1].result);const denied=await fetch(base+'/api/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lane:'wtc',runtime:'both',requestText:JSON.stringify({steps:[{requestText:'{}',trust:'recognized'}]})})});assert.equal(denied.status,200);for(const run of (await denied.json()).runs)assert.equal(run.status,'error');});
+
+test('civil-day programs carry only claims into a fresh assessment', async t => {
+  const server=createPlaygroundServer({python:process.env.AEONIC_TEST_PYTHON??'python3'});
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const shift={civilDay:true,requestText:JSON.stringify({
+    binding:'aeonic.operations.temporal.wtc-civil-day.v1',operation:'shiftCivilDay',
+    input:{claim:{datatype:'wtc',text:'2024-03-30T02:30:00.2500+01:00&Test/Shift'}},
+    policy:{profile:'aeon.wtc.civil-day.v1',count:'1'}
+  })};
+  async function run(steps){
+    const response=await fetch('http://127.0.0.1:'+server.address().port+'/api/evaluate',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({lane:'wtc',runtime:'both',requestText:JSON.stringify({steps})})
+    });
+    const {runs}=await response.json();
+    for(const row of runs)assert.equal(row.status,'completed',row.error);
+    assert.deepEqual(runs[0].result,runs[1].result);
+    return runs[0].result;
+  }
+  const first=await run([shift]);
+  assert.equal(first.authority,null);
+  assert.equal(first.steps[0].state,null);
+  const claim=first.steps[0].result.derivedClaim;
+  assert.equal(claim.text,'2024-03-31T02:30:00.2500&Test/Shift');
+  const assess={requestText:JSON.stringify({...request,input:{claim}})};
+  const next=await run([shift,assess]);
+  assert.deepEqual(next.steps[1].result.assessment.zoneMapping.candidates,[]);
+  assert.throws(()=>runWtcPlaygroundProgram(JSON.stringify({steps:[shift,{...assess,source:0}]})),TypeError);
+});

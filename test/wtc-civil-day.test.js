@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
+import {
+  BINDING,
+  PROFILE,
+  createCivilDayContext,
+  shiftCivilDay,
+  shiftCivilDayText,
+} from '@altopelago/aeonic/temporal-wtc-civil-day';
+
+const source = '2024-02-28T02:30:00.2500+00:00&US/Eastern';
+const request = (text = source, count = '1') => ({
+  binding: BINDING,
+  operation: 'shiftCivilDay',
+  input: { claim: { datatype: 'wtc', text } },
+  policy: { profile: PROFILE, count },
+});
+
+test('civil day shifts preserve spelling, never restore omitted offsets', () => {
+  const req = request(),
+    out = shiftCivilDay(req);
+  assert.equal(out.derivedClaim.text, '2024-02-29T02:30:00.2500&US/Eastern');
+  assert.equal(out.offsetDisposition, 'knownOffsetOmitted');
+  assert.deepEqual(shiftCivilDayText(Buffer.from(JSON.stringify(req))), out);
+  assert.equal(
+    shiftCivilDay(request(out.derivedClaim.text, '-1')).derivedClaim.text,
+    source.replace('+00:00', ''),
+  );
+  assert.equal(shiftCivilDay(request(source, '0')).derivedClaim.text, source);
+  req.input.claim.text = 'changed';
+  assert.equal(out.claim.text, source);
+  assert.equal(shiftCivilDay(runInNewContext('(' + JSON.stringify(request()) + ')')).outcome, 'derived');
+});
+
+test('civil day context snapshots defaults and resets work', () => {
+  const resourceLimits = { calendarWork: 0 },
+    ctx = createCivilDayContext({ profile: PROFILE, resourceLimits });
+  resourceLimits.calendarWork = 1;
+  const req = request();
+  delete req.policy.profile;
+  assert.equal(shiftCivilDay(req).reason, 'invalid_policy');
+  assert.equal(ctx.shiftCivilDay(req, { calendarWork: 1 }).outcome, 'derived');
+  assert.equal(ctx.shiftCivilDay(req).work.calendar, '0');
+  req.policy.profile = 'other';
+  assert.equal(ctx.shiftCivilDay(req).reason, 'unsupported_profile');
+  for (const invalid of [
+    null,
+    { nodes: false },
+    { depth: -1 },
+    { countDigits: 2 ** 31 },
+    { authorityWork: 1 },
+  ])
+    assert.throws(() => ctx.shiftCivilDay(req, invalid), TypeError);
+  assert.throws(() => createCivilDayContext({ capabilities: Array(1) }), TypeError);
+  const amount = '9'.repeat(5000);
+  assert.equal(
+    shiftCivilDay(request(source, amount), { countDigits: 5000 }).reason,
+    'target_year_out_of_range',
+  );
+});
+
+test('civil day admission rejects hooks, holes and cycles without graph expansion', () => {
+  let touched = 0;
+  function trap() {
+    touched++;
+    throw Error('unexpected callback');
+  }
+  const cycle = {};
+  cycle.self = cycle;
+  const invalid = [
+    {
+      get binding() {
+        return trap();
+      },
+    },
+    Object.defineProperty(request().input.claim, 'text', { get: trap }),
+    Object.defineProperty([], 0, { get: trap, enumerable: true }),
+    Array(2),
+    [1],
+    cycle,
+    new Proxy({}, { ownKeys: trap }),
+    { toJSON: trap },
+    new Map(),
+    '\ud800',
+  ];
+  for (const value of invalid) assert.equal(shiftCivilDay(value).reason, 'invalid_request');
+  assert.equal(touched, 0);
+  let graph = {};
+  for (let i = 0; i < 28; i++) graph = [graph, graph];
+  assert.equal(shiftCivilDay(graph).reason, 'resource_limit');
+});
+
+test('civil day text syntax precedes logical guards and numbers remain prohibited', () => {
+  for (const text of [
+    '[0,]',
+    '{"a":0,"\\u0061":1}',
+    '"\\ud800"',
+    '\ufeff{}',
+    Buffer.from([255]),
+    '['.repeat(5000),
+  ])
+    assert.equal(shiftCivilDayText(text, { nodes: 0 }).reason, 'invalid_request');
+  for (const raw of ['1e99999', '9'.repeat(5000)]) {
+    assert.equal(shiftCivilDayText(raw, { nodes: 0 }).reason, 'resource_limit');
+    assert.equal(shiftCivilDayText(raw).reason, 'invalid_request');
+  }
+  assert.equal(
+    shiftCivilDayText('{"z":3,"1":"very long"}', { logicalRequestBytes: 6 }).reason,
+    'invalid_request',
+  );
+  assert.equal(shiftCivilDayText('['.repeat(5000) + ']'.repeat(5000)).reason, 'resource_limit');
+});
