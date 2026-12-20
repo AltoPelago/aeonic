@@ -145,7 +145,7 @@
     ".github/workflows/temporal-known-offset.yml": "08825ece84489dea6a7d8e6033f18a1f01d7502f9f5dccf9fdba98c5dbce5dae",
     "docs/temporal-known-offset.md": "01bcd11ef5071fcda32d00ca42327101ca9a18b6ecaeb208a54f24f3cea6102f",
     "README.md": "fba3cc8f185551de6cc3488c14f87e776ae735260262d7406ac8d7ab1d9e4121",
-    "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13"
+    "tools/playground/README.md": "f8d5c8f5feebeab1a314fa207b2cb9c6415ddb17561b683dfb763eddc7382dce"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
   "artifact_sha256": {
