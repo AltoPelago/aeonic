@@ -73,7 +73,7 @@
     "scripts/temporal-civil-date-cts-adapter.mjs": "0af7d1f53d5af4643553b15bc4398b36dc2f87d8b45635e010ca33cd2eb096f7",
     "scripts/run-temporal-civil-date-cts.py": "5e685061c9fb3670e78a472c48ee059ee7764419a989e4fd60d11310d1373dd4",
     "scripts/calibrate-temporal-civil-date-capacity.py": "f07262a4520608a693a00837a6118a2b92f58241bdc2135d16db33061f48fa76",
-    "package.json": "40ddd79680b17d4684c9e5137e64aee751f4f1c57475ec6471fec00bd3c5f00a"
+    "package.json": "b8681a593f0979760106f07dfbc86c6d5487bc16fdd3a81501cc9def3ac1aada"
   },
   "verification_limits": [
     "Each frozen combined report passes 181 operation cases, two actual-result chains and one law group: 296 SUT executions / 310 assertions. Artifact-only checks, mutable runs and failures cannot establish this claim.",
@@ -155,6 +155,10 @@
       ],
       "evidence": "wtc-working.json",
       "scope": "Shared package, dispatcher, browser entrypoint and documentation fingerprints only. Existing operation engines, adapters, profiles, resource defaults and historical reports retain their exact bytes. Full product tests exercise existing APIs and actual HTTP dispatch; historical semantic/capacity qualification remains separate. No new frozen claim or historical execution date is asserted."
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "WTC snapshot adoption updates package.json; runtime semantics and retained reports are unchanged. See wtc-claims.json."
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "target": "aeonic-temporal-wtc-v1-next",
+  "manifest_sha256": "5a8e98def36944545a10d19ce46f00cdbf3826d3bff3e374e0ad9cfd93cc7ade",
+  "capabilities": [
+    "materialization"
+  ],
+  "selected_programs": 20,
+  "excluded_programs": 126,
+  "attempts": 20,
+  "executions": 20,
+  "assertions": 60,
+  "operations": 20,
+  "failures": [],
+  "protocol_execution": true,
+  "complete_passing_execution": true,
+  "stable_conformance_claim": false,
+  "semantic_execution": false,
+  "provider_execution_verified": false
+}

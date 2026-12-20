@@ -67,7 +67,9 @@
     "cts:known-offset-materialization:next": "python3 scripts/run-temporal-known-offset-materialization-cts.py --next --sut \"node scripts/temporal-known-offset-materialization-cts-adapter.mjs\"",
     "cts:known-offset-materialization:python:next": "python3 scripts/run-temporal-known-offset-materialization-cts.py --next --sut \"python3 implementations/python/temporal_known_offset_materialization.py\"",
     "cts:wtc": "python3 scripts/run-wtc-binding-cts.py --sut \"node scripts/wtc-cts-adapter.mjs\"",
-    "cts:wtc:python": "python3 scripts/run-wtc-binding-cts.py --sut \"python3 scripts/wtc-cts-adapter.py\""
+    "cts:wtc:python": "python3 scripts/run-wtc-binding-cts.py --sut \"python3 scripts/wtc-cts-adapter.py\"",
+    "cts:wtc:next": "python3 scripts/run-wtc-binding-cts.py --sut \"node scripts/wtc-cts-adapter.mjs\" --next",
+    "cts:wtc:python:next": "python3 scripts/run-wtc-binding-cts.py --sut \"python3 scripts/wtc-cts-adapter.py\" --next"
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

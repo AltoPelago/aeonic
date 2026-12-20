@@ -1,4 +1,4 @@
-name: Portable WTC binding (mutable)
+name: Portable WTC snapshot 0.1 and next
 on:
   workflow_call:
   workflow_dispatch:
@@ -23,19 +23,20 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: 3414bf879bd9923a8f1baee36d5c13f70137e2e9
+          ref: 41e445b3ac75ea6582b9b2d2694e4d2946190def
           path: .cts
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: b26d27d1e9a9b8a4acf3336fe226bf17713073ca
+          ref: d7dedce48917235132886970e1787db5b6512fac
           path: .specs
       - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
-      - run: node --test test/wtc-binding.test.js test/wtc-playground.test.js
-      - name: Complete mutable capability partitions
+      - run: node --test test/wtc-binding.test.js test/wtc-playground.test.js test/wtc-target.test.js
+      - name: Complete frozen and mutable capability partitions
         run: |
           for capability in all resolution materialization export; do
             python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'node scripts/wtc-cts-adapter.mjs' --capability-set "$capability"
+            python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'node scripts/wtc-cts-adapter.mjs' --capability-set "$capability" --next
           done
   python:
     runs-on: ubuntu-24.04
@@ -52,17 +53,18 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-cts
-          ref: 3414bf879bd9923a8f1baee36d5c13f70137e2e9
+          ref: 41e445b3ac75ea6582b9b2d2694e4d2946190def
           path: .cts
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: b26d27d1e9a9b8a4acf3336fe226bf17713073ca
+          ref: d7dedce48917235132886970e1787db5b6512fac
           path: .specs
       - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
       - run: python3 -m unittest discover -s implementations/python -p test_wtc_binding.py -v
-      - name: Complete mutable capability partitions
+      - name: Complete frozen and mutable capability partitions
         run: |
           for capability in all resolution materialization export; do
             python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'python3 scripts/wtc-cts-adapter.py' --capability-set "$capability"
+            python3 scripts/run-wtc-binding-cts.py --cts-root .cts --specs-root .specs --sut 'python3 scripts/wtc-cts-adapter.py' --capability-set "$capability" --next
           done

@@ -199,8 +199,8 @@
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
     "tools/playground/index.html": "a7b2e735b533aa97e9fb73ec6a6eabe270b58ec2f6a0acf726c7a5012956699d",
     "tools/playground/README.md": "f9220dfc27cfded5b2a159008b72727b60f7a4755a447218998ba41018455e13",
-    "package.json": "40ddd79680b17d4684c9e5137e64aee751f4f1c57475ec6471fec00bd3c5f00a",
-    "README.md": "9cb5e35331de9646e7e966e05c418ad235732065c823c7533512c408e4571183",
+    "package.json": "b8681a593f0979760106f07dfbc86c6d5487bc16fdd3a81501cc9def3ac1aada",
+    "README.md": "9b951eddb2f074558aa08e89ab5dd4b2b810e9d738e19d91986766a4d5ce43ef",
     "docs/temporal-known-offset-arithmetic.md": "f958a67891112654ee3f32530a2669957835e4b8ab98af33c120ec4e297527db",
     "test/temporal-known-offset-arithmetic.test.js": "99aa3d4a609fa030b95b64ee4242c0b6c221c3c424229dc0f4d92c53151ef4f7",
     "test/known-offset-arithmetic-target.test.js": "ca9573e84b721aeb2401fd3b8728aaf4e0e2dabf241f8e6556e525e76999f07d",
@@ -318,6 +318,10 @@
       ],
       "evidence": "wtc-working.json",
       "scope": "Shared package, dispatcher, browser entrypoint and documentation fingerprints only. Existing operation engines, adapters, profiles, resource defaults and historical reports retain their exact bytes. Full product tests exercise existing APIs and actual HTTP dispatch; historical semantic/capacity qualification remains separate. No new frozen claim or historical execution date is asserted."
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "WTC snapshot adoption updates package.json, README.md; runtime semantics and retained reports are unchanged. See wtc-claims.json."
     }
   ]
 }

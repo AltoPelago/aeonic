@@ -1,10 +1,11 @@
-Owning schema/defaults are copied from aeonite-org/aeonite-specs at
-b26d27d1e9a9b8a4acf3336fe226bf17713073ca, under CC-BY-4.0.
+The runtime schema/defaults are copied from the immutable WTC snapshot 0.1 in
+`aeonite-org/aeonite-specs` commit d7dedce48917235132886970e1787db5b6512fac,
+`resources/aeonic-operations/v1/snapshots/0.1/`, under CC-BY-4.0.
 `src/wtc-schema.js` is the generated JavaScript schema representation.
 
-The synthetic demonstration authority is the exact mutable CTS fixture at
-aeonite-org/aeonite-cts commit 3414bf879bd9923a8f1baee36d5c13f70137e2e9,
-`cts/aeonic-temporal-wtc/v1/fixtures/authority.json`. It is not IANA data.
-Hashes and exact input revisions are recorded in `conformance/wtc-working.json`.
-
-`cts-binding.schema.json` is the closed adapter transport schema copied from the same pinned CTS target; `scripts/wtc-cts-schema.mjs` is its generated JavaScript representation.
+The demo authority and transport schema retain their exact prior bytes. They match
+`cts/aeonic-temporal-wtc/v1/snapshots/0.1/authority.json` and
+`cts-binding.schema.json` at CTS commit 41e445b3ac75ea6582b9b2d2694e4d2946190def.
+The authority is explicitly synthetic, not IANA data. `scripts/wtc-cts-schema.mjs`
+is the generated transport representation. Current source/input/report hashes are
+in `conformance/wtc-claims.json`; earlier working evidence remains historical.

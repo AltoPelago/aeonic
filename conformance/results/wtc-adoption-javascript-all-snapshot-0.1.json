@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "target": "aeonic-temporal-wtc-v1-snapshot-0.1",
+  "manifest_sha256": "a627eb27b16e2121dc7039cf9e264c9205c155af246722b3ce3cb2a74ab8a418",
+  "capabilities": [
+    "export",
+    "materialization",
+    "resolution"
+  ],
+  "selected_programs": 146,
+  "excluded_programs": 0,
+  "attempts": 146,
+  "executions": 146,
+  "assertions": 456,
+  "operations": 152,
+  "failures": [],
+  "protocol_execution": true,
+  "complete_passing_execution": true,
+  "stable_conformance_claim": false,
+  "semantic_execution": false,
+  "provider_execution_verified": false,
+  "snapshot_id": "aeonic-temporal-wtc-cts-v1-snapshot-0.1",
+  "frozen_artifact_execution": true
+}

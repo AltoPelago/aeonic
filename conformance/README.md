@@ -18,6 +18,7 @@ to those commits before running commands from the [profile guide](../docs/profil
 | Known offsets | [0.1](known-offset-claims.json) | [Coordinates](../.github/workflows/temporal-known-offset.yml) |
 | Known-offset arithmetic | [0.1](known-offset-arithmetic-claims.json) | [Arithmetic](../.github/workflows/temporal-known-offset-arithmetic.yml) |
 | Known-offset materialization | [0.1](known-offset-materialization-claims.json) | [Materialization](../.github/workflows/temporal-known-offset-materialization.yml) |
+| Portable Sun-dial WTC | [0.1](wtc-claims.json) | [WTC](../.github/workflows/temporal-wtc.yml) |
 
 ## What a passing report covers
 
@@ -44,3 +45,9 @@ not subsequent documentation or fingerprint maintenance.
 
 Use a separate output directory for new runs so that historical results
 and their fingerprints stay together.
+
+The portable WTC claim covers the three complete binding capabilities with reviewed
+JavaScript/Python code and explicit synthetic authority inputs. Raw frozen protocol
+execution can be replayed and keeps automatic qualification flags false. The source
+record, genuine native executions and independent QA establish separate facts; no
+arbitrary IANA release, physical UTC clock or external service is certified.
