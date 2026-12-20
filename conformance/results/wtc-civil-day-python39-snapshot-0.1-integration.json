@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "target": "aeonic-temporal-wtc-civil-day-v1-snapshot-0.1",
+  "mode": "integration",
+  "programs": 4,
+  "completed": 4,
+  "attempts": 8,
+  "executions": 8,
+  "failures": [],
+  "protocol_execution": true,
+  "complete_passing_execution": true,
+  "provider_execution_verified": false,
+  "semantic_execution": false,
+  "stable_conformance_claim": false,
+  "snapshot_id": "aeonic-temporal-wtc-civil-day-cts-v1-snapshot-0.1",
+  "manifest_sha256": "bc8bb611e110970a13e3a568d8e99ef54a9697057eac0241f6ce7fd5cfe07bae",
+  "specification_revision": "9425a2a23aca415da977f538005d87ddff182e8a",
+  "frozen_artifact_execution": true
+}

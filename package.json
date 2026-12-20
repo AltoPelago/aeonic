@@ -70,7 +70,11 @@
     "cts:wtc": "python3 scripts/run-wtc-binding-cts.py --sut \"node scripts/wtc-cts-adapter.mjs\"",
     "cts:wtc:python": "python3 scripts/run-wtc-binding-cts.py --sut \"python3 scripts/wtc-cts-adapter.py\"",
     "cts:wtc:next": "python3 scripts/run-wtc-binding-cts.py --sut \"node scripts/wtc-cts-adapter.mjs\" --next",
-    "cts:wtc:python:next": "python3 scripts/run-wtc-binding-cts.py --sut \"python3 scripts/wtc-cts-adapter.py\" --next"
+    "cts:wtc:python:next": "python3 scripts/run-wtc-binding-cts.py --sut \"python3 scripts/wtc-cts-adapter.py\" --next",
+    "cts:wtc:civil-day": "python3 scripts/run-wtc-civil-day-cts.py --provider javascript",
+    "cts:wtc:civil-day:next": "python3 scripts/run-wtc-civil-day-cts.py --provider javascript --next",
+    "cts:wtc:civil-day:python": "python3 scripts/run-wtc-civil-day-cts.py --provider python",
+    "cts:wtc:civil-day:python:next": "python3 scripts/run-wtc-civil-day-cts.py --provider python --next"
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

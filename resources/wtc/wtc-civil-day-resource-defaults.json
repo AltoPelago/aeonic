@@ -1,0 +1,11 @@
+{
+  "rawInputBytes": 65536,
+  "logicalRequestBytes": 65536,
+  "depth": 32,
+  "nodes": 8192,
+  "textBytes": 65536,
+  "countDigits": 7,
+  "calendarWork": 1,
+  "resultBytes": 262144,
+  "rawOutputBytes": 262144
+}

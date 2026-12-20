@@ -1,8 +1,8 @@
 # Named-zone civil-day shifts
 
-This is the [working civil-day binding](https://github.com/aeonite-org/aeonite-specs/blob/0bf63a08256754b9303afa8ffbca31405db27c5c/sources/aes/v1/aeonic-temporal-wtc-civil-day-v1.aeon).
+This is the [unpublished civil-day snapshot 0.1](https://github.com/aeonite-org/aeonite-specs/blob/b18246ef915f5e7a58efe7aeac5b29dd5f4a4112/resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-civil-day-v1.aeon).
 Its single capability is `Aeonic.Operations.Temporal.WTC.CivilDayShift`.
-It has no frozen qualification. The earlier Python experiment in
+See the [source-bound claim](../conformance/wtc-civil-day-claims.json). The earlier Python experiment in
 `temporal_wtc_civil_day.py` keeps its own two-argument API.
 
 Move the Gregorian date and keep the local clock spelling, including up to
@@ -75,20 +75,35 @@ A diagnostic carries the failure reason, stage, location and work count.
 An eligible original claim is echoed if the diagnostic fits 4096 bytes.
 No step transfers an assessment, authorization or receipt.
 
-## Reproduce the mutable checks
+## Reproduce the qualification
 
-Use the merged [CTS revision](https://github.com/aeonite-org/aeonite-cts/tree/4cb36c4d56e6892d75759997a3937d89b81dcc6d)
-at `.cts` and the Specs revision above at `.specs`. Install the runner's
-`requirements-aeonic-operations.txt`. From the repository root run
+Use the [CTS commit](https://github.com/aeonite-org/aeonite-cts/tree/782b6cd9fddc3d976ce29d02776d0be5e5d64410)
+at `.cts` and the Specs commit above at `.specs`. Install the runner
+dependencies in your active Python environment. Run from the Aeonic root.
 
 ```sh
-for sut in 'node scripts/civil-day-cts.mjs' 'python3 scripts/civil-day-cts.py'; do
-  python3 .cts/runners/run_aeonic_temporal_wtc_civil_day.py --specs-root .specs --sut "$sut"
-done
+python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
+export AEONIC_CTS_ROOT="$PWD/.cts" AEONIC_SPECS_ROOT="$PWD/.specs"
+npm run cts:wtc:civil-day
+npm run cts:wtc:civil-day:python
+npm run cts:wtc:civil-day:next
+npm run cts:wtc:civil-day:python:next
 ```
 
-The CI job also runs four separate handoffs from each provider to the Python
-Sun-dial resolver using the pinned 2025b archive and zic. Resolver imports
-are guarded in fresh shift adapter processes. Consult the actual dependency
-paths as well as these checks when auditing absence of lookups. A passing
-protocol run alone establishes no native qualification.
+The first two commands select frozen 0.1. The driver checks the dispatcher
+digest because older dispatchers selected the working suite by default.
+The last two explicitly select mutable 0.2. Each runs 113 programs with
+119 calls, including chained shifts and zero-day controls. Use
+`--cts-root` and `--specs-root` after `npm run <script> --` to override the
+environment. The separate Sun-dial binding uses different dependency pins.
+
+For the four optional integration programs append `-- --integration` to
+any of the npm commands. Each program passes the actual returned claim
+to Python Sun-dial with the pinned IANA 2025b archive and requires zic.
+These handoffs are separate from shift qualification. The playground uses
+synthetic rules.
+
+The claim combines independently reviewed engine and adapter sources,
+native controls and genuine frozen executions. The JavaScript and Python
+adapters observe unexpected timezone access during shift tests. Raw reports
+cannot verify provider identity or independently grant conformance.

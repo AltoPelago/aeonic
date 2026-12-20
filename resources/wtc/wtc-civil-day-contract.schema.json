@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aeonic-operations:temporal:wtc-civil-day:contract:v1:snapshot-0.1",
+  "title": "Named-zone civil-day shift, snapshot 0.1",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "required": [
+        "datatype",
+        "text"
+      ],
+      "properties": {
+        "datatype": {
+          "const": "wtc"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "count": {
+      "type": "string",
+      "pattern": "^(?:0|-?[1-9][0-9]*)$(?![\\s\\S])"
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "binding",
+        "operation",
+        "input",
+        "policy"
+      ],
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.temporal.wtc-civil-day.v1"
+        },
+        "operation": {
+          "const": "shiftCivilDay"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "claim"
+          ],
+          "properties": {
+            "claim": {
+              "$ref": "#/$defs/claim"
+            }
+          },
+          "additionalProperties": false
+        },
+        "policy": {
+          "type": "object",
+          "required": [
+            "count"
+          ],
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/count"
+            },
+            "profile": {
+              "const": "aeon.wtc.civil-day.v1"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "derived": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "operation",
+        "count",
+        "claim",
+        "derivedClaim",
+        "offsetDisposition",
+        "work"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "derived"
+        },
+        "operation": {
+          "const": "shiftCivilDay"
+        },
+        "count": {
+          "$ref": "#/$defs/count"
+        },
+        "claim": {
+          "$ref": "#/$defs/claim"
+        },
+        "derivedClaim": {
+          "$ref": "#/$defs/claim"
+        },
+        "offsetDisposition": {
+          "enum": [
+            "preserved",
+            "absent",
+            "unknownPreserved",
+            "knownOffsetOmitted"
+          ]
+        },
+        "work": {
+          "type": "object",
+          "required": [
+            "calendar"
+          ],
+          "properties": {
+            "calendar": {
+              "const": "1"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "count": {
+                "const": "0"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "offsetDisposition": {
+                "const": "preserved"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "offsetDisposition": {
+                "enum": [
+                  "absent",
+                  "unknownPreserved",
+                  "knownOffsetOmitted"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "diagnostic": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "stage",
+            "location",
+            "reason",
+            "work"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "admission"
+            },
+            "location": {
+              "const": "root"
+            },
+            "reason": {
+              "enum": [
+                "invalid_request",
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "calendar"
+              ],
+              "properties": {
+                "calendar": {
+                  "const": "0"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "stage",
+            "location",
+            "reason",
+            "work"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "shape"
+            },
+            "location": {
+              "const": "root"
+            },
+            "reason": {
+              "enum": [
+                "invalid_request",
+                "unsupported_binding",
+                "unsupported_operation",
+                "unsupported_capability"
+              ]
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "calendar"
+              ],
+              "properties": {
+                "calendar": {
+                  "const": "0"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "stage",
+            "location",
+            "reason",
+            "work"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "policy"
+            },
+            "location": {
+              "const": "policy"
+            },
+            "reason": {
+              "enum": [
+                "invalid_policy",
+                "unsupported_profile",
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "calendar"
+              ],
+              "properties": {
+                "calendar": {
+                  "const": "0"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "stage",
+            "location",
+            "reason",
+            "work"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "input"
+            },
+            "location": {
+              "const": "claim"
+            },
+            "reason": {
+              "enum": [
+                "invalid_operand",
+                "malformed_wtc",
+                "unsupported_second",
+                "unsupported_fraction_precision",
+                "incomplete_civil_fields",
+                "unsupported_temporal_anchor",
+                "unsupported_temporal_context"
+              ]
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "calendar"
+              ],
+              "properties": {
+                "calendar": {
+                  "const": "0"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "stage",
+            "location",
+            "reason",
+            "work"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "calendar"
+            },
+            "location": {
+              "const": "work"
+            },
+            "reason": {
+              "enum": [
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "calendar"
+              ],
+              "properties": {
+                "calendar": {
+                  "const": "0"
+                }
+              },
+              "additionalProperties": false
+            },
+            "claim": {
+              "$ref": "#/$defs/claim"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "stage",
+            "location",
+            "reason",
+            "work"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "calendar"
+            },
+            "location": {
+              "const": "target"
+            },
+            "reason": {
+              "enum": [
+                "target_year_out_of_range"
+              ]
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "calendar"
+              ],
+              "properties": {
+                "calendar": {
+                  "const": "1"
+                }
+              },
+              "additionalProperties": false
+            },
+            "claim": {
+              "$ref": "#/$defs/claim"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "outcome",
+            "stage",
+            "location",
+            "reason",
+            "work"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "output"
+            },
+            "location": {
+              "const": "result"
+            },
+            "reason": {
+              "enum": [
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "type": "object",
+              "required": [
+                "calendar"
+              ],
+              "properties": {
+                "calendar": {
+                  "const": "1"
+                }
+              },
+              "additionalProperties": false
+            },
+            "claim": {
+              "$ref": "#/$defs/claim"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/derived"
+        },
+        {
+          "$ref": "#/$defs/diagnostic"
+        }
+      ]
+    }
+  }
+}

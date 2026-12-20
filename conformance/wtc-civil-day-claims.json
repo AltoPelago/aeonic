@@ -1,0 +1,223 @@
+{
+  "verified_on": "2026-12-20",
+  "target": "aeonic-temporal-wtc-civil-day-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-temporal-wtc-civil-day-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+  "profile": "aeon.wtc.civil-day.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.WTC.CivilDayShift"
+  ],
+  "specification_commit": "b18246ef915f5e7a58efe7aeac5b29dd5f4a4112",
+  "cts_commit": "782b6cd9fddc3d976ce29d02776d0be5e5d64410",
+  "implementation_base_commit": "436b2dd57d2be961d1f8440d07798a14ca0e316d",
+  "reviewed_runtime_commit": "362c85b1210bd8c5d0a8f4cfc95bef5b087f9e40",
+  "native_review": "https://github.com/AltoPelago/aeonic/pull/3#issuecomment-7887973954",
+  "qualification_scope": "Source-bound qualification of the reviewed JavaScript and Python civil-day shift engines and adapters with native controls and controlled frozen shift execution. Mutable reports and optional Python Sun-dial handoffs are separate. Protocol playback alone cannot establish a claim.",
+  "resource_limits": {
+    "rawInputBytes": 65536,
+    "logicalRequestBytes": 65536,
+    "depth": 32,
+    "nodes": 8192,
+    "textBytes": 65536,
+    "countDigits": 7,
+    "calendarWork": 1,
+    "resultBytes": 262144,
+    "rawOutputBytes": 262144
+  },
+  "frozen_artifacts": {
+    "lane": "aeonic-temporal-wtc-civil-day",
+    "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+    "profile": "aeon.wtc.civil-day.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.CivilDayShift",
+    "target": "aeonic-temporal-wtc-civil-day-v1-snapshot-0.1",
+    "snapshot_id": "aeonic-temporal-wtc-civil-day-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "frozen-snapshot",
+      "stable": true
+    },
+    "specification_revision": "9425a2a23aca415da977f538005d87ddff182e8a",
+    "integration_authority": {
+      "provider": "iana:tzdb",
+      "release": "2025b",
+      "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474",
+      "coverage": {
+        "from": "2025-01-01",
+        "untilExclusive": "2026-01-01"
+      }
+    },
+    "source": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-civil-day-v1.aeon",
+      "sha256": "4b920ac52ac81cc5a6b093053eb40e745433416807aa9a45c4421503d711d460"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-civil-day-contract.schema.json",
+      "sha256": "24003b1502c878aa9b80166d2fa80dceda432eb755d5e1730f4064c320731d3d"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-civil-day-resource-defaults.json",
+      "sha256": "8a50804ed7f742a2930387349f25d81ad16433e6f104fcbeac8ce92dea2d6183"
+    },
+    "spec_snapshot_id": "aeonic-temporal-wtc-civil-day-specs-v1-snapshot-0.1",
+    "resource_limits": {
+      "rawInputBytes": 65536,
+      "logicalRequestBytes": 65536,
+      "depth": 32,
+      "nodes": 8192,
+      "textBytes": 65536,
+      "countDigits": 7,
+      "calendarWork": 1,
+      "resultBytes": 262144,
+      "rawOutputBytes": 262144
+    },
+    "checker_sha256": {
+      "runners/wtc_civil_day_protocol.py": "2bb1f82078cf25672b316b46ad26c6faf156ef732964990adfba93897445452e",
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90"
+    },
+    "manifest_sha256": "bc8bb611e110970a13e3a568d8e99ef54a9697057eac0241f6ce7fd5cfe07bae",
+    "runner_sha256": "52a10b99fd002ef371260210d49d1480f65c5d8ddbffcbadd0292412e6eae897"
+  },
+  "mutable_target": {
+    "lane": "aeonic-temporal-wtc-civil-day",
+    "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+    "profile": "aeon.wtc.civil-day.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.CivilDayShift",
+    "target": "aeonic-temporal-wtc-civil-day-v1-next",
+    "snapshot_id": "aeonic-temporal-wtc-civil-day-cts-v1-snapshot-0.2",
+    "conformance": {
+      "surface": "working-next",
+      "stable": false
+    },
+    "specification_revision": "9425a2a23aca415da977f538005d87ddff182e8a",
+    "integration_authority": {
+      "provider": "iana:tzdb",
+      "release": "2025b",
+      "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474",
+      "coverage": {
+        "from": "2025-01-01",
+        "untilExclusive": "2026-01-01"
+      }
+    },
+    "source": {
+      "path": "sources/aes/v1/aeonic-temporal-wtc-civil-day-v1.aeon",
+      "sha256": "e80d386772e5d668d55876034427ead85a679a54d2dc139108ff0c2f4ce25c44"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/wtc-civil-day-contract.schema.json",
+      "sha256": "a1df61a07b97e31897fa416467b453cd571ff7d03375e62999bc40e1b6fc2e7e"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/wtc-civil-day-resource-defaults.json",
+      "sha256": "8a50804ed7f742a2930387349f25d81ad16433e6f104fcbeac8ce92dea2d6183"
+    },
+    "manifest_sha256": "02118e19c5c50f22a11ff47dccbe816722012e28fa21b42f553569fdcd752c11"
+  },
+  "implementation_files_sha256": {
+    "implementations/python/temporal_wtc.py": "aa5db0580a98d6f756b8c6aeec7b2b8d2d75be06c05682d1d35c1e983d0228b9",
+    "implementations/python/wtc_civil_day.py": "ff014ac627b07cbdbacf39e9bbd8b85f059961cccc0d9b1b32a55340a6ca60e4",
+    "implementations/python/wtc_data.py": "fe9a94c79a4b61485a5a5612e1ce9f24a15479282a6c114afbc0cb5721fb0440",
+    "resources/wtc/wtc-contract.schema.json": "db89bcbf805385bc847e486692ee39f86e92640a67783861c97f463caf6141ea",
+    "resources/wtc/wtc-resource-defaults.json": "bbf959aefca9d18d39b8e2979412efa9be208147e005f3e4440ae38e1fdab964",
+    "scripts/civil-day-cts.mjs": "3aba971051ee32bf499660cc5fd9a4f6579754231c55a77e2b3db974e7eb0186",
+    "scripts/civil-day-cts.py": "c7e6213334ec86b72f76600203d17ca90eb36f04cecdb06ccdc614b7b4823e55",
+    "scripts/civil-day-observer.mjs": "14e59adb9c579f4ad4cfde7553154b37bace08fa749aa479e445267792d0d77d",
+    "scripts/civil-day-resolver.py": "a4344d54e2989d0fed6f05f549bad0832368c238adc7b6d001a5cb1d819a3305",
+    "scripts/run-wtc-zone-resolution-cts.py": "6da20b6258d66b90d330babf7be4e7cd64eff04043246a67059cff5a4eaf2fdc",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/temporal-wtc-civil-day.js": "967cf8f3f7ba518558ef0f7a8d371ae4a5d9ec96a97b4bb4719e442a5a629131",
+    "src/wtc-data.js": "f9858ad4ad210167c118c43649127c87285cf59a13ce94e0cedf36bd1d89d9a2",
+    "src/wtc-schema.js": "f70282a04eeceb3272f0da62da60a35dcba58a92075e41c5a476a5ba80fdb6e8",
+    "resources/wtc/wtc-civil-day-contract.schema.json": "24003b1502c878aa9b80166d2fa80dceda432eb755d5e1730f4064c320731d3d",
+    "resources/wtc/wtc-civil-day-resource-defaults.json": "8a50804ed7f742a2930387349f25d81ad16433e6f104fcbeac8ce92dea2d6183",
+    "scripts/run-wtc-civil-day-cts.py": "adaea91279f2671a3f3f3630ae3c21f9b04294e6a85c383329f5579d8eeff206",
+    "test/wtc-civil-day-target.test.js": "170c2bd0908b0c0508275c68e5f812e65ccb50069c610dfe2cb9db02814141af",
+    "test/wtc-civil-day.test.js": "7e1421d9c74f7accae686201b9ca007df5cfdb672b7800ff8223ac32e9dd7fe4",
+    "implementations/python/test_wtc_civil_day.py": "e2f42c20ee8ec5c6d6eb495f151a4c4a70beffc9d3138e785da0d809b9652d39",
+    "package.json": "d40c3b692788b9caf3bd0082264cf6df4629c0cfc0eb4edf4e22fb2ae5fd5e5d",
+    ".github/workflows/temporal-wtc.yml": "b2ee70e1e9d706866bb51b0b49f15b66d732704396682a82ed62314ca6f1f7ac",
+    ".gitattributes": "68550b717a99dfef68bbaf6601183dd598c11ea393a3384d7753a65f68b545e7",
+    "tools/playground/wtc.html": "f35a769b82c23cb653b08d1ef7f488460ba7277f8a6838a19b0e2e55efa9fd9d"
+  },
+  "implementations": {
+    "node20": {
+      "runtime": "v20.20.2",
+      "controller_and_resolver_python": "3.14.3",
+      "reports": {
+        "snapshot-0.1-shift": "results/wtc-civil-day-node20-snapshot-0.1-shift.json",
+        "snapshot-0.1-integration": "results/wtc-civil-day-node20-snapshot-0.1-integration.json",
+        "next-0.2-shift": "results/wtc-civil-day-node20-next-0.2-shift.json",
+        "next-0.2-integration": "results/wtc-civil-day-node20-next-0.2-integration.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-civil-day-node20-snapshot-0.1-shift.json"
+      }
+    },
+    "node24": {
+      "runtime": "v24.22.2",
+      "controller_and_resolver_python": "3.14.3",
+      "reports": {
+        "snapshot-0.1-shift": "results/wtc-civil-day-node24-snapshot-0.1-shift.json",
+        "snapshot-0.1-integration": "results/wtc-civil-day-node24-snapshot-0.1-integration.json",
+        "next-0.2-shift": "results/wtc-civil-day-node24-next-0.2-shift.json",
+        "next-0.2-integration": "results/wtc-civil-day-node24-next-0.2-integration.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-civil-day-node24-snapshot-0.1-shift.json"
+      }
+    },
+    "python39": {
+      "runtime": "3.9.6",
+      "controller_and_resolver_python": "3.9.6",
+      "reports": {
+        "snapshot-0.1-shift": "results/wtc-civil-day-python39-snapshot-0.1-shift.json",
+        "snapshot-0.1-integration": "results/wtc-civil-day-python39-snapshot-0.1-integration.json",
+        "next-0.2-shift": "results/wtc-civil-day-python39-next-0.2-shift.json",
+        "next-0.2-integration": "results/wtc-civil-day-python39-next-0.2-integration.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-civil-day-python39-snapshot-0.1-shift.json"
+      }
+    },
+    "python314": {
+      "runtime": "3.14.3",
+      "controller_and_resolver_python": "3.14.3",
+      "reports": {
+        "snapshot-0.1-shift": "results/wtc-civil-day-python314-snapshot-0.1-shift.json",
+        "snapshot-0.1-integration": "results/wtc-civil-day-python314-snapshot-0.1-integration.json",
+        "next-0.2-shift": "results/wtc-civil-day-python314-next-0.2-shift.json",
+        "next-0.2-integration": "results/wtc-civil-day-python314-next-0.2-integration.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-civil-day-python314-snapshot-0.1-shift.json"
+      }
+    }
+  },
+  "report_sha256": {
+    "results/wtc-civil-day-node20-snapshot-0.1-shift.json": "57dc9f880514cb6a78bdbf1965b0eb6ee0c39783a62fe81b23ee46f7915c2ecd",
+    "results/wtc-civil-day-node20-snapshot-0.1-integration.json": "1fd975f14cae8699acf2406c6673751a892136925112b06dd9e202394d95093d",
+    "results/wtc-civil-day-node20-next-0.2-shift.json": "473c0d43b35512658ddd056631171ca8bb1808a41598ff855b177026063117f2",
+    "results/wtc-civil-day-node20-next-0.2-integration.json": "d32e74ac70b75bc04b3defc6ab2e9f56b5d7376241b4ea9903132f95812eeee0",
+    "results/wtc-civil-day-node24-snapshot-0.1-shift.json": "57dc9f880514cb6a78bdbf1965b0eb6ee0c39783a62fe81b23ee46f7915c2ecd",
+    "results/wtc-civil-day-node24-snapshot-0.1-integration.json": "1fd975f14cae8699acf2406c6673751a892136925112b06dd9e202394d95093d",
+    "results/wtc-civil-day-node24-next-0.2-shift.json": "473c0d43b35512658ddd056631171ca8bb1808a41598ff855b177026063117f2",
+    "results/wtc-civil-day-node24-next-0.2-integration.json": "d32e74ac70b75bc04b3defc6ab2e9f56b5d7376241b4ea9903132f95812eeee0",
+    "results/wtc-civil-day-python39-snapshot-0.1-shift.json": "57dc9f880514cb6a78bdbf1965b0eb6ee0c39783a62fe81b23ee46f7915c2ecd",
+    "results/wtc-civil-day-python39-snapshot-0.1-integration.json": "1fd975f14cae8699acf2406c6673751a892136925112b06dd9e202394d95093d",
+    "results/wtc-civil-day-python39-next-0.2-shift.json": "473c0d43b35512658ddd056631171ca8bb1808a41598ff855b177026063117f2",
+    "results/wtc-civil-day-python39-next-0.2-integration.json": "d32e74ac70b75bc04b3defc6ab2e9f56b5d7376241b4ea9903132f95812eeee0",
+    "results/wtc-civil-day-python314-snapshot-0.1-shift.json": "57dc9f880514cb6a78bdbf1965b0eb6ee0c39783a62fe81b23ee46f7915c2ecd",
+    "results/wtc-civil-day-python314-snapshot-0.1-integration.json": "1fd975f14cae8699acf2406c6673751a892136925112b06dd9e202394d95093d",
+    "results/wtc-civil-day-python314-next-0.2-shift.json": "473c0d43b35512658ddd056631171ca8bb1808a41598ff855b177026063117f2",
+    "results/wtc-civil-day-python314-next-0.2-integration.json": "d32e74ac70b75bc04b3defc6ab2e9f56b5d7376241b4ea9903132f95812eeee0"
+  }
+}

@@ -67,7 +67,7 @@
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_arithmetic.py": "9223b65ff31a9114630f261a6617291e489694f1fda28780fd92ce576e9ede7a",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
-    "package.json": "754baa06f373d06b7976d060f9cb7e9fe332a25f70d101db1ef37a064ab916d6",
+    "package.json": "d40c3b692788b9caf3bd0082264cf6df4629c0cfc0eb4edf4e22fb2ae5fd5e5d",
     "scripts/playground-worker.mjs": "3e91996c80be67fc68d4d8309e8d8495df3655414695222474864c85ee275a73",
     "scripts/playground-evaluator.mjs": "1c9bb74f9c28e13a3861f649501dcbda143e1a58098cc36436a71ba5bb06553a",
     "scripts/playground.mjs": "079a58c13c41e5a2862d2a03dc1c50959aad5f45fc09a4f2b38eb26e0ffc82cf",

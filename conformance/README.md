@@ -18,6 +18,7 @@ to those commits before running commands from the [profile guide](../docs/profil
 | Known offsets | [0.1](known-offset-claims.json) | [Coordinates](../.github/workflows/temporal-known-offset.yml) |
 | Known-offset arithmetic | [0.1](known-offset-arithmetic-claims.json) | [Arithmetic](../.github/workflows/temporal-known-offset-arithmetic.yml) |
 | Known-offset materialization | [0.1](known-offset-materialization-claims.json) | [Materialization](../.github/workflows/temporal-known-offset-materialization.yml) |
+| Named-zone civil-day shifts | [0.1](wtc-civil-day-claims.json) | [WTC civil-day job](../.github/workflows/temporal-wtc.yml) |
 | Portable Sun-dial WTC | [0.1](wtc-claims.json) | [WTC](../.github/workflows/temporal-wtc.yml) |
 
 ## What a passing report covers
