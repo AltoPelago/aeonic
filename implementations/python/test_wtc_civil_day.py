@@ -1,5 +1,6 @@
 import json
 import unittest
+from pathlib import Path
 
 from wtc_civil_day import BINDING, PROFILE, CivilDayContext, shift_civil_day, shift_civil_day_text
 
@@ -12,6 +13,11 @@ def request(text=SOURCE, count="1"):
 
 
 class CivilDayBindingTests(unittest.TestCase):
+    def test_frozen_limits(self):
+        from wtc_civil_day import LIMITS
+        defaults = Path(__file__).resolve().parents[2] / "resources/wtc/wtc-civil-day-resource-defaults.json"
+        self.assertEqual(dict(LIMITS), json.loads(defaults.read_text(encoding="utf-8")))
+
     def test_chain(self):
         req = request()
         out = shift_civil_day(req)

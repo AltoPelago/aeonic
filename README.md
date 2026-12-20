@@ -74,7 +74,7 @@ for example requests and Python support.
 
 [Portable WTC binding](docs/temporal-wtc-binding.md) provides JavaScript and Python Resolution, explicit Gap Materialization and Export under snapshot 0.1 of the Sun-dial binding. It uses explicitly verified authority/provider inputs, immutable native handles and receipts, exact output and bounded logical work. Try its dedicated WTC page in the local playground. The [source-bound frozen claim](conformance/wtc-claims.json) is separate from raw protocol reports; mutable next is explicit.
 
-[Named-zone civil-day shifts](docs/wtc-civil-day.md) are available in JavaScript and Python under a separate working profile. Try **Shift into a gap** on the WTC playground, then assess the returned wall reading.
+[Named-zone civil-day shifts](docs/wtc-civil-day.md) are available in JavaScript and Python under [civil-day snapshot 0.1](conformance/wtc-civil-day-claims.json). Try **Shift into a gap** on the WTC playground, then assess the returned wall reading.
 
 **Earlier experiments, Python only.** [WTC named-zone resolution and civil-day shifts](docs/temporal-wtc-zone-resolution.md)
 explore how local times behave around zone transitions. These experiments

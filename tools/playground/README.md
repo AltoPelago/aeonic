@@ -190,7 +190,7 @@ The playground's transport, preview and worker limits are separate from API limi
 ## WTC civil days
 
 Open **WTC shifts and resolution** and choose **Shift into a gap**.
-Run with **Compare both**. The working shift changes the date without
+Run with **Compare both**. The snapshot 0.1 shift changes the date without
 loading a timezone authority. **Shift again** or **Assess derived claim**
 copies the exact result into the next request. Run the assessment to see
 zero candidates under the synthetic Test/Shift rules. Use **Shift into an

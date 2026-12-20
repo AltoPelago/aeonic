@@ -35,3 +35,19 @@ conformance/README.md text eol=lf
 .gitattributes text eol=lf
 conformance/wtc-*.json text eol=lf
 conformance/results/wtc-* text eol=lf
+
+# Civil-day snapshot 0.1 qualification inputs
+implementations/python/temporal_wtc.py text eol=lf
+implementations/python/wtc_civil_day.py text eol=lf
+scripts/civil-day-cts.mjs text eol=lf
+scripts/civil-day-cts.py text eol=lf
+scripts/civil-day-observer.mjs text eol=lf
+scripts/civil-day-resolver.py text eol=lf
+scripts/run-wtc-zone-resolution-cts.py text eol=lf
+src/temporal-wtc-civil-day.js text eol=lf
+resources/wtc/wtc-civil-day-contract.schema.json text eol=lf
+resources/wtc/wtc-civil-day-resource-defaults.json text eol=lf
+scripts/run-wtc-civil-day-cts.py text eol=lf
+test/wtc-civil-day-target.test.js text eol=lf
+test/wtc-civil-day.test.js text eol=lf
+implementations/python/test_wtc_civil_day.py text eol=lf
