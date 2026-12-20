@@ -147,6 +147,13 @@ test('native brands survive prototype changes and wide input stops before key co
     new Set(),
     Promise.resolve(),
     new Uint8Array(),
+    new WeakRef({}),
+    new FinalizationRegistry(() => {}),
+    new URL('https://example.org/'),
+    new URLSearchParams('count=-1'),
+    new Intl.NumberFormat(),
+    new Intl.DateTimeFormat(),
+    [1].values(),
   ]) {
     const req = request();
     req.policy = Object.assign(Object.setPrototypeOf(exotic, null), req.policy);
@@ -173,4 +180,11 @@ test('native brands survive prototype changes and wide input stops before key co
     }
     assert.equal(copies, 0);
   }
+});
+
+test('a raised depth allowance preserves the native shape diagnostic', () => {
+  let deep = [];
+  for (let i = 0; i < 5000; i++) deep = [deep];
+  assert.equal(shiftCivilDay(deep, { depth: 5001 }).stage, 'shape');
+  assert.equal(shiftCivilDay(deep).reason, 'resource_limit');
 });

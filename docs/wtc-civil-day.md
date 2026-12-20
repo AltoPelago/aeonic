@@ -44,6 +44,13 @@ and exact built-in types in Python. Arrays must be dense. Use
 bytes when duplicate keys and original member order matter.
 Host object enumeration, the raw buffer, decoding and JSON syntax processing
 are separate from logical traversal. Raw input has a separate byte cap.
+JavaScript checks enumerable members incrementally before auditing hidden
+keys. Reflection returns hidden keys in bulk, so the host cost of rejecting
+objects with many symbols or non-enumerable fields can scale with their
+width. Only pass ordinary application data at the native boundary. Prefer
+bounded UTF-8 input for external callers. After descriptor and budget checks,
+the native binding snapshots the admitted graph with structuredClone.
+Proxy behavior and arbitrary host objects are outside this guarantee.
 
 Select the profile in each request or create a reusable context using
 `createCivilDayContext({profile: PROFILE, resourceLimits: {calendarWork: 1}})`

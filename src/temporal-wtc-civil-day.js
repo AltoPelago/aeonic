@@ -182,7 +182,7 @@ function admit(root, limits, decoded) {
       if (active.has(v)) throw invalid;
       spend(2);
       active.add(v);
-      const out = Array.isArray(v) ? [] : Object.create(null);
+      const out = decoded ? (Array.isArray(v) ? [] : Object.create(null)) : null;
       stack.push({ v, out, iterator: members(v, decoded), first: true });
       return out;
     }
@@ -207,9 +207,21 @@ function admit(root, limits, decoded) {
     }
     if (--nodes < 0) throw exceeded;
     if (!decoded && (!item?.enumerable || !Object.hasOwn(item, 'value'))) throw invalid;
-    frame.out[key] = enter(decoded ? item : item.value);
+    const child = enter(decoded ? item : item.value);
+    if (decoded) frame.out[key] = child;
   }
-  return result;
+  // Only after every descriptor and budget check, snapshot native data.
+  // The platform also rejects non-cloneable internal slots (e.g. WeakRef
+  // or an iterator disguised as a record) without consuming the iterator.
+  if (decoded) return result;
+  try {
+    return structuredClone(root);
+  } catch (error) {
+    // A raised depth limit can admit plain graphs beyond the host clone
+    // stack. Keep the already checked input for synchronous shape checks.
+    if (error instanceof RangeError) return root;
+    throw error;
+  }
 }
 
 function evaluate(input, raw, limits, profile, available) {
@@ -239,6 +251,7 @@ function evaluate(input, raw, limits, profile, available) {
   const selected = Object.hasOwn(policy, 'profile') ? policy.profile : profile;
   if (typeof selected !== 'string') return badPolicy('invalid_policy');
   if (selected !== PROFILE) return badPolicy('unsupported_profile');
+  if (!Object.hasOwn(policy, 'count')) return badPolicy('invalid_policy');
   const count = policy.count;
   if (typeof count !== 'string' || !/^(?:0|-?[1-9]\d*)$/.test(count)) return badPolicy('invalid_policy');
   const digits = count.length - Number(count[0] === '-');
