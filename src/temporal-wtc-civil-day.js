@@ -1,5 +1,6 @@
 import { types } from 'node:util';
 import { Buffer } from 'node:buffer';
+import { URL, URLSearchParams } from 'node:url';
 import { parseClaim, namedZone, coordinateText, nanos } from './wtc-data.js';
 
 export const BINDING = 'aeonic.operations.temporal.wtc-civil-day.v1';
@@ -127,6 +128,25 @@ function decode(raw, limit) {
   return root;
 }
 
+// Node 20 can clone these two built-ins as ordinary records after their
+// prototypes are stripped. Check private slots with the built-in accessors
+// directly, without reading any caller-supplied protocol or size property.
+const urlBrands = [
+  Object.getOwnPropertyDescriptor(URL.prototype, 'protocol').get,
+  Object.getOwnPropertyDescriptor(URLSearchParams.prototype, 'size').get,
+];
+function hasUrlBrand(value) {
+  for (const read of urlBrands) {
+    try {
+      read.call(value);
+      return true;
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+    }
+  }
+  return false;
+}
+
 function* members(obj, decoded) {
   if (decoded) {
     yield* obj.entries();
@@ -150,6 +170,7 @@ function* members(obj, decoded) {
     }
   }
   if (Reflect.ownKeys(obj).length !== count + (array ? 1 : 0)) throw invalid;
+  if (!array && hasUrlBrand(obj)) throw invalid;
 }
 
 // Only pending siblings and active ancestors are retained. Each shared
