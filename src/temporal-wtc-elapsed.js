@@ -16,6 +16,7 @@ import {
   object,
   same,
   bytes,
+  boundedBytes,
   namedZone,
   parseClaim,
 } from './wtc-data.js';
@@ -76,9 +77,18 @@ function install(raw, pin, verify, config) {
       Buffer.byteLength(raw) <= l.rawBytes,
   );
   if (typeof raw !== 'string') raw = new TextDecoder('utf8', { fatal: true, ignoreBOM: true }).decode(raw);
-  // Inspect tokens outside strings before the host can erase integer spelling.
-  require(!/[.eE]|-0/.test(raw.replace(/"(?:[^"\\]|\\.)*"|true|false|null/g, '')));
+  // Strict decoding checks grammar. Walk once to distinguish noncanonical
+  // numeric tokens while ignoring punctuation inside strings.
   const env = parseStrictJson(raw);
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === '"') {
+      while (++i < raw.length && raw[i] !== '"') if (raw[i] === '\\') i++;
+    } else if (raw[i] === '-' || /[0-9]/.test(raw[i])) {
+      const begin = i;
+      while (i + 1 < raw.length && /[0-9eE.+-]/.test(raw[i + 1])) i++;
+      require(/^(?:0|-?[1-9][0-9]*)$/.test(raw.slice(begin, i + 1)));
+    }
+  }
   let nodes = 0,
     size = 0;
   const stack = [[env, 1]];
@@ -232,6 +242,8 @@ class Run {
           !n.coefficient.endsWith('0'),
         bad,
       );
+      this.need(n.coefficient.length + n.exponent.length <= l.numericCharacters);
+      this.guard(n);
       let d = BigInt(denominator),
         c = 10n * BigInt(n.coefficient);
       this.need(d > 1n, bad);
@@ -359,7 +371,12 @@ class Run {
     this.need(this.work.verification + records.length <= this.lim.verificationWork);
     for (const req of records) {
       this.w.stop('beforeQuery');
-      const size = bytes(req);
+      const size = boundedBytes(
+        req,
+        Math.min(this.lim.verificationInputBytes, this.lim.verificationInputBytesTotal - this.vin),
+        'trust',
+        this.key,
+      );
       this.vin += size;
       this.need(size <= this.lim.verificationInputBytes && this.vin <= this.lim.verificationInputBytesTotal);
       this.work.verification++;
@@ -396,6 +413,13 @@ class Run {
 
   inspect(x, p) {
     const bad = 'invalid_operand';
+    if (object(x) && Object.hasOwn(x, 'datatype')) {
+      const required = { datatype: x.datatype, text: x.text };
+      this.need(valid('claim', required), bad);
+      const source = parseClaim(x.text.includes('&') ? x.text : x.text + '&Etc/UTC');
+      this.need(source, bad);
+      this.need(source.fraction.length <= this.lim.fractionDigits);
+    }
     this.need(valid('temporal', x), bad);
     const kind = x.record,
       a = x.assessment ?? x,
@@ -421,6 +445,11 @@ class Run {
         x.timezoneReassessment === !!x.previousTimezone && x.utcMappingReassessment === !!x.previousMapping,
         bad,
       );
+      const adjusted =
+        a.zoneMapping?.cardinality === 'zero' &&
+        ['nextValid', 'previousValid'].includes(x.resolution.gap.action) &&
+        !(a.offsetAgreement === 'nonmatching' && x.resolution.conflictAuthority === 'temporal');
+      this.need(x.gapAdjusted === adjusted, bad);
       for (const pos of [x.original, x.previousTimezone, x.previousMapping, x.current]) {
         if (!pos) continue;
         const t = pos.tai,
@@ -497,11 +526,13 @@ class Run {
     if (kind) {
       a = material ? x.assessment : x;
       const card = a.zoneMapping?.cardinality;
+      const reference = a.intrinsicDisposition === 'disregardedByReference';
+      if (reference) policy.conflictAuthority = 'reference';
       if (
         ((a.selected || material) && Object.keys(p).length) ||
         (p.gap && card !== 'zero') ||
         (p.disambiguation && card !== 'many') ||
-        (p.conflictAuthority && a.offsetAgreement !== 'nonmatching')
+        (p.conflictAuthority && (reference || a.offsetAgreement !== 'nonmatching'))
       )
         fail('invalid_policy', 'policy', 'policy');
       this.need(pin && same(a.authority, pin), 'assessment_context_mismatch');
@@ -549,7 +580,10 @@ class Run {
       this.need(bytes(a) <= this.lim.assessmentBytes);
     }
     const raw = a.zoneMapping,
-      conflict = a.offsetAgreement === 'nonmatching';
+      conflict =
+        a.offsetAgreement === 'nonmatching' &&
+        a.intrinsicDisposition !== 'disregardedByReference' &&
+        !material;
     let chosen = a.selected,
       gap = false,
       choices = raw?.candidates ?? [];
@@ -629,7 +663,7 @@ class Run {
     const r = admitElapsed(input, this.lim, text);
     this.need(r !== undefined);
     const bad = 'invalid_request';
-    this.need(r !== null, bad);
+    this.need(typeof r !== 'symbol', bad);
     this.stage = 'shape';
     this.need(object(r) && same(Object.keys(r).sort(), ['binding', 'input', 'operation', 'policy']), bad);
     this.need(r.binding === BINDING, 'unsupported_binding');

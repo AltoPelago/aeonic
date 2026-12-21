@@ -258,7 +258,7 @@
     }
   },
   "implementation_files_sha256": {
-    "src/temporal-wtc.js": "e9c96d98ba4ff8f5d81552370ab3cc63770a12ff117ebfe101d9933c90bd6941",
+    "src/temporal-wtc.js": "2c4cf21c314692031f6dc3af178302df034f969a5d0bd842701fd8812229e916",
     "src/wtc-data.js": "bf8c89338ec41ffd8058307b4ac2097b614b28d39549b6f722d1941066044a03",
     "src/wtc-authority.js": "fbb5237c3c757a1e4f2edecbb03b68c0dbc7107ffb94513babdce25fd3778776",
     "src/wtc-schema.js": "f70282a04eeceb3272f0da62da60a35dcba58a92075e41c5a476a5ba80fdb6e8",

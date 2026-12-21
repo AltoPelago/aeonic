@@ -15,6 +15,7 @@ from wtc_data import (
     coordinate,
     coordinate_text,
     logical_bytes,
+    bounded_bytes,
     parse_claim,
     named_zone,
     validate,
@@ -327,6 +328,7 @@ class Run(w.Invocation):
         power = int(raw.lstrip("0") or "0") * (-1 if exp.startswith("-") else 1)
         self.need(abs(power) <= self.lim["exponentMagnitude"])
         if rational:
+            self.guard(n)
             d = integer_value(den)
             self.need(d > 1 and math.gcd(d, 10 * integer_value(coeff)) == 1, bad)
             return None
@@ -453,7 +455,15 @@ class Run(w.Invocation):
         )
         for request in records:
             self.stop("beforeQuery")
-            size = logical_bytes(request)
+            size = bounded_bytes(
+                request,
+                min(
+                    self.lim["verificationInputBytes"],
+                    self.lim["verificationInputBytesTotal"] - self.verification_input,
+                ),
+                "trust",
+                self.key,
+            )
             self.verification_input += size
             self.need(
                 size <= self.lim["verificationInputBytes"]
@@ -495,6 +505,14 @@ class Run(w.Invocation):
 
     def inspect(self, x, p):
         bad = "invalid_operand"
+        if type(x) is dict and "datatype" in x:
+            self.need(
+                valid("claim", dict(datatype=x["datatype"], text=x.get("text"))), bad
+            )
+            text = x["text"]
+            source = parse_claim(text if "&" in text else text + "&Etc/UTC")
+            self.need(source is not None, bad)
+            self.need(len(source["fraction"]) <= self.lim["fractionDigits"])
         self.need(valid("temporal", x), bad)
         kind = x.get("record")
         a = x.get("assessment", x)
@@ -520,6 +538,15 @@ class Run(w.Invocation):
                 self.need(False, bad)
             eligible = eligible and a["profileStatus"] == "admitted"
         if kind == "elapsedInstant.v1":
+            adjusted = (
+                (a["zoneMapping"] or {}).get("cardinality") == "zero"
+                and x["resolution"]["gap"]["action"] in ("nextValid", "previousValid")
+                and not (
+                    a["offsetAgreement"] == "nonmatching"
+                    and x["resolution"]["conflictAuthority"] == "temporal"
+                )
+            )
+            self.need(x["gapAdjusted"] == adjusted, bad)
             for flag, prev in [
                 ("timezoneReassessment", "previousTimezone"),
                 ("utcMappingReassessment", "previousMapping"),
@@ -644,6 +671,9 @@ class Run(w.Invocation):
         if kind:
             a = x["assessment"] if material else x
             raw = a["zoneMapping"] or {}
+            reference = a["intrinsicDisposition"] == "disregardedByReference"
+            if reference:
+                policy["conflictAuthority"] = "reference"
             if (
                 (a["selected"] or material)
                 and p
@@ -652,7 +682,7 @@ class Run(w.Invocation):
                 or "disambiguation" in p
                 and raw.get("cardinality") != "many"
                 or "conflictAuthority" in p
-                and a["offsetAgreement"] != "nonmatching"
+                and (reference or a["offsetAgreement"] != "nonmatching")
             ):
                 fail("invalid_policy", "policy", "policy")
             self.need(pin and a["authority"] == pin, "assessment_context_mismatch")
@@ -705,7 +735,11 @@ class Run(w.Invocation):
         chosen = a["selected"]
         gap = False
         choices = raw.get("candidates", [])
-        conflict = a["offsetAgreement"] == "nonmatching"
+        conflict = (
+            a["offsetAgreement"] == "nonmatching"
+            and a["intrinsicDisposition"] != "disregardedByReference"
+            and not material
+        )
         instants = (
             [chosen["instant"]]
             if chosen

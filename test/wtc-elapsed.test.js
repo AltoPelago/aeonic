@@ -101,3 +101,105 @@ test('loopback engines agree on DST, both leap signs, and native continuation', 
   const deleted = await evaluate({ source: claim('2024-11-30T23:59:58Z&Etc/UTC'), duration: amount('1') });
   assert.equal(deleted.value.current.utc, '2024-12-01T00:00:00Z');
 });
+
+import {
+  createWtcContext,
+  createWtcTrustStore,
+  registerWtcAuthority,
+  WTC_BINDING,
+  WTC_PROFILE,
+} from '../src/temporal-wtc.js';
+test('authorized gap retains settled reference conflict and maps only the boundary', () => {
+  const trustStore = createWtcTrustStore();
+  const w = createWtcContext({ authority: options.authority, trustStore });
+  const base = { binding: WTC_BINDING, profile: WTC_PROFILE };
+  const a = w.evaluate({
+    ...base,
+    operation: 'resolve',
+    input: { claim: claim('2024-03-31T02:30:00+03:00&Test/Shift') },
+    policies: { conflictAuthority: 'reference' },
+  });
+  const gap = { action: 'nextValid', fractionScale: '0' };
+  const g = w.evaluate(
+    { ...base, operation: 'materializeGap', input: { assessment: a.result.assessment }, outputPolicy: gap },
+    { assessmentHandle: a.assessmentHandle },
+  );
+  const { outcome, work, ...m } = g.result;
+  for (const conflictAuthority of ['temporal', 'reference', 'reject']) {
+    const resolver = createElapsedContext({ ...options, trustStore, policies: { conflictAuthority } });
+    for (const out of [
+      resolver.shiftElapsed(
+        { record: 'materialization.v1', ...m },
+        amount('0'),
+        {},
+        { handles: { source: g.materializationHandle } },
+      ),
+      resolver.shiftElapsed(
+        a.result.assessment,
+        amount('0'),
+        { source: { gap } },
+        { handles: { source: a.assessmentHandle } },
+      ),
+    ]) {
+      assert.equal(out.result.value.current.utc, '2024-03-31T01:00:00Z');
+      assert.equal(out.result.value.gapAdjusted, true);
+      assert.equal(out.result.value.resolution.conflictAuthority, 'reference');
+      assert.equal(out.result.work.mapping, '3');
+    }
+  }
+});
+test('malformed providers and inconsistent evidence cannot produce trusted state', () => {
+  const auth = registerWtcAuthority({
+    pin: options.authority.pin,
+    verify: () => true,
+    identity: 'external',
+    zones: ['Etc/UTC'],
+    query: () => null,
+  });
+  const r = ctx.shiftElapsed(last, amount('0'), {}, { resolvers: { source: auth } });
+  assert.equal(r.result.reason, 'invalid_provider_response');
+  assert.equal(r.result.work.authority, '1');
+  let calls = 0;
+  const v = createElapsedContext({
+    ...options,
+    verify: () => {
+      calls++;
+      return { verified: true };
+    },
+  });
+  const x = ctx.shiftElapsed(last, amount('0')).result.value;
+  assert.equal(v.shiftElapsed({ ...x, gapAdjusted: true }, amount('0')).result.reason, 'invalid_operand');
+  assert.equal(
+    v.shiftElapsed(
+      x,
+      amount('0'),
+      {},
+      { evidence: '\0'.repeat(2048), resourceLimits: { verificationInputBytes: 3000 } },
+    ).result.reason,
+    'resource_limit',
+  );
+  assert.equal(calls, 0);
+  assert.ok(v.shiftElapsed(x, amount('0')).handle);
+  assert.equal(calls, 1);
+});
+test('required fields and numeric limits precede extras and deferred rational domain', () => {
+  for (const out of [ctx.evaluate(null), ctx.evaluateText('null')]) assert.equal(out.result.stage, 'shape');
+  assert.equal(ctx.evaluateText('{').result.stage, 'admission');
+  const source = { ...claim('2024-01-01T00:00:00.1Z&Etc/UTC'), extra: true };
+  assert.equal(
+    ctx.shiftElapsed(source, amount('0'), {}, { resourceLimits: { fractionDigits: 0 } }).result.reason,
+    'resource_limit',
+  );
+  const rational = {
+    number: { category: 'exactRational', coefficient: '11', exponent: '10', denominator: '3' },
+    history: 'none-declared',
+  };
+  for (const key of ['numericCharacters', 'coefficientDigits', 'exponentDigits', 'exponentMagnitude']) {
+    assert.equal(
+      ctx.shiftElapsed(last, rational, {}, { resourceLimits: { [key]: 1 } }).result.reason,
+      'resource_limit',
+    );
+  }
+  assert.equal(ctx.shiftElapsed(last, rational).result.reason, 'unsupported_domain');
+  assert.throws(() => createElapsedContext({ ...options, mapping: '"' + String.raw`\"`.repeat(512) }));
+});

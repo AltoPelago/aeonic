@@ -388,6 +388,6 @@ export function admitElapsed(input, limits, raw) {
   try {
     return admit(raw ? decode(input, limits.rawInputBytes) : input, limits, raw);
   } catch (error) {
-    return error === exceeded ? undefined : null;
+    return error === exceeded ? undefined : invalid;
   }
 }
