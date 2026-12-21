@@ -152,6 +152,9 @@ def validate_assessment(a,stage='input',location='assessment',reason='invalid_op
  return c
 
 def valid_null_reason(r):return type(r) is str and bool(r) and re.fullmatch(r'[\x09-\x0d\x20]*',r) is None and r not in ['none','notSet','notApplicable','tombstone']
+def confirmed_gap(a):
+ return a['profileStatus']=='admitted' and a['zoneMapping'] and a['zoneMapping']['cardinality']=='zero' and a['authority'] is not None and a['authorityAssessment']!='unresolved' and (a['authorityAssessment']=='confirmed' or a['intrinsicDisposition']=='disregardedByReference')
+
 def validate_materialization(m):
  check(matches('materialization',m),'invalid_operand','input','assessment');validate_assessment(m['assessment']);check(m['target']['authority']==m['assessment']['authority'],'invalid_operand','input','assessment');p,t=m['outputPolicy'],m['target'];c=parse_claim(m['assessment']['claim']['text'])
  if t['kind']=='typedNull':check(p['action']=='null' and t['of']==p['nullType'] and t['reason']==p['reason'] and valid_null_reason(t['reason']) and m['transformations']==['typedNull'],'invalid_operand','input','receipt')
@@ -199,7 +202,10 @@ class Invocation:
    self.work['providerCallbacks']+=1;observation=yield self.ctx['authority']['query'],request;self.stop('afterQuery')
    if not observation[0]:fail('callback_failure','query','authorityResponse')
    response=observation[1]
-  self.stop('afterQuery');response=admit(response,self.lim,'query','authorityResponse','malformed_adapter_output',self.lim['authorityResponseBytes']);self.total_response+=logical_bytes(response);self.resource(self.total_response<=self.lim['authorityResponseBytesTotal'],'query','authorityResponse')
+  self.stop('afterQuery')
+  remaining=min(self.lim['authorityResponseBytes'],self.lim['authorityResponseBytesTotal']-self.total_response)
+  response=admit(response,self.lim,'query','authorityResponse','malformed_adapter_output',remaining)
+  self.total_response+=logical_bytes(response);self.resource(self.total_response<=self.lim['authorityResponseBytesTotal'],'query','authorityResponse')
   mapping=response.get('mapping') if type(response) is dict else None
   if type(mapping) is dict and type(mapping.get('candidates')) is list and type(mapping.get('omittedOutOfRange')) is str and re.fullmatch('0|[1-9][0-9]*',mapping['omittedOutOfRange']):
    count=len(mapping['candidates'])+integer_value(mapping['omittedOutOfRange']);self.total_candidates+=count;self.resource(count<=self.lim['candidatesPerQuery'] and self.total_candidates<=self.lim['candidatesTotal'],'query','authorityResponse')
@@ -303,7 +309,7 @@ class Invocation:
   if scale=='minimal':return local+s+'&'+zone
   n=integer_value(scale);check(all(x=='0' for x in fraction[n:]),'target_precision_loss','output','target');f=fraction[:n].ljust(n,'0');return whole+('.'+f if n else '')+s+'&'+zone
  def gap(self,a,p):
-  check(a['profileStatus']=='admitted' and a['zoneMapping'] and a['zoneMapping']['cardinality']=='zero' and a['authority'] is not None and a['authorityAssessment']!='unresolved' and (a['authorityAssessment']=='confirmed' or a['intrinsicDisposition']=='disregardedByReference'),'confirmed_zone_gap_required','output','target')
+  check(confirmed_gap(a),'confirmed_zone_gap_required','output','target')
   if p['action']=='reject':fail('zone_gap','output','target')
   if p['action']=='preserveClaim':return dict(target=self.target(a),transformations=[])
   if p['action']=='null':return dict(target=dict(kind='typedNull',datatype='null',of=p['nullType'],reason=p['reason'],authority=deepcopy(a['authority'])),transformations=['typedNull'])

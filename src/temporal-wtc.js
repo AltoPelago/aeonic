@@ -68,6 +68,7 @@ function validateAssessment(a,stage='input',location='assessment',reason='invali
  let last=-1,lastReason='';for(const d of a.diagnostics){const index=scopes.indexOf(d.scope);ok(index>last||index===last&&scalarOrder(lastReason,d.reason)<0);last=index;lastReason=d.reason;}
  return c;
 }
+function confirmedGap(a){return a.profileStatus==='admitted'&&a.zoneMapping?.cardinality==='zero'&&a.authority!==null&&a.authorityAssessment!=='unresolved'&&(a.authorityAssessment==='confirmed'||a.intrinsicDisposition==='disregardedByReference');}
 function validateMaterialization(m){
  check(matches('materialization',m),'invalid_operand','input','assessment');validateAssessment(m.assessment);
  check(same(m.target.authority,m.assessment.authority),'invalid_operand','input','assessment');
@@ -114,7 +115,7 @@ class Invocation {
   const key=JSON.stringify(req);let response;
   if(this.ctx.cache?.has(key))response=clone(this.ctx.cache.get(key));
   else {this.work.providerCallbacks++;const observation=yield {callback:this.ctx.authority.query,request:freeze(clone(req))};this.stop('afterQuery');if(!observation.ok)fail('callback_failure','query','authorityResponse');response=observation.value;}
-  this.stop('afterQuery');response=admit(response,this.lim,'query','authorityResponse','malformed_adapter_output',this.lim.authorityResponseBytes);
+  this.stop('afterQuery');response=(this.admitResponse??admit)(response,this.lim,'query','authorityResponse','malformed_adapter_output',Math.min(this.lim.authorityResponseBytes,this.lim.authorityResponseBytesTotal-this.totalResponse));
   const size=bytes(response);this.totalResponse+=size;this.resource(this.totalResponse<=this.lim.authorityResponseBytesTotal,'query','authorityResponse');
   if(object(response)&&object(response.mapping)&&Array.isArray(response.mapping.candidates)&&typeof response.mapping.omittedOutOfRange==='string'&&/^(0|[1-9][0-9]*)$/.test(response.mapping.omittedOutOfRange)){const count=BigInt(response.mapping.candidates.length)+BigInt(response.mapping.omittedOutOfRange);this.totalCandidates+=count;this.resource(count<=BigInt(this.lim.candidatesPerQuery)&&this.totalCandidates<=BigInt(this.lim.candidatesTotal),'query','authorityResponse');}
   check(matches('providerResponse',response)&&response.kind===kind,'malformed_adapter_output','query','authorityResponse');
@@ -192,7 +193,7 @@ class Invocation {
  target(a,text=a.claim.text,datatype='wtc'){return {kind:'temporal',datatype,text,authority:clone(a.authority)};}
  resolvedText(local,seconds,zone,scale){const s=suffix(seconds);check(s!==null,'target_offset_precision_loss','output','target');const [whole,fraction='']=local.split('.');if(scale==='minimal')return local+s+'&'+zone;const n=Number(scale);check(fraction.slice(n).split('').every(x=>x==='0'),'target_precision_loss','output','target');const f=fraction.slice(0,n).padEnd(n,'0');return whole+(n?'.'+f:'')+s+'&'+zone;}
  *gap(a,p){
-  check(a.profileStatus==='admitted'&&a.zoneMapping?.cardinality==='zero'&&a.authority!==null&&a.authorityAssessment!=='unresolved'&&(a.authorityAssessment==='confirmed'||a.intrinsicDisposition==='disregardedByReference'),'confirmed_zone_gap_required','output','target');
+  check(confirmedGap(a),'confirmed_zone_gap_required','output','target');
   if(p.action==='reject')fail('zone_gap','output','target');if(p.action==='preserveClaim')return {target:this.target(a),transformations:[]};
   if(p.action==='null')return {target:{kind:'typedNull',datatype:'null',of:p.nullType,reason:p.reason,authority:clone(a.authority)},transformations:['typedNull']};
   this.phase(2);const c=parseClaim(a.claim.text),g=yield* this.query('gapBounds',c,c.position);check(g.status==='ok',g.status,'output','target');const quantum=10n**BigInt(9-Number(p.fractionScale));
@@ -246,7 +247,10 @@ export function elapsedEvidence(record, handle, store) {
  return isTrustStore(store)&&state&&store.recognizes(state.producer)&&same(state.record,record)?state.producer:null;
 }
 export function validateElapsedEvidence(record) {
- if(record.record==='materialization.v1')validateMaterialization(record);
+ if(record.record==='materialization.v1'){
+   validateMaterialization(record);
+   if(['previousValid','nextValid'].includes(record.outputPolicy.action))check(confirmedGap(record.assessment));
+ }
  validateAssessment(record.assessment??record);
 }
 export function elapsedQueries(settings) {

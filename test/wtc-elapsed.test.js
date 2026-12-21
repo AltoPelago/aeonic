@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -275,5 +276,258 @@ test('reject contradictory gap and overlap summaries and charge nested fields in
       { resourceLimits },
     );
     assert.equal(out.result.reason, 'resource_limit');
+  }
+});
+
+test('elapsed resolvers require whole-second transitions at setup and per call', () => {
+  const table = JSON.parse(read('demo-authority'));
+  const source = claim('2024-06-30T23:59:59.75Z&Etc/UTC');
+  for (const fraction of ['', '.5']) {
+    table.zones['Etc/UTC'].transitions = [
+      { instant: '2024-06-30T23:59:59' + fraction + 'Z', offsetSeconds: '3600' },
+    ];
+    const artifact = JSON.stringify(table);
+    const authority = createWtcTransitionAuthority({
+      artifact,
+      expectedDigest: createHash('sha256').update(artifact).digest('hex'),
+    });
+    const configure = () => createElapsedContext({ ...options, authority });
+    const perCall = () => ctx.shiftElapsed(source, amount('0'), {}, { resolvers: { source: authority } });
+    if (fraction) {
+      assert.throws(configure, TypeError);
+      assert.throws(perCall, TypeError);
+    } else
+      for (const out of [configure().shiftElapsed(source, amount('0')), perCall()]) {
+        assert.equal(out.result.value.original.local, '2024-07-01T00:59:59');
+        assert.deepEqual(out.result.value.original, out.result.value.current);
+      }
+  }
+});
+test('portable gap boundaries stay on the selected side and grid before verification', () => {
+  const w = createWtcContext({ authority: options.authority });
+  const base = { binding: WTC_BINDING, profile: WTC_PROFILE };
+  const a = w.evaluate({
+    ...base,
+    operation: 'resolve',
+    input: { claim: claim('2024-03-31T02:30:00&Test/Shift') },
+    policies: {},
+  });
+  const portable = createElapsedContext({ ...options, verify: () => ({ verified: true }) });
+  for (const action of ['nextValid', 'previousValid']) {
+    const g = w.evaluate(
+      {
+        ...base,
+        operation: 'materializeGap',
+        input: { assessment: a.result.assessment },
+        outputPolicy: { action, fractionScale: '2' },
+      },
+      { assessmentHandle: a.assessmentHandle },
+    );
+    const { outcome, work, ...record } = g.result;
+    const source = { record: 'materialization.v1', ...record };
+    const shifted = portable.shiftElapsed(source, amount('0'));
+    assert.ok(shifted.handle);
+    assert.ok(
+      portable.shiftElapsed(shifted.result.value, amount('0'), {}, { handles: { source: shifted.handle } })
+        .handle,
+    );
+    for (const text of [
+      '2024-03-31T01:00:00.00+01:00&Test/Shift',
+      '2024-03-31T03:00:00.1234567891+02:00&Test/Shift',
+      '2024-03-31T03:00:00.01+02:00&Test/Shift',
+    ]) {
+      const out = portable.shiftElapsed({ ...source, target: { ...source.target, text } }, amount('0'));
+      assert.equal(out.result.reason, 'invalid_operand');
+      assert.equal(out.result.work.verification, '0');
+      assert.equal(out.handle, null);
+    }
+  }
+});
+test('portable conflict records cannot turn a resolved occurrence into a rejected or preserved conflict', () => {
+  const v = createElapsedContext({ ...options, verify: () => ({ verified: true }) });
+  const a = claim('2024-01-10T00:00:00+01:00&Etc/UTC');
+  for (const mode of ['reference', 'temporal']) {
+    const x = ctx.differenceElapsed(a, last, { left: { conflictAuthority: mode } }).result.metadata.left;
+    assert.ok(v.shiftElapsed(x, amount('0')).handle);
+    for (const conflictAuthority of ['reject', 'preserve']) {
+      const out = v.shiftElapsed({ ...x, resolution: { ...x.resolution, conflictAuthority } }, amount('0'));
+      assert.equal(out.result.reason, 'invalid_operand');
+      assert.equal(out.result.work.verification, '0');
+    }
+  }
+});
+test('mapping verification uses actual view size and requires a closed plain reply', () => {
+  const mapping = Buffer.from(options.mapping);
+  Object.defineProperties(mapping, { length: { value: 0 }, byteLength: { value: 0 } });
+  const make = (rawBytes) => createElapsedContext({ ...options, mapping, configurationLimits: { rawBytes } });
+  assert.throws(() => make(options.mapping.length - 1), TypeError);
+  assert.ok(make(options.mapping.length));
+  let reads = 0;
+  const configure = (reply) =>
+    createElapsedContext({ ...options, pin: undefined, verifyMapping: () => reply });
+  assert.ok(configure({ verified: true }));
+  for (const r of [
+    {
+      get verified() {
+        reads++;
+        return true;
+      },
+    },
+    Object.defineProperty({ verified: true }, 'hidden', { value: 1 }),
+  ])
+    assert.throws(() => configure(r), TypeError);
+  assert.equal(reads, 0);
+});
+test('portable and native reuse count supplied TAI digits and remaining verifier bytes', () => {
+  const v = createElapsedContext({ ...options, verify: () => ({ verified: true }) });
+  const { result, handle } = ctx.shiftElapsed(last, amount('0'));
+  const { coefficient, exponent } = result.value.current.tai;
+  const n = coefficient.length + exponent.length;
+  for (const handles of [{}, { left: handle }]) {
+    const call = (numericCharacters) =>
+      (handles.left ? ctx : v).differenceElapsed(
+        result.value,
+        last,
+        {},
+        { handles, resourceLimits: { numericCharacters } },
+      ).result;
+    assert.equal(call(n - 1).reason, 'resource_limit');
+    assert.equal(call(n - 1).work.verification, '0');
+    assert.equal(call(n).outcome, 'value');
+  }
+  const bad = createElapsedContext({ ...options, verify: () => ({ verified: true, extra: true, tail: 1 }) });
+  for (const resourceLimits of [{ verificationResponseBytesTotal: 1 }, { verificationResponseBytes: 1 }]) {
+    const out = bad.differenceElapsed(result.value, last, {}, { resourceLimits }).result;
+    assert.equal(out.reason, 'resource_limit');
+    assert.equal(out.work.verification, '1');
+  }
+  const size = JSON.stringify({ verified: true }).length;
+  for (const total of [2 * size - 1, 2 * size]) {
+    const out = v.differenceElapsed(
+      result.value,
+      result.value,
+      {},
+      { resourceLimits: { verificationResponseBytesTotal: total } },
+    ).result;
+    assert.equal(out.work.verification, '2');
+    assert.equal(out.reason ?? out.outcome, total === 2 * size ? 'value' : 'resource_limit');
+  }
+});
+
+test('a successful provider reply cannot add a zone to the registered index', () => {
+  const authority = registerWtcAuthority({
+    pin: options.authority.pin,
+    zones: ['Test/Shift'],
+    identity: 'limited',
+    verify: () => true,
+    query({ kind, instant, zone }) {
+      return { kind, status: 'ok', projection: { local: instant.slice(0, -1), offsetSeconds: '0', zone } };
+    },
+  });
+  const out = ctx.shiftElapsed(last, amount('0'), {}, { resolvers: { source: authority } });
+  assert.equal(out.result.reason, 'zone_unavailable');
+  assert.equal(out.result.work.providerCallbacks, '1');
+  assert.equal(out.handle, null);
+});
+
+test('portable materializations require the same confirmed gap as Sun-dial', () => {
+  const w = createWtcContext({ authority: options.authority });
+  const base = { binding: WTC_BINDING, profile: WTC_PROFILE };
+  const input = { claim: claim('2024-03-31T02:30:00+03:00&Test/Shift') };
+  const resolve = (conflictAuthority) =>
+    w.evaluate({ ...base, operation: 'resolve', input, policies: { conflictAuthority } });
+  const materialize = (a) =>
+    w.evaluate(
+      {
+        ...base,
+        operation: 'materializeGap',
+        input: { assessment: a.result.assessment },
+        outputPolicy: { action: 'nextValid', fractionScale: '0' },
+      },
+      { assessmentHandle: a.assessmentHandle },
+    );
+  const { outcome, work, ...m } = materialize(resolve('reference')).result;
+  const v = createElapsedContext({ ...options, verify: () => ({ verified: true }) });
+  for (const mode of ['reference', 'reject', 'preserve']) {
+    const a = resolve(mode);
+    for (const changed of [
+      { authorityAssessment: 'confirmed' },
+      { authorityAssessment: 'confirmed', offsetAgreement: 'matching' },
+    ]) {
+      const altered = {
+        ...m,
+        record: 'materialization.v1',
+        assessment: { ...a.result.assessment, ...changed },
+      };
+      const invalid = v.shiftElapsed(altered, amount('0'));
+      assert.equal(invalid.result.reason, 'invalid_operand');
+      assert.equal(invalid.result.work.verification, '0');
+      assert.equal(invalid.handle, null);
+    }
+    const out = v.shiftElapsed(
+      { ...m, record: 'materialization.v1', assessment: a.result.assessment },
+      amount('0'),
+    );
+    if (mode === 'reference') {
+      assert.ok(out.handle);
+      assert.ok(
+        v.shiftElapsed(out.result.value, amount('0'), {}, { handles: { source: out.handle } }).handle,
+      );
+    } else {
+      assert.equal(materialize(a).result.reason, 'confirmed_zone_gap_required');
+      assert.equal(out.result.reason, 'invalid_operand');
+      assert.equal(out.result.work.verification, '0');
+      assert.equal(out.handle, null);
+    }
+  }
+});
+test('both verifier boundaries accept plain records and reject disguised native objects', () => {
+  const x = ctx.differenceElapsed(last, midnight).result.metadata.left;
+  for (const reply of [new Date(), new Map(), new Set(), Object.create(null)]) {
+    const valid = Object.getPrototypeOf(reply) === null;
+    Object.setPrototypeOf(reply, null);
+    reply.verified = true;
+    const check = () => reply;
+    const setup = () => createElapsedContext({ ...options, pin: undefined, verifyMapping: check });
+    const out = createElapsedContext({ ...options, verify: check }).shiftElapsed(x, amount('0'));
+    if (valid) {
+      assert.ok(setup());
+      assert.ok(out.handle);
+    } else {
+      assert.throws(setup, TypeError);
+      assert.equal(out.result.reason, 'invalid_verifier_response');
+      assert.equal(out.handle, null);
+    }
+  }
+});
+
+test('elapsed provider replies must be plain at the root and in projection data', () => {
+  for (const layer of ['root', 'projection']) {
+    for (const native of [null, new Date(), new Map()]) {
+      const auth = registerWtcAuthority({
+        pin: options.authority.pin,
+        zones: ['Etc/UTC'],
+        identity: 'projection',
+        verify: () => true,
+        query({ kind, zone, instant }) {
+          const reply = {
+            kind,
+            status: 'ok',
+            projection: { zone, local: instant.slice(0, -1), offsetSeconds: '0' },
+          };
+          const record = Object.setPrototypeOf(native ?? {}, null);
+          if (layer === 'root') return Object.assign(record, reply);
+          reply.projection = Object.assign(record, reply.projection);
+          return reply;
+        },
+      });
+      const out = ctx.shiftElapsed(last, amount('0'), {}, { resolvers: { source: auth } });
+      if (!native) assert.ok(out.handle);
+      else {
+        assert.equal(out.result.reason, 'invalid_provider_response');
+        assert.equal(out.result.work.providerCallbacks, '1');
+        assert.equal(out.handle, null);
+      }
+    }
   }
 });

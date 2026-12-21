@@ -168,7 +168,9 @@ def install(raw, pin, verify, settings):
         response = verify(canonical(envelope))
         require(
             type(response) is dict
-            and list(response) == ["verified"]
+            and len(response) == 1
+            and type(next(iter(response))) is str
+            and "verified" in response
             and response["verified"] is True
             and logical_bytes(response) <= l["verificationResponseBytes"]
         )
@@ -428,6 +430,7 @@ class Run(w.Invocation):
                 self.stage,
                 self.key,
             )
+        self.need(c["zone"] in self.ctx["authority"]["zones"], "zone_unavailable")
         return response
 
     def project(self, c, at):
@@ -508,7 +511,11 @@ class Run(w.Invocation):
                     "trust",
                     self.key,
                     "invalid_verifier_response",
-                    self.lim["verificationResponseBytes"],
+                    min(
+                        self.lim["verificationResponseBytes"],
+                        self.lim["verificationResponseBytesTotal"]
+                        - self.verification_response,
+                    ),
                 )
                 if self.settings["cache"]:
                     self.cache[key] = r
@@ -560,6 +567,10 @@ class Run(w.Invocation):
         if name == "assessment":
             self.need(logical_bytes(x) <= self.lim["assessmentBytes"])
         if name == "exactNumber":
+            self.need(
+                len(x["coefficient"]) + len(x["exponent"])
+                <= self.lim["numericCharacters"]
+            )
             self.guard(x)
         self.need(set(x) <= definition["properties"].keys(), bad)
 
@@ -592,16 +603,77 @@ class Run(w.Invocation):
                 w.validate_assessment(a)
                 if kind == "materialization.v1":
                     w.validate_materialization(x)
-                    eligible = (
-                        eligible
-                        and x["target"]["kind"] == "temporal"
-                        and x["outputPolicy"]["action"]
-                        in ("nextValid", "previousValid")
-                    )
             except Failure:
                 self.need(False, bad)
+            # Derive agreement from complete candidate evidence before trusting the verdict.
+            mapping = a["zoneMapping"]
+            if mapping and mapping["cardinality"] != "unresolved":
+                if (
+                    c["anchor"] not in (None, "-00:00")
+                    and mapping["omittedOutOfRange"] == "0"
+                ):
+                    match = any(
+                        integer_value(v["offsetSeconds"]) == w.offset(c["anchor"])
+                        for v in mapping["candidates"]
+                    )
+                    self.need(
+                        a["offsetAgreement"]
+                        == ("matching" if match else "nonmatching"),
+                        bad,
+                    )
+                self.need(
+                    a["authorityAssessment"]
+                    == (
+                        "contradicted"
+                        if a["offsetAgreement"] == "nonmatching"
+                        else "confirmed"
+                    ),
+                    bad,
+                )
+            if kind == "materialization.v1":
+                policy = x["outputPolicy"]
+                boundary = x["target"]["kind"] == "temporal" and policy["action"] in (
+                    "nextValid",
+                    "previousValid",
+                )
+                if boundary:
+                    target = parse_claim(x["target"]["text"])
+                    forward = policy["action"] == "nextValid"
+                    self.need(
+                        w.confirmed_gap(a)
+                        and not a["selected"]
+                        and target
+                        and not target["rejection"]
+                        and target["anchor"] not in (None, "Z", "-00:00")
+                        and target["fraction"]
+                        == ("0" if forward else "9") * int(policy["fractionScale"])
+                        and (
+                            target["position"] > c["position"]
+                            if forward
+                            else target["position"] < c["position"]
+                        ),
+                        bad,
+                    )
+                    self.need(len(target["fraction"]) <= self.lim["fractionDigits"])
+                eligible = eligible and boundary
             eligible = eligible and a["profileStatus"] == "admitted"
         if kind == "elapsedInstant.v1":
+            if a["offsetAgreement"] == "nonmatching":
+                mode = x["resolution"]["conflictAuthority"]
+                self.need(mode in ("reference", "temporal"), bad)
+                if (
+                    a["selected"]
+                    or a["intrinsicDisposition"] == "disregardedByReference"
+                ):
+                    self.need(
+                        mode
+                        == (
+                            "temporal"
+                            if (a["selected"] or {}).get("origin") == "intrinsic"
+                            else "reference"
+                        ),
+                        bad,
+                    )
             adjusted = (
                 (a["zoneMapping"] or {}).get("cardinality") == "zero"
                 and x["resolution"]["gap"]["action"] in ("nextValid", "previousValid")
@@ -859,6 +931,7 @@ class Run(w.Invocation):
                     ),
                 )
             )
+            self.ctx["authority"] = auth
             if a["diagnostics"]:
                 r = a["diagnostics"][0]["reason"]
                 if r in (
@@ -874,6 +947,7 @@ class Run(w.Invocation):
                             target_year_out_of_range="unrepresentable_result",
                         ).get(r, r),
                     )
+            self.need(c["zone"] in auth["zones"], "zone_unavailable")
             self.need(logical_bytes(a) <= self.lim["assessmentBytes"])
         raw = a["zoneMapping"] or {}
         chosen = a["selected"]
