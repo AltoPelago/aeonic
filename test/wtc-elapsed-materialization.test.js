@@ -184,3 +184,20 @@ test('deep invalid replies are rejected before host encoding', () => {
   assert.equal(out.result.reason, 'invalid_verifier_response');
   assert.equal(out.result.work.verification, '1');
 });
+
+test('one mapping has one cumulative offset per UTC day', () => {
+  const format = create({ ...base, verify: () => ({ verified: true }) }).materializeElapsed;
+  const current = { ...x.original, utc: '2024-06-30T23:59:58Z', local: '2024-06-30T23:59:58' };
+  for (const [coefficient, expected] of [
+    ['1719792035', 'value'],
+    ['1719792037', 'invalid_operand'],
+  ]) {
+    const record = {
+      ...x,
+      current: { ...current, tai: { ...current.tai, coefficient } },
+      lastShift: amount('-1'),
+    };
+    const out = format(record, utc).result;
+    assert.equal(out.reason ?? out.outcome, expected);
+  }
+});

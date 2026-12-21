@@ -238,3 +238,24 @@ class MaterializationTests(unittest.TestCase):
         out = create(**self.base, verify=verify).evaluate(req)
         self.assertEqual(out.result["operation"], "materializeElapsed")
         self.assertEqual(out.result["value"]["instant"], self.x)
+
+    def test_same_day_mapping(self):
+        f = create(
+            **self.base, verify=lambda _: dict(verified=True)
+        ).materialize_elapsed
+        current = dict(
+            self.x["original"], utc="2024-06-30T23:59:58Z", local="2024-06-30T23:59:58"
+        )
+        for coefficient, expected in [
+            ("1719792035", "value"),
+            ("1719792037", "invalid_operand"),
+        ]:
+            record = dict(
+                self.x,
+                current=dict(
+                    current, tai=dict(current["tai"], coefficient=coefficient)
+                ),
+                lastShift=amount("-1"),
+            )
+            out = f(record, policy=self.utc).result
+            self.assertEqual(out.get("reason", out["outcome"]), expected)

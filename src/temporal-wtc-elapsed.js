@@ -1167,13 +1167,38 @@ class MaterializationRun extends Run {
       this.need(x.resolution.conflictAuthority === BASE.conflictAuthority, badRecord);
     // An insertion uses the preceding UTC second and its timezone projection.
     // Compare whole seconds only after each TAI magnitude has been checked.
-    const baseSecond = (pos) => parts(pos.tai)[0] - BigInt(pos.leap === 'inserted');
-    for (const pos of positions) {
+    // Under one mapping, M(D) is constant within a UTC date. Its
+    // cumulative offset can change by at most one per midnight. We can
+    // reject contradictions without consulting the actual leap schedule.
+    const facts = positions.map((pos) => {
+      const at = coordinate(pos.utc);
+      const seconds = (at - EPOCH) / NS,
+        day = seconds / 86400n;
+      const delta = parts(pos.tai)[0] - BigInt(pos.leap === 'inserted') - seconds;
+      this.need(
+        at >= coordinate('1972-01-01T00:00:00') &&
+          delta >= -2147483648n &&
+          delta <= 2147483647n &&
+          day * 86400n + delta > 0n,
+        badRecord,
+      );
+      if (pos.leap === 'inserted') this.need(delta < 2147483647n, badRecord);
       if (!x.lastShift) this.need(same(pos.tai, x.original.tai), badRecord);
-      for (const other of positions) {
-        if (same(pos.mappingAuthority, other.mappingAuthority)) {
-          this.need((baseSecond(pos) === baseSecond(other)) === (pos.utc === other.utc), badRecord);
-          if (same(pos.tai, other.tai)) this.need(pos.leap === other.leap, badRecord);
+      return { pos, day, delta };
+    });
+    for (const { pos, day, delta } of facts) {
+      for (const { pos: other, day: next, delta: later } of facts) {
+        if (day <= next && same(pos.mappingAuthority, other.mappingAuthority)) {
+          const span = next - day;
+          // An insertion requires +1. An observed 23:59:59 rules out -1.
+          const correction = !span
+            ? 0n
+            : pos.leap === 'inserted'
+              ? 2n
+              : pos.utc.endsWith('23:59:59Z')
+                ? 1n
+                : 0n;
+          this.need(later - delta <= span && later - delta >= correction - span, badRecord);
         }
         if (pos.utc === other.utc && same(pos.timezoneAuthority, other.timezoneAuthority))
           this.need(pos.offsetSeconds === other.offsetSeconds, badRecord);

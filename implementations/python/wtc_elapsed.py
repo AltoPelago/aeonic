@@ -1506,22 +1506,41 @@ class _MaterializationRun(Run):
         if not claim["anchor"] or claim["anchor"] == "-00:00":
             self.need(resolution["conflictAuthority"] == BASE["conflictAuthority"], bad)
 
-        # Check the shared base second after validating each TAI magnitude.
-        def base_second(pos):
-            return parts(pos["tai"])[0] - int(pos["leap"] == "inserted")
-
+        # M(D) gives one offset per UTC day. Only compare retained
+        # coordinates, without looking up any actual leap events.
+        facts = []
         for pos in positions:
+            at = coordinate(pos["utc"])
+            seconds = (at - _EPOCH) // NS
+            day = seconds // 86400
+            delta = parts(pos["tai"])[0] - int(pos["leap"] == "inserted") - seconds
+            self.need(
+                at >= coordinate("1972-01-01T00:00:00")
+                and -2147483648 <= delta <= 2147483647
+                and day * 86400 + delta > 0,
+                bad,
+            )
+            if pos["leap"] == "inserted":
+                self.need(delta < 2147483647, bad)
             if not x["lastShift"]:
                 self.need(pos["tai"] == x["original"]["tai"], bad)
-            for other in positions:
-                if pos["mappingAuthority"] == other["mappingAuthority"]:
-                    self.need(
-                        (base_second(pos) == base_second(other))
-                        == (pos["utc"] == other["utc"]),
-                        bad,
-                    )
-                    if pos["tai"] == other["tai"]:
-                        self.need(pos["leap"] == other["leap"], bad)
+            facts.append((pos, day, delta))
+        for pos, day, delta in facts:
+            for other, following, later in facts:
+                if (
+                    day <= following
+                    and pos["mappingAuthority"] == other["mappingAuthority"]
+                ):
+                    span = following - day
+                    # Insertion requires +1. Ordinary 23:59:59 excludes -1.
+                    correction = 0
+                    if span:
+                        correction = (
+                            2
+                            if pos["leap"] == "inserted"
+                            else int(pos["utc"].endswith("23:59:59Z"))
+                        )
+                    self.need(correction - span <= later - delta <= span, bad)
                 if (
                     pos["utc"] == other["utc"]
                     and pos["timezoneAuthority"] == other["timezoneAuthority"]
