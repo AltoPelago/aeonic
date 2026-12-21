@@ -36,7 +36,7 @@ jobs:
       - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
       - name: Verify adopted resources and native controls
         run: |
-          for file in resources/wtc/wtc-elapsed*.json; do
+          for file in resources/wtc/wtc-elapsed-{contract.schema,authority.schema,resource-defaults}.json; do
             cmp "$file" ".specs/resources/aeonic-operations/v1/snapshots/0.1/$(basename "$file")"
           done
           node --test test/wtc-elapsed*.test.js

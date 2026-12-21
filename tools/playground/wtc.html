@@ -21,7 +21,8 @@
           <h1>Calendar days and elapsed seconds</h1>
           <p>
             Move a wall clock by calendar days without a timezone lookup. Assess the resulting claim
-            separately, or measure SI seconds using a pinned synthetic timeline.
+            separately, or measure SI seconds using a pinned synthetic timeline. Materialize a shifted instant
+            as local or UTC WTC.
           </p>
         </div>
         <div class="runtime-picker">
@@ -77,6 +78,7 @@
             <label for="operation"
               >Operation<select id="operation">
                 <option value="shiftElapsed">Shift by SI seconds</option>
+                <option value="materializeElapsed">Materialize elapsed instant · working 0.1</option>
                 <option value="differenceElapsed">Elapsed difference · left − right</option>
                 <option value="shiftCivilDay">Shift civil days · 0.1</option>
                 <option value="resolve">Assess claim</option>
@@ -94,11 +96,17 @@
                   <option value="">Enter a claim</option>
                 </select></label
               >
+              <label id="elapsed-form-field" hidden
+                >WTC output form<select id="elapsed-form">
+                  <option value="local-wtc">Local time with numeric offset</option>
+                  <option value="utc-wtc">UTC with Z</option>
+                </select></label
+              >
               <label id="duration-field"
                 >SI seconds<input id="duration" spellcheck="false" value="3600"
               /></label>
               <label id="right-field">Right claim<input id="right" spellcheck="false" /></label>
-              <label
+              <label id="elapsed-choice-field"
                 >Overlap choice for local claims<select id="elapsed-choice">
                   <option>preserve</option>
                   <option>earlier</option>

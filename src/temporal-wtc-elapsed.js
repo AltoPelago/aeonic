@@ -1038,3 +1038,192 @@ export function createElapsedContext(options) {
       execute({ binding: BINDING, operation: 'differenceElapsed', input: { left, right }, policy }, o),
   });
 }
+
+// Materialization shares the private elapsed-handle registry. It never installs
+// a mapping table or invokes a timezone authority.
+export const MATERIALIZATION_PROFILE = 'aeon.wtc.elapsed-materialization.v1',
+  MATERIALIZATION_BINDING = 'aeonic.operations.temporal.wtc-elapsed-materialization.v1',
+  MATERIALIZATION_CAPABILITY = 'Aeonic.Operations.Temporal.WTC.ElapsedMaterialization',
+  MATERIALIZATION_LIMITS = freeze(load('materialization-resource-defaults').operation);
+const materialSchema = load('materialization-contract.schema');
+
+function spellInstant(pos, form, scale) {
+  const impossible = () => fail('unrepresentable_result', 'output', 'result');
+  let clock = pos.utc.slice(0, -1),
+    suffix = 'Z';
+  if (form === 'local-wtc') {
+    clock = pos.local;
+    const seconds = Number(pos.offsetSeconds);
+    if (Math.abs(seconds) > 86340 || seconds % 60 !== 0) impossible();
+    const minutes = Math.abs(seconds) / 60;
+    suffix =
+      (seconds < 0 ? '-' : '+') +
+      String(Math.floor(minutes / 60)).padStart(2, '0') +
+      ':' +
+      String(minutes % 60).padStart(2, '0');
+  }
+  if (pos.leap === 'inserted') {
+    if (!clock.endsWith(':59')) impossible();
+    clock = clock.slice(0, -2) + '60';
+  }
+  const digits = pos.fraction === '0' ? '' : pos.fraction;
+  const width = scale === 'minimal' ? digits.length : Number(scale);
+  if (width < digits.length || width > 9) impossible();
+  return clock + (width ? '.' + digits.padEnd(width, '0') : '') + suffix + '&' + pos.zone;
+}
+
+class MaterializationRun extends Run {
+  evaluate(input, text) {
+    this.w.stop('entry');
+    const r = admitElapsed(input, this.lim, text);
+    this.need(r !== undefined);
+    const bad = 'invalid_request';
+    this.need(typeof r !== 'symbol', bad);
+    this.stage = 'shape';
+    this.need(
+      object(r) &&
+        same(Object.keys(r).sort(), ['binding', 'input', 'operation', 'policy']) &&
+        typeof r.binding === 'string' &&
+        r.binding &&
+        typeof r.operation === 'string' &&
+        r.operation,
+      bad,
+    );
+    this.need(r.binding === MATERIALIZATION_BINDING, 'unsupported_binding');
+    this.need(r.operation === 'materializeElapsed', 'unsupported_operation');
+    this.need(this.settings.available, 'unsupported_capability');
+    this.need(object(r.input) && same(Object.keys(r.input), ['instant']), bad);
+
+    this.stage = this.key = 'policy';
+    const p = r.policy;
+    this.need(object(p), 'invalid_policy');
+    const profile = Object.hasOwn(p, 'profile') ? p.profile : this.settings.profile;
+    this.need(typeof profile === 'string' && profile, 'invalid_policy');
+    this.need(profile === MATERIALIZATION_PROFILE, 'unsupported_profile');
+    this.need(validate(materialSchema.$defs.request.properties.policy, p, materialSchema), 'invalid_policy');
+    const { form, fractionScale } = p;
+
+    this.stage = 'operand';
+    this.key = 'instant';
+    const x = r.input.instant;
+    this.need(valid('instantRecord', x), 'invalid_operand');
+    // Frozen arithmetic interleaves field checks and budgets. Here consistency
+    // wins first. Inspect the admitted record without expanding its decimals,
+    // then replay only the field guards with this invocation's limits.
+    const limits = this.lim;
+    this.lim = {
+      ...limits,
+      assessmentBytes: limits.logicalRequestBytes,
+      numericCharacters: limits.logicalRequestBytes,
+      coefficientDigits: limits.logicalRequestBytes,
+      fractionDigits: limits.logicalRequestBytes,
+      exponentDigits: limits.logicalRequestBytes,
+      exponentMagnitude: 2147483647,
+    };
+    this.need(this.inspect(x, {}), 'invalid_operand');
+    this.lim = limits;
+    this.ordered('instantRecord', x);
+
+    this.stage = 'trust';
+    let handle;
+    const { trust, producer, allow } = this.settings;
+    if (Object.hasOwn(this.options.handles, 'instant')) {
+      handle = this.options.handles.instant;
+      const state = handles.get(handle);
+      this.need(state && trust.recognizes(state.producer) && same(state.record, x), 'untrusted_provenance');
+      this.used.push([state.producer, this.key]);
+    } else this.verify(x);
+    const { mappingAuthority, timezoneAuthority } = x.current;
+    this.need(
+      allow.some((pair) => same(pair, { mappingAuthority, timezoneAuthority })),
+      'assessment_context_mismatch',
+    );
+
+    this.stage = 'output';
+    this.key = 'result';
+    const literal = { datatype: 'wtc', text: spellInstant(x.current, form, fractionScale) };
+    this.need([...literal.text].length <= this.lim.literalCharacters);
+    const result = {
+      outcome: 'value',
+      operation: r.operation,
+      value: { literal, instant: x },
+      metadata: { profile, form, fractionScale, evaluation: 'exact-for-operands' },
+      work: this.counts(),
+    };
+    boundedBytes(
+      result,
+      text ? Math.min(this.lim.rawOutputBytes, this.lim.resultBytes) : this.lim.resultBytes,
+      'output',
+      'result',
+    );
+    this.w.stop('beforePublish');
+    check(trust.recognizes(this.used[0]?.[0] ?? producer), 'untrusted_provenance', 'trust', 'instant');
+    if (!handle) {
+      handle = Object.freeze(Object.create(null));
+      handles.set(handle, { record: freeze(x), producer });
+    }
+    return freeze({ result, handle });
+  }
+}
+
+export function createElapsedMaterializationContext(options) {
+  settings(options, ['allow', 'profile', 'verify', 'trustStore', 'available', 'capacity', 'resourceLimits']);
+  const { profile, verify, trustStore: trust = createWtcTrustStore(), available = true } = options;
+  require(
+    isTrustStore(trust) &&
+      typeof available === 'boolean' &&
+      (verify === undefined || typeof verify === 'function') &&
+      (profile === undefined || (typeof profile === 'string' && profile.length > 0)),
+  );
+  const allow = admitElapsed(options.allow, MATERIALIZATION_LIMITS, false);
+  require(
+    Array.isArray(allow) &&
+      allow.every(
+        (pair) =>
+          validate(materialSchema.$defs.authorityPair, pair, materialSchema) &&
+          validPin(pair.timezoneAuthority),
+      ),
+  );
+  const capacity = limits(MATERIALIZATION_LIMITS, options.capacity);
+  const base = limits(MATERIALIZATION_LIMITS, options.resourceLimits, capacity);
+  const producer = Object.freeze(Object.create(null));
+  trust.grant(producer);
+  const ctx = { allow, profile, verify, trust, producer, available };
+  function execute(input, o = {}, text = false) {
+    settings(o, ['resourceLimits', 'handles', 'evidence', 'cancelled', 'now', 'deadline']);
+    if (Object.hasOwn(o, 'handles')) settings(o.handles, ['instant']);
+    for (const k of ['cancelled', 'now']) if (Object.hasOwn(o, k)) require(typeof o[k] === 'function');
+    if (Object.hasOwn(o, 'deadline')) require(Number.isFinite(o.deadline));
+    if (Object.hasOwn(o, 'evidence')) require(typeof o.evidence === 'string');
+    const run = new MaterializationRun(ctx, limits(base, o.resourceLimits, capacity), {
+      ...o,
+      handles: { ...o.handles },
+    });
+    try {
+      return run.evaluate(input, text);
+    } catch (e) {
+      if (!(e instanceof Failure)) throw e;
+      let { stage, reason, location } = e;
+      if (location === 'controls') {
+        if (reason === 'callback_failure') throw new TypeError('Invalid materialization stop control');
+        stage = 'execution';
+        location = 'root';
+      }
+      return freeze({
+        result: { outcome: 'diagnostic', reason, stage, location, work: run.counts() },
+        handle: null,
+      });
+    }
+  }
+  return freeze({
+    execution: 'sync',
+    controls: ['cancelled', 'deadline'],
+    evaluate: (r, o) => execute(r, o),
+    evaluateText: (t, o) => execute(t, o, true),
+    materializeElapsed: (instant, policy = {}, o) =>
+      execute(
+        { binding: MATERIALIZATION_BINDING, operation: 'materializeElapsed', input: { instant }, policy },
+        o,
+      ),
+  });
+}
