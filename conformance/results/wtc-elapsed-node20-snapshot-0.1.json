@@ -1,0 +1,19 @@
+{
+  "target": "aeonic-temporal-wtc-elapsed-v1-snapshot-0.1",
+  "status": "passed",
+  "programs": 177,
+  "attempts": 177,
+  "executions": 177,
+  "completed": 177,
+  "observations": 183,
+  "failures": [],
+  "protocol_execution": true,
+  "complete_passing_execution": true,
+  "provider_execution_verified": false,
+  "semantic_execution": false,
+  "stable_conformance_claim": false,
+  "snapshot_id": "aeonic-temporal-wtc-elapsed-cts-v1-snapshot-0.1",
+  "manifest_sha256": "9011bf88954fb42bacb9f196c0aa9915efa233aaf8e925228da60b8a64e3094b",
+  "specification_revision": "a6e38169799564e5d135f5367656cf0ea306f0a2",
+  "frozen_artifact_execution": true
+}

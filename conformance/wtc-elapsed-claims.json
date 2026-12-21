@@ -1,0 +1,229 @@
+{
+  "verified_on": "2026-12-21",
+  "target": "aeonic-temporal-wtc-elapsed-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-temporal-wtc-elapsed-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+  "profile": "aeon.wtc.elapsed.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.WTC.ElapsedArithmetic"
+  ],
+  "specification_commit": "f3070620496194fe5630502acf6b6752984d59b5",
+  "cts_commit": "4c102f2b4124347415dff0149f8ecfa7ae91f23f",
+  "implementation_base_commit": "5e788a50baebcc8b86d9d966ccdc6ca5917da18d",
+  "reviewed_runtime_commit": "6c2cd572eb724a320e9abb7abc96d4da34766dac",
+  "native_review": "https://github.com/AltoPelago/aeonic/pull/5#issuecomment-7903134843",
+  "qualification_scope": "Both operations under the named-zone elapsed profile with synthetic test authorities. Qualification requires reviewed sources, native controls and genuine frozen executions. Working reports and replay alone cannot qualify a provider.",
+  "resource_limits": {
+    "configuration": {
+      "rawBytes": 1048576,
+      "canonicalBytes": 1048576,
+      "depth": 8,
+      "nodes": 32768,
+      "textBytes": 524288,
+      "adjustments": 4096,
+      "verificationWork": 1,
+      "verificationInputBytes": 1048576,
+      "verificationResponseBytes": 65536
+    },
+    "operation": {
+      "rawInputBytes": 65536,
+      "logicalRequestBytes": 65536,
+      "depth": 32,
+      "nodes": 8192,
+      "textBytes": 65536,
+      "assessmentBytes": 65536,
+      "candidatesPerQuery": 256,
+      "candidatesTotal": 512,
+      "authorityResponseBytes": 65536,
+      "authorityResponseBytesTotal": 131072,
+      "authorityWork": 8,
+      "verificationWork": 4,
+      "verificationInputBytes": 65536,
+      "verificationInputBytesTotal": 262144,
+      "verificationResponseBytes": 65536,
+      "verificationResponseBytesTotal": 262144,
+      "resultBytes": 262144,
+      "rawOutputBytes": 262144,
+      "mappingWork": 1024,
+      "numericCharacters": 4096,
+      "coefficientDigits": 1024,
+      "exponentDigits": 7,
+      "exponentMagnitude": 1000000,
+      "fractionDigits": 256,
+      "workspaceDigits": 4096
+    }
+  },
+  "frozen_artifacts": {
+    "lane": "aeonic-temporal-wtc-elapsed",
+    "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+    "profile": "aeon.wtc.elapsed.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.ElapsedArithmetic",
+    "target": "aeonic-temporal-wtc-elapsed-v1-snapshot-0.1",
+    "snapshot_id": "aeonic-temporal-wtc-elapsed-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "frozen-snapshot",
+      "stable": true
+    },
+    "specification_revision": "a6e38169799564e5d135f5367656cf0ea306f0a2",
+    "source": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-v1.aeon",
+      "sha256": "23399871543a937e4f90e09708cf8b8c66437d32141d0f9b39318312abe10cee"
+    },
+    "authority": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-authority.schema.json",
+      "sha256": "5461978259cd6b6da7a87f1a166324199f67573c4fbd6ebd724dc9eb4d623ed9"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-contract.schema.json",
+      "sha256": "fe71a0badd84ce6c369b0e9ada6cb37ebea8f12f95d8c6b554d77ff272f878fa"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-resource-defaults.json",
+      "sha256": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1"
+    },
+    "spec_snapshot_id": "aeonic-temporal-wtc-elapsed-specs-v1-snapshot-0.1",
+    "controls": {
+      "path": "snapshots/0.1/controls.json",
+      "sha256": "8d801dd6eb781f5988bb21f52fe1c52352f48566b8a366304c681e818068118a"
+    },
+    "checker_sha256": {
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+      "runners/wtc_elapsed_protocol.py": "5abfe3557009cbef2d1fe79b217a4cb9a3800416182bfeef86e13ebbee963531"
+    },
+    "manifest_sha256": "9011bf88954fb42bacb9f196c0aa9915efa233aaf8e925228da60b8a64e3094b",
+    "runner_sha256": "c7e4bf43b617b9e33ccd7678bc42cdaecc8e9cd7a95ac2821b19a93df0ec1340"
+  },
+  "mutable_target": {
+    "lane": "aeonic-temporal-wtc-elapsed",
+    "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+    "profile": "aeon.wtc.elapsed.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.ElapsedArithmetic",
+    "target": "aeonic-temporal-wtc-elapsed-v1-next",
+    "snapshot_id": "aeonic-temporal-wtc-elapsed-cts-v1-snapshot-0.2",
+    "conformance": {
+      "surface": "working-next",
+      "stable": false
+    },
+    "specification_revision": "a6e38169799564e5d135f5367656cf0ea306f0a2",
+    "source": {
+      "path": "sources/aes/v1/aeonic-temporal-wtc-elapsed-v1.aeon",
+      "sha256": "8f0752387a1ed2d4d080c54365e564e4569ffd44f49429e538f349993ad31cd1"
+    },
+    "authority": {
+      "path": "resources/aeonic-operations/v1/wtc-elapsed-authority.schema.json",
+      "sha256": "2ed7c27a14a65593a780f516da2517b1532d83efc9366dadcf8dea9165672f1c"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/wtc-elapsed-contract.schema.json",
+      "sha256": "d5add7e4404f27a51d82ddeed7f0f0aa11259100637ed6358caf292e94434a97"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/wtc-elapsed-resource-defaults.json",
+      "sha256": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1"
+    },
+    "manifest_sha256": "8a9dcee058b1ed8acfb3ce1b8e7a325deb97bc39f65865d17dae286353774ea5",
+    "runner_sha256": "c7e4bf43b617b9e33ccd7678bc42cdaecc8e9cd7a95ac2821b19a93df0ec1340"
+  },
+  "implementation_files_sha256": {
+    ".gitattributes": "22040e9e810b19b29114eb8e1dffd6e2d67691d0dab3599be7ece3123489c431",
+    ".github/workflows/elapsed.yml": "0b60f8bb6b8b171bf632a087c863d44d747b787e47c2511c6fa20eafc0a9f3d4",
+    "package.json": "876ca24fb6af9ea16b49560024933a50667e9c392885e4f8019f14c6174b6e72",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/temporal-wtc-elapsed.js": "56503e2c55c9a7ab23b94361fbcecda9e64a61d786887806c260e60a3c6af0e2",
+    "src/temporal-wtc.js": "2c4cf21c314692031f6dc3af178302df034f969a5d0bd842701fd8812229e916",
+    "src/temporal-wtc-civil-day.js": "7747650a1779f8aea3dcebbc8bdc3a358c0bcb1c21b2f6f225c140335bf8e6cd",
+    "src/wtc-authority.js": "fbb5237c3c757a1e4f2edecbb03b68c0dbc7107ffb94513babdce25fd3778776",
+    "src/wtc-data.js": "bf8c89338ec41ffd8058307b4ac2097b614b28d39549b6f722d1941066044a03",
+    "src/wtc-schema.js": "f70282a04eeceb3272f0da62da60a35dcba58a92075e41c5a476a5ba80fdb6e8",
+    "implementations/python/wtc_elapsed.py": "03ba1a9d5bc01b4915fc8a7f3af4d8473705e1eeb4895b8fd8d05acc4027b040",
+    "implementations/python/wtc_civil_day.py": "ff014ac627b07cbdbacf39e9bbd8b85f059961cccc0d9b1b32a55340a6ca60e4",
+    "implementations/python/wtc_binding.py": "c5c532dbf1b7c3d6763a1fc6ea3b024662053d264917df14460698168bdbdb13",
+    "implementations/python/wtc_authority.py": "777556bb1b2413c59e42fd09f1d95b7def3d5a58403604de4dd4124dbf6c8669",
+    "implementations/python/wtc_data.py": "df2e18e0c4b4a3acbe6ab889e71f2b773246d84de9e50210dd7a2c4a72c6e8d3",
+    "implementations/python/test_wtc_elapsed.py": "bf78f3fbef5b41b8917944a049f3aef83ef0cafe55ad2054ef013f1a9d793d73",
+    "test/wtc-elapsed.test.js": "18b7a5d89a985817f5f71b057b1ca198606a51505e98b6e1d218e4ae35eb72ef",
+    "test/wtc-elapsed-target.test.js": "56df29bd6376c8df9d1e335790c21244ceaab6fcaa7ee9c8826a8eaae59c1a41",
+    "resources/wtc/wtc-contract.schema.json": "db89bcbf805385bc847e486692ee39f86e92640a67783861c97f463caf6141ea",
+    "resources/wtc/wtc-resource-defaults.json": "bbf959aefca9d18d39b8e2979412efa9be208147e005f3e4440ae38e1fdab964",
+    "resources/wtc/demo-elapsed.json": "547be85b6f72b261628c36f4082857e22b5cca286b23efa8583e058134eb2466",
+    "resources/wtc/demo-authority.json": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+    "resources/wtc/wtc-elapsed-resource-defaults.json": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1",
+    "resources/wtc/wtc-elapsed-contract.schema.json": "fe71a0badd84ce6c369b0e9ada6cb37ebea8f12f95d8c6b554d77ff272f878fa",
+    "resources/wtc/wtc-elapsed-authority.schema.json": "5461978259cd6b6da7a87f1a166324199f67573c4fbd6ebd724dc9eb4d623ed9",
+    "scripts/elapsed-cts.mjs": "44878a1df663db0a4d08622d29fe82a624e90b675fcec5d3884a453ba26d8116",
+    "scripts/elapsed-cts.py": "5f60f7d2d2083edd196bce43b1bf034ddfe622f2fecd3401bcb8639241308fc7",
+    "scripts/run-wtc-elapsed-cts.py": "aee4df124bdfb9af61e9b7f5c417567fabf4bd4682ab1ee30e27f7a005e9be33",
+    "scripts/wtc-playground-program.mjs": "6228a557baacfe7e39ade703e5877bc0dcd5ca89385a1d5bd4daaa816c90e5b6",
+    "scripts/wtc-playground-program.py": "086a629f6978dca924766612bb0dec82b669780abcdb890d456f025095563e2c",
+    "tools/playground/wtc.html": "0e1a0681902687d501de2cca646467847004c5950d3c8dcda0872f5f7b41a2fc",
+    "tools/playground/wtc.mjs": "175c33a38954dc9854f309b930792f55a647bbf3532ed42c024f5472a3d58d79",
+    "docs/wtc-elapsed.md": "35f15dddbc438e874e3fa0f0cf6e08c3742fd1e55130a5e9ccff73a1f8573aee"
+  },
+  "implementations": {
+    "node20": {
+      "runtime": "v20.20.2",
+      "controller_python": "3.9.6",
+      "reports": {
+        "snapshot-0.1": "results/wtc-elapsed-node20-snapshot-0.1.json",
+        "next-0.2": "results/wtc-elapsed-node20-next-0.2.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-node20-snapshot-0.1.json"
+      }
+    },
+    "node24": {
+      "runtime": "v24.22.2",
+      "controller_python": "3.14.3",
+      "reports": {
+        "snapshot-0.1": "results/wtc-elapsed-node24-snapshot-0.1.json",
+        "next-0.2": "results/wtc-elapsed-node24-next-0.2.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-node24-snapshot-0.1.json"
+      }
+    },
+    "python39": {
+      "runtime": "3.9.6",
+      "controller_python": "3.9.6",
+      "reports": {
+        "snapshot-0.1": "results/wtc-elapsed-python39-snapshot-0.1.json",
+        "next-0.2": "results/wtc-elapsed-python39-next-0.2.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-python39-snapshot-0.1.json"
+      }
+    },
+    "python314": {
+      "runtime": "3.14.3",
+      "controller_python": "3.14.3",
+      "reports": {
+        "snapshot-0.1": "results/wtc-elapsed-python314-snapshot-0.1.json",
+        "next-0.2": "results/wtc-elapsed-python314-next-0.2.json"
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-python314-snapshot-0.1.json"
+      }
+    }
+  },
+  "report_sha256": {
+    "results/wtc-elapsed-node20-snapshot-0.1.json": "fc60035c875fb1a4146549ff689d440d21e0add72fdb197c23a312fde695432f",
+    "results/wtc-elapsed-node20-next-0.2.json": "16cda1dac5e57a5cead62d394522abc8c127046b3d93cf19025b6eba096dc3ba",
+    "results/wtc-elapsed-node24-snapshot-0.1.json": "fc60035c875fb1a4146549ff689d440d21e0add72fdb197c23a312fde695432f",
+    "results/wtc-elapsed-node24-next-0.2.json": "16cda1dac5e57a5cead62d394522abc8c127046b3d93cf19025b6eba096dc3ba",
+    "results/wtc-elapsed-python39-snapshot-0.1.json": "fc60035c875fb1a4146549ff689d440d21e0add72fdb197c23a312fde695432f",
+    "results/wtc-elapsed-python39-next-0.2.json": "16cda1dac5e57a5cead62d394522abc8c127046b3d93cf19025b6eba096dc3ba",
+    "results/wtc-elapsed-python314-snapshot-0.1.json": "fc60035c875fb1a4146549ff689d440d21e0add72fdb197c23a312fde695432f",
+    "results/wtc-elapsed-python314-next-0.2.json": "16cda1dac5e57a5cead62d394522abc8c127046b3d93cf19025b6eba096dc3ba"
+  }
+}

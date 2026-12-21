@@ -1,4 +1,4 @@
-"""Mutable STDIO binding. Synthetic controls belong to the harness only."""
+"""Elapsed STDIO binding for snapshot 0.1 and next. Synthetic controls belong to the harness only."""
 
 import sys, json, hashlib
 from pathlib import Path

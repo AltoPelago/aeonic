@@ -235,3 +235,18 @@ class ElapsedTests(unittest.TestCase):
                 ],
                 "resource_limit",
             )
+
+
+class ElapsedSnapshotTests(unittest.TestCase):
+    def test_frozen_profile_and_limits(self):
+        import json
+        import wtc_elapsed
+
+        claim = json.loads((ROOT / "conformance/wtc-elapsed-claims.json").read_bytes())
+        self.assertEqual(claim["binding"], wtc_elapsed.BINDING)
+        self.assertEqual(claim["profile"], PROFILE)
+        self.assertEqual(claim["capabilities"], [wtc_elapsed.CAPABILITY])
+        self.assertEqual(claim["resource_limits"]["operation"], dict(wtc_elapsed.LIMITS))
+        for key in ("authority", "contract"):
+            schema = wtc_elapsed.load(key + ".schema")
+            self.assertTrue(schema["$id"].endswith(":snapshot-0.1"))
