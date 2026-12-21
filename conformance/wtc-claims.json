@@ -1,5 +1,5 @@
 {
-  "verified_on": "2026-12-20",
+  "verified_on": "2026-12-21",
   "target": "aeonic-temporal-wtc-cts-v1-snapshot-0.1",
   "specification_snapshot_id": "aeonic-temporal-wtc-specs-v1-snapshot-0.1",
   "target_status": "immutable-local",
@@ -13,10 +13,10 @@
   ],
   "specification_commit": "d7dedce48917235132886970e1787db5b6512fac",
   "cts_commit": "41e445b3ac75ea6582b9b2d2694e4d2946190def",
-  "implementation_base_commit": "a69c21b57b42c5ae86e28a1115a63035b5b1d1a5",
-  "reviewed_runtime_commit": "19c58ba090fe99b9d087442118dfa287373e0807",
-  "native_review": "https://github.com/AltoPelago/aeonic/pull/1#issuecomment-7882530475",
-  "qualification_scope": "Author source-bound qualification of the unchanged independently reviewed native engines, matching operational schema definitions and controlled synthetic-authority execution. Independent adoption QA is a separate pre-PR step. Raw reports never automatically establish native or stable conformance.",
+  "implementation_base_commit": "d32fa5f42280a1f6c7ee32b8fe0c317870fbfeef",
+  "reviewed_runtime_commit": "84c01b61574b11874e03a8aec1194128bf6bf28a",
+  "previous_native_review": "https://github.com/AltoPelago/aeonic/pull/1#issuecomment-7882530475",
+  "qualification_scope": "Source-bound qualification of the reviewed native engines with controlled synthetic authorities. The previous review is historical. Raw reports alone cannot establish native or stable conformance.",
   "frozen_artifacts": {
     "source": {
       "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-v1.aeon",
@@ -258,11 +258,11 @@
     }
   },
   "implementation_files_sha256": {
-    "src/temporal-wtc.js": "2c4cf21c314692031f6dc3af178302df034f969a5d0bd842701fd8812229e916",
+    "src/temporal-wtc.js": "eb7904448d447f1341f3a3582bbd4246340499002f14794837f6bf5efbb79fd2",
     "src/wtc-data.js": "bf8c89338ec41ffd8058307b4ac2097b614b28d39549b6f722d1941066044a03",
     "src/wtc-authority.js": "fbb5237c3c757a1e4f2edecbb03b68c0dbc7107ffb94513babdce25fd3778776",
     "src/wtc-schema.js": "f70282a04eeceb3272f0da62da60a35dcba58a92075e41c5a476a5ba80fdb6e8",
-    "implementations/python/wtc_binding.py": "c5c532dbf1b7c3d6763a1fc6ea3b024662053d264917df14460698168bdbdb13",
+    "implementations/python/wtc_binding.py": "65575df8bdbe1955368bbc0e3fa6752723e143df38a62fa25c9b2cf35be69acd",
     "implementations/python/wtc_data.py": "df2e18e0c4b4a3acbe6ab889e71f2b773246d84de9e50210dd7a2c4a72c6e8d3",
     "implementations/python/wtc_authority.py": "777556bb1b2413c59e42fd09f1d95b7def3d5a58403604de4dd4124dbf6c8669",
     "scripts/wtc-cts-adapter.mjs": "3ccb68d089eb876cbbb47bf9951b70fd220bee4fc8006d407a9e4dcb500e23f8",
