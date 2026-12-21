@@ -193,3 +193,45 @@ class ElapsedTests(unittest.TestCase):
             self.assertEqual(
                 v.shift_elapsed(self.source, b).result["reason"], "invalid_operand"
             )
+
+    def test_occurrence_consistency(self):
+        ctx = create_elapsed_context(
+            **self.options, verify=lambda _: dict(verified=True)
+        )
+        for text, choices in [
+            (
+                "2024-03-31T02:30:00&Test/Shift",
+                [
+                    dict(gap=dict(action=a, fractionScale="2"))
+                    for a in ("nextValid", "previousValid")
+                ],
+            ),
+            (
+                "2024-10-27T02:30:00&Test/Shift",
+                [dict(disambiguation=m) for m in ("earlier", "later")],
+            ),
+        ]:
+            first, second = [
+                ctx.difference_elapsed(
+                    dict(self.source, text=text), self.source, policy=dict(left=p)
+                ).result["metadata"]["left"]
+                for p in choices
+            ]
+            for a, b in [(first, second), (second, first)]:
+                self.assertIsNotNone(ctx.shift_elapsed(a, amount("0")).handle)
+                out = ctx.shift_elapsed(
+                    dict(a, original=b["original"], current=b["original"]), amount("0")
+                )
+                self.assertEqual(out.result["reason"], "invalid_operand")
+                self.assertEqual(out.result["work"]["verification"], "0")
+        record = ctx.shift_elapsed(
+            dict(self.source, text="2024-06-30T23:59:59.1Z&Etc/UTC"), amount("12")
+        ).result["value"]
+        record["lastShift"]["extra"] = True
+        for budget in [dict(fractionDigits=0), dict(numericCharacters=1)]:
+            self.assertEqual(
+                ctx.shift_elapsed(record, amount("0"), resource_limits=budget).result[
+                    "reason"
+                ],
+                "resource_limit",
+            )

@@ -434,22 +434,55 @@ class Run {
     }
   }
 
-  inspect(raw, p) {
+  // Walk in owning property order. Child guards precede later fields and
+  // each object's extra-key check. The recursion follows the fixed schema.
+  ordered(name, x) {
     const bad = 'invalid_operand';
-    this.need(object(raw), bad);
+    this.need(object(x), bad);
+    const def = schema.$defs[name];
+    for (const [k, field] of Object.entries(def.properties)) {
+      if (!Object.hasOwn(x, k)) {
+        this.need(!def.required.includes(k), bad);
+        continue;
+      }
+      const v = x[k];
+      if (k === 'assessment' || k === 'claim') this.ordered(k, v);
+      else if (
+        name === 'instantRecord' &&
+        ['original', 'current', 'previousMapping', 'previousTimezone'].includes(k) &&
+        v !== null
+      )
+        this.ordered('position', v);
+      else if (k === 'tai') this.ordered('exactNumber', v);
+      else if (k === 'lastShift' && v !== null) this.need(this.amount(v), bad);
+      else this.need(validate(field, v, schema), bad);
+      if (name === 'claim' && k === 'text') {
+        const c = parseClaim(v.includes('&') ? v : v + '&Etc/UTC');
+        this.need(c, bad);
+        this.need(c.fraction.length <= this.lim.fractionDigits);
+      }
+      if (name === 'position' && k === 'fraction')
+        this.need(v === '0' || v.length <= this.lim.fractionDigits);
+    }
+    if (name === 'assessment') this.need(bytes(x) <= this.lim.assessmentBytes);
+    if (name === 'exactNumber') this.guard(x);
+    this.need(
+      Object.keys(x).every((k) => Object.hasOwn(def.properties, k)),
+      bad,
+    );
+  }
+  inspect(x, p) {
+    const bad = 'invalid_operand';
+    this.need(object(x), bad);
     const name =
-      raw.record === 'elapsedInstant.v1'
+      x.record === 'elapsedInstant.v1'
         ? 'instantRecord'
-        : raw.record === 'assessment.v1'
+        : x.record === 'assessment.v1'
           ? 'assessment'
-          : raw.record === 'materialization.v1'
+          : x.record === 'materialization.v1'
             ? 'materialization'
             : 'claim';
-    const fields = schema.$defs[name].properties;
-    const x = Object.fromEntries(Object.entries(raw).filter(([k]) => Object.hasOwn(fields, k)));
-    const assessment = x.assessment ?? (name === 'assessment' ? x : null);
-    if (object(assessment) && assessment.record === 'assessment.v1')
-      this.need(bytes(assessment) <= this.lim.assessmentBytes);
+    this.ordered(name, x);
     this.need(valid('temporal', x), bad);
     const kind = x.record,
       a = x.assessment ?? x,
@@ -508,7 +541,19 @@ class Run {
       this.need(original.leap === 'ordinary' && same(original.timezoneAuthority, a.authority), bad);
       const instant =
         original.utc.slice(0, -1) + (original.fraction === '0' ? '' : '.' + original.fraction) + 'Z';
-      if (!adjusted) {
+      if (adjusted) {
+        const { action, fractionScale } = x.resolution.gap;
+        const grid = 10n ** (9n - BigInt(fractionScale));
+        const wall = coordinate(original.local);
+        const expected = action === 'nextValid' ? 0n : NS - grid;
+        this.need(
+          !a.selected &&
+            original.fraction.length <= 9 &&
+            BigInt(original.fraction.padEnd(9, '0')) === expected,
+          bad,
+        );
+        this.need(action === 'nextValid' ? wall > c.position : wall + expected < c.position, bad);
+      } else {
         const intrinsic =
           a.offsetAgreement === 'nonmatching' && x.resolution.conflictAuthority === 'temporal';
         if (a.selected || intrinsic) {
@@ -516,13 +561,25 @@ class Run {
           if (a.projection) this.need(a.projection.offsetSeconds === original.offsetSeconds, bad);
           if (a.selected?.origin === 'zoneCandidate')
             this.need(a.selected.offsetSeconds === original.offsetSeconds, bad);
-        } else
+        } else {
+          const candidates = a.zoneMapping?.candidates ?? [];
           this.need(
-            a.zoneMapping?.candidates.some(
-              (v) => v.instant === instant && v.offsetSeconds === original.offsetSeconds,
-            ),
+            candidates.some((v) => v.instant === instant && v.offsetSeconds === original.offsetSeconds),
             bad,
           );
+          // A historical mapping is verified by its issuer. Never apply today's
+          // deletions to an occurrence selected under different rules.
+          if (same(original.mappingAuthority, this.ident)) {
+            const live = candidates.filter((v) => {
+              const at = coordinate(v.instant);
+              this.need(at >= this.start && at < this.end, bad);
+              return this.forward(at) !== null;
+            });
+            const mode = x.resolution.disambiguation;
+            this.need(live.length === 1 || ['earlier', 'later'].includes(mode), bad);
+            this.need(live[mode === 'later' ? live.length - 1 : 0]?.instant === instant, bad);
+          }
+        }
       }
       if (!x.timezoneReassessment)
         this.need(same(x.original.timezoneAuthority, x.current.timezoneAuthority), bad);
@@ -531,7 +588,7 @@ class Run {
       if (!x.lastShift) this.need(same(x.original.tai, x.current.tai) && x.history === 'none-declared', bad);
       if (x.lastShift) this.need(this.amount(x.lastShift) && history(x, x.lastShift) === x.history, bad);
     }
-    this.need(Object.keys(x).length === Object.keys(raw).length, bad);
+
     if (
       Object.keys(p).length &&
       (kind === 'elapsedInstant.v1' ||

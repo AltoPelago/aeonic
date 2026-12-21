@@ -526,10 +526,47 @@ class Run(w.Invocation):
             )
             self.need(r["verified"], "untrusted_provenance")
 
-    def inspect(self, raw, p):
+    def ordered(self, name, x):
+        # Traverse the fixed schema in declaration order. Each child's guards
+        # run before any later field or the parent's extra-key check.
         bad = "invalid_operand"
-        self.need(type(raw) is dict, bad)
-        record = raw.get("record")
+        self.need(type(x) is dict, bad)
+        definition = _SCHEMA["$defs"][name]
+        for k, field in definition["properties"].items():
+            if k not in x:
+                self.need(k not in definition["required"], bad)
+                continue
+            v = x[k]
+            if k in ("assessment", "claim"):
+                self.ordered(k, v)
+            elif (
+                name == "instantRecord"
+                and k in ("original", "current", "previousMapping", "previousTimezone")
+                and v is not None
+            ):
+                self.ordered("position", v)
+            elif k == "tai":
+                self.ordered("exactNumber", v)
+            elif k == "lastShift" and v is not None:
+                self.need(self.amount(v) is not None, bad)
+            else:
+                self.need(validate(field, v, _SCHEMA), bad)
+            if name == "claim" and k == "text":
+                c = parse_claim(v if "&" in v else v + "&Etc/UTC")
+                self.need(c is not None, bad)
+                self.need(len(c["fraction"]) <= self.lim["fractionDigits"])
+            if name == "position" and k == "fraction":
+                self.need(v == "0" or len(v) <= self.lim["fractionDigits"])
+        if name == "assessment":
+            self.need(logical_bytes(x) <= self.lim["assessmentBytes"])
+        if name == "exactNumber":
+            self.guard(x)
+        self.need(set(x) <= definition["properties"].keys(), bad)
+
+    def inspect(self, x, p):
+        bad = "invalid_operand"
+        self.need(type(x) is dict, bad)
+        record = x.get("record")
         name = (
             "instantRecord"
             if record == "elapsedInstant.v1"
@@ -539,11 +576,7 @@ class Run(w.Invocation):
                 else "materialization" if record == "materialization.v1" else "claim"
             )
         )
-        fields = _SCHEMA["$defs"][name]["properties"]
-        x = {k: v for k, v in raw.items() if k in fields}
-        assessment = x.get("assessment", x if name == "assessment" else None)
-        if type(assessment) is dict and assessment.get("record") == "assessment.v1":
-            self.need(logical_bytes(assessment) <= self.lim["assessmentBytes"])
+        self.ordered(name, x)
         self.need(valid("temporal", x), bad)
         kind = x.get("record")
         a = x.get("assessment", x)
@@ -630,7 +663,27 @@ class Run(w.Invocation):
                 + ("" if original["fraction"] == "0" else "." + original["fraction"])
                 + "Z"
             )
-            if not adjusted:
+            if adjusted:
+                gp = x["resolution"]["gap"]
+                grid = 10 ** (9 - int(gp["fractionScale"]))
+                wall = coordinate(original["local"])
+                forward = gp["action"] == "nextValid"
+                expected = 0 if forward else NS - grid
+                self.need(
+                    not a["selected"]
+                    and len(original["fraction"]) <= 9
+                    and int(original["fraction"].ljust(9, "0")) == expected,
+                    bad,
+                )
+                self.need(
+                    (
+                        wall > c["position"]
+                        if forward
+                        else wall + expected < c["position"]
+                    ),
+                    bad,
+                )
+            else:
                 intrinsic = (
                     a["offsetAgreement"] == "nonmatching"
                     and x["resolution"]["conflictAuthority"] == "temporal"
@@ -662,6 +715,23 @@ class Run(w.Invocation):
                         in (a["zoneMapping"] or {}).get("candidates", []),
                         bad,
                     )
+                    # Never apply current deletion rules to a historical mapping.
+                    if original["mappingAuthority"] == self.ident:
+                        live = []
+                        for candidate in a["zoneMapping"]["candidates"]:
+                            at = coordinate(candidate["instant"])
+                            self.need(self.start <= at < self.end, bad)
+                            if self.forward(at) is not None:
+                                live.append(candidate)
+                        mode = x["resolution"]["disambiguation"]
+                        self.need(
+                            live and (len(live) == 1 or mode in ("earlier", "later")),
+                            bad,
+                        )
+                        self.need(
+                            live[-1 if mode == "later" else 0]["instant"] == instant,
+                            bad,
+                        )
             if not x["timezoneReassessment"]:
                 self.need(
                     x["original"]["timezoneAuthority"]
@@ -686,7 +756,7 @@ class Run(w.Invocation):
                     and history(x, x["lastShift"]) == x["history"],
                     bad,
                 )
-        self.need(len(x) == len(raw), bad)
+
         if p and (
             kind == "elapsedInstant.v1"
             or c["anchor"] == "Z"

@@ -243,3 +243,37 @@ test('portable origin must agree with its assessment before verification', () =>
     assert.equal(ctx.shiftElapsed(last, duration).result.reason, 'invalid_operand');
   }
 });
+
+test('reject contradictory gap and overlap summaries and charge nested fields in order', () => {
+  const v = createElapsedContext({ ...options, verify: () => ({ verified: true }) });
+  for (const [text, choices] of [
+    [
+      '2024-03-31T02:30:00&Test/Shift',
+      ['nextValid', 'previousValid'].map((action) => ({ gap: { action, fractionScale: '2' } })),
+    ],
+    ['2024-10-27T02:30:00&Test/Shift', ['earlier', 'later'].map((disambiguation) => ({ disambiguation }))],
+  ]) {
+    const [first, second] = choices.map(
+      (left) => ctx.differenceElapsed(claim(text), last, { left }).result.metadata.left,
+    );
+    for (const [a, b] of [
+      [first, second],
+      [second, first],
+    ]) {
+      assert.ok(v.shiftElapsed(a, amount('0')).handle);
+      const swapped = v.shiftElapsed({ ...a, original: b.original, current: b.original }, amount('0'));
+      assert.equal(swapped.result.reason, 'invalid_operand');
+      assert.equal(swapped.result.work.verification, '0');
+    }
+  }
+  const x = ctx.shiftElapsed(claim('2024-06-30T23:59:59.1Z&Etc/UTC'), amount('12')).result.value;
+  for (const resourceLimits of [{ fractionDigits: 0 }, { numericCharacters: 1 }]) {
+    const out = v.shiftElapsed(
+      { ...x, lastShift: { ...x.lastShift, extra: true } },
+      amount('0'),
+      {},
+      { resourceLimits },
+    );
+    assert.equal(out.result.reason, 'resource_limit');
+  }
+});
