@@ -14,7 +14,7 @@
   "specification_commit": "d7dedce48917235132886970e1787db5b6512fac",
   "cts_commit": "41e445b3ac75ea6582b9b2d2694e4d2946190def",
   "implementation_base_commit": "d32fa5f42280a1f6c7ee32b8fe0c317870fbfeef",
-  "reviewed_runtime_commit": "84c01b61574b11874e03a8aec1194128bf6bf28a",
+  "reviewed_runtime_commit": "b335c7922aa6942a6e60b31d1ce881a53ba87ad3",
   "previous_native_review": "https://github.com/AltoPelago/aeonic/pull/1#issuecomment-7882530475",
   "qualification_scope": "Source-bound qualification of the reviewed native engines with controlled synthetic authorities. The previous review is historical. Raw reports alone cannot establish native or stable conformance.",
   "frozen_artifacts": {
@@ -285,7 +285,7 @@
     "resources/wtc/README.md": "8586c762223540b62fb6a1689369aa0f974467bb31e9d4e5879eb090be8fcf9e",
     ".github/workflows/temporal-wtc.yml": "b2ee70e1e9d706866bb51b0b49f15b66d732704396682a82ed62314ca6f1f7ac",
     ".gitattributes": "22040e9e810b19b29114eb8e1dffd6e2d67691d0dab3599be7ece3123489c431",
-    "test/wtc-target.test.js": "fd2f23adc33776b12d687c634a1ff8215919a1d39925ac56284bc21223ce3eb2",
+    "test/wtc-target.test.js": "5babe42b2851b943096dd63fd282723b563720017f4d44ce0f4a393a11506915",
     "test/wtc-binding.test.js": "b8f2017f04b76181daf57b546ffc12b589f614bb30aaf46d748b8c1c14e1c957",
     "test/wtc-playground.test.js": "696db77fabe4e77bee355e99c51719400b104519d09e3d6280e5f95838abc280",
     "implementations/python/test_wtc_binding.py": "d05fa08e773a6d9f2da09fdd7a3da1a96599944ff6c6e7bae486939599ba8924",

@@ -12,7 +12,7 @@
   "specification_commit": "f3070620496194fe5630502acf6b6752984d59b5",
   "cts_commit": "4c102f2b4124347415dff0149f8ecfa7ae91f23f",
   "implementation_base_commit": "d32fa5f42280a1f6c7ee32b8fe0c317870fbfeef",
-  "reviewed_runtime_commit": "84c01b61574b11874e03a8aec1194128bf6bf28a",
+  "reviewed_runtime_commit": "b335c7922aa6942a6e60b31d1ce881a53ba87ad3",
   "previous_native_review": "https://github.com/AltoPelago/aeonic/pull/5#issuecomment-7903134843",
   "qualification_scope": "Both operations under the named-zone elapsed profile with synthetic test authorities. Qualification requires reviewed sources, native controls and genuine frozen executions. Working reports and replay alone cannot qualify a provider.",
   "resource_limits": {
