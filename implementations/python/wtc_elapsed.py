@@ -1485,28 +1485,48 @@ class _MaterializationRun(Run):
                 self.need(prior[key] != x["current"][key], bad)
             else:
                 self.need(all(pos[key] == x["current"][key] for pos in positions), bad)
-        for pos in positions:
-            if not x["lastShift"]:
-                self.need(pos["tai"] == x["original"]["tai"], bad)
-            for other in positions:
-                if (
-                    pos["tai"] == other["tai"]
-                    and pos["mappingAuthority"] == other["mappingAuthority"]
-                ):
-                    self.need(
-                        pos["utc"] == other["utc"] and pos["leap"] == other["leap"], bad
-                    )
-                if (
-                    pos["utc"] == other["utc"]
-                    and pos["leap"] == other["leap"]
-                    and pos["timezoneAuthority"] == other["timezoneAuthority"]
-                ):
-                    self.need(pos["offsetSeconds"] == other["offsetSeconds"], bad)
         lim = self.lim
         size = lim["logicalRequestBytes"]
         self.lim = dict(lim, assessmentBytes=size, fractionDigits=size)
         self.checking = True
         self.need(self.inspect(x, {}), bad)
+        claim = parse_claim(x["assessment"]["claim"]["text"])
+        resolution = x["resolution"]
+        if claim["anchor"] == "Z":
+            self.need(
+                resolution["gap"] == BASE["gap"]
+                and resolution["conflictAuthority"] == BASE["conflictAuthority"]
+                and resolution["disambiguation"]
+                in (
+                    BASE["disambiguation"],
+                    x["assessment"]["effectivePolicies"]["disambiguation"],
+                ),
+                bad,
+            )
+        if not claim["anchor"] or claim["anchor"] == "-00:00":
+            self.need(resolution["conflictAuthority"] == BASE["conflictAuthority"], bad)
+
+        # Check the shared base second after validating each TAI magnitude.
+        def base_second(pos):
+            return parts(pos["tai"])[0] - int(pos["leap"] == "inserted")
+
+        for pos in positions:
+            if not x["lastShift"]:
+                self.need(pos["tai"] == x["original"]["tai"], bad)
+            for other in positions:
+                if pos["mappingAuthority"] == other["mappingAuthority"]:
+                    self.need(
+                        (base_second(pos) == base_second(other))
+                        == (pos["utc"] == other["utc"]),
+                        bad,
+                    )
+                    if pos["tai"] == other["tai"]:
+                        self.need(pos["leap"] == other["leap"], bad)
+                if (
+                    pos["utc"] == other["utc"]
+                    and pos["timezoneAuthority"] == other["timezoneAuthority"]
+                ):
+                    self.need(pos["offsetSeconds"] == other["offsetSeconds"], bad)
         self.checking = False
         self.lim = lim
         self.ordered("instantRecord", x)
@@ -1534,7 +1554,7 @@ class _MaterializationRun(Run):
         self.need(len(literal["text"]) <= self.lim["literalCharacters"])
         result = dict(
             outcome="value",
-            operation=r["operation"],
+            operation="materializeElapsed",
             value=dict(literal=literal, instant=x),
             metadata=dict(
                 profile=profile,

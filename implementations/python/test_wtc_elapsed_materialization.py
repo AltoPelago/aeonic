@@ -156,6 +156,25 @@ class MaterializationTests(unittest.TestCase):
             **self.base, verify=lambda _: dict(verified=True)
         ).materialize_elapsed
         for bad in [
+            dict(
+                x,
+                current=dict(
+                    x["current"], offsetSeconds="3600", local="2024-07-01T00:59:59"
+                ),
+            ),
+            dict(
+                x,
+                current=dict(
+                    x["original"],
+                    tai=dict(x["original"]["tai"], coefficient="1719792037"),
+                ),
+            ),
+            dict(
+                x,
+                resolution=dict(
+                    x["resolution"], gap=dict(action="nextValid", fractionScale="2")
+                ),
+            ),
             dict(x, utcMappingReassessment=True, previousMapping=x["original"]),
             dict(x, timezoneReassessment=True, previousTimezone=x["original"]),
             dict(x, lastShift=None, current=dict(x["original"], leap="inserted")),
@@ -201,3 +220,21 @@ class MaterializationTests(unittest.TestCase):
         out = ctx.materialize_elapsed(self.x, policy=self.local)
         self.assertEqual(out.result["reason"], "invalid_verifier_response")
         self.assertEqual(out.result["work"]["verification"], "1")
+
+    def test_verifier_cannot_rewrite_request(self):
+        from wtc_elapsed import MATERIALIZATION_BINDING
+
+        req = dict(
+            binding=MATERIALIZATION_BINDING,
+            operation="materializeElapsed",
+            input=dict(instant=self.x),
+            policy=self.local,
+        )
+
+        def verify(_):
+            req.clear()
+            return dict(verified=True)
+
+        out = create(**self.base, verify=verify).evaluate(req)
+        self.assertEqual(out.result["operation"], "materializeElapsed")
+        self.assertEqual(out.result["value"]["instant"], self.x)

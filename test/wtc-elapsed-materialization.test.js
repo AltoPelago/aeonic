@@ -160,6 +160,9 @@ test('non-enumerable trusted settings cannot disappear before verification', () 
 test('contradictory history and impossible decimal positions fail before verification', () => {
   const format = create({ ...base, verify: () => ({ verified: true }) }).materializeElapsed;
   for (const bad of [
+    { ...x, current: { ...x.current, offsetSeconds: '3600', local: '2024-07-01T00:59:59' } },
+    { ...x, current: { ...x.original, tai: { ...x.original.tai, coefficient: '1719792037' } } },
+    { ...x, resolution: { ...x.resolution, gap: { action: 'nextValid', fractionScale: '2' } } },
     { ...x, utcMappingReassessment: true, previousMapping: x.original },
     { ...x, timezoneReassessment: true, previousTimezone: x.original },
     { ...x, current: { ...x.original, leap: 'inserted' }, lastShift: null },

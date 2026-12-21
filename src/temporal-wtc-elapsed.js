@@ -1142,19 +1142,6 @@ class MaterializationRun extends Run {
           badRecord,
         );
     }
-    for (const pos of positions) {
-      if (!x.lastShift) this.need(same(pos.tai, x.original.tai), badRecord);
-      for (const other of positions) {
-        if (same(pos.tai, other.tai) && same(pos.mappingAuthority, other.mappingAuthority))
-          this.need(pos.utc === other.utc && pos.leap === other.leap, badRecord);
-        if (
-          pos.utc === other.utc &&
-          pos.leap === other.leap &&
-          same(pos.timezoneAuthority, other.timezoneAuthority)
-        )
-          this.need(pos.offsetSeconds === other.offsetSeconds, badRecord);
-      }
-    }
     // Check consistency before applying the arithmetic field budgets.
     const limits = this.lim;
     this.lim = {
@@ -1164,6 +1151,34 @@ class MaterializationRun extends Run {
     };
     this.checking = true;
     this.need(this.inspect(x, {}), badRecord);
+    const claim = parseClaim(x.assessment.claim.text);
+    if (claim.anchor === 'Z') {
+      const resolution = x.resolution;
+      this.need(
+        same(resolution.gap, BASE.gap) &&
+          resolution.conflictAuthority === BASE.conflictAuthority &&
+          [BASE.disambiguation, x.assessment.effectivePolicies.disambiguation].includes(
+            resolution.disambiguation,
+          ),
+        badRecord,
+      );
+    }
+    if (!claim.anchor || claim.anchor === '-00:00')
+      this.need(x.resolution.conflictAuthority === BASE.conflictAuthority, badRecord);
+    // An insertion uses the preceding UTC second and its timezone projection.
+    // Compare whole seconds only after each TAI magnitude has been checked.
+    const baseSecond = (pos) => parts(pos.tai)[0] - BigInt(pos.leap === 'inserted');
+    for (const pos of positions) {
+      if (!x.lastShift) this.need(same(pos.tai, x.original.tai), badRecord);
+      for (const other of positions) {
+        if (same(pos.mappingAuthority, other.mappingAuthority)) {
+          this.need((baseSecond(pos) === baseSecond(other)) === (pos.utc === other.utc), badRecord);
+          if (same(pos.tai, other.tai)) this.need(pos.leap === other.leap, badRecord);
+        }
+        if (pos.utc === other.utc && same(pos.timezoneAuthority, other.timezoneAuthority))
+          this.need(pos.offsetSeconds === other.offsetSeconds, badRecord);
+      }
+    }
     this.checking = false;
     this.lim = limits;
     this.ordered('instantRecord', x);
