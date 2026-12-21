@@ -22,8 +22,9 @@ def check(ok,reason='invalid_operand',stage='input',location='assessment'):
 def object_value(x):return type(x) is dict
 def same(a,b):return type(a) is type(b) and a==b
 
-def valid(s,x):
- if '$ref' in s:return valid(SCHEMA['$defs'][s['$ref'].split('/')[-1]],x)
+def validate(s,x,root):
+ def valid(s,x):return validate(s,x,root)
+ if '$ref' in s:return valid(root['$defs'][s['$ref'].split('/')[-1]],x)
  if 'not' in s and valid(s['not'],x):return False
  if 'oneOf' in s and sum(valid(t,x) for t in s['oneOf'])!=1:return False
  if 'required' in s and type(x) is dict and any(k not in x for k in s['required']):return False
@@ -38,6 +39,7 @@ def valid(s,x):
  if kind=='integer':return type(x) is int and s['minimum']<=x<=s['maximum']
  return True
 
+def valid(s,x):return validate(s,x,SCHEMA)
 def matches(name,x):return valid(SCHEMA['$defs'][name],x)
 def logical_bytes(x):return len(json.dumps(x,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8'))
 

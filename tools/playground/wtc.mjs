@@ -2,6 +2,10 @@ const $ = (id) => document.getElementById(id),
   B = 'aeonic.operations.temporal.wtc.v1',
   P = 'aeon.wtc.zone-resolution.v1';
 const examples = {
+  elapsedDST: '2024-03-31T01:30:00&Test/Shift',
+  elapsedDifference: '2024-03-31T12:00:00&Test/Shift',
+  elapsedLeap: '2024-06-30T23:59:59.25Z&Etc/UTC',
+  elapsedDeleted: '2024-11-30T23:59:58Z&Etc/UTC',
   shiftGap: '2024-03-30T02:30:00.2500+01:00&Test/Shift',
   shiftOverlap: '2024-10-26T02:30:00+02:00&Test/Shift',
   shiftLeap: '2024-02-28T09:00:00-00:00&Test/Constant',
@@ -30,9 +34,28 @@ function prior() {
   const index = Number($('source').value);
   return latest[index]?.result;
 }
+function elapsedSource() {
+  const index = $('elapsed-from').value;
+  return index === '' ? null : latest[Number(index)]?.result.value;
+}
+function elapsedRequest(operation) {
+  const shift = operation === 'shiftElapsed',
+    claim = (text) => ({ datatype: 'wtc', text });
+  const first = elapsedSource() ?? claim($('claim').value);
+  const input = shift
+    ? { source: first, duration: { number: { category: 'finiteNumber', value: $('duration').value } } }
+    : { left: first, right: claim($('right').value) };
+  const policy = { profile: 'aeon.wtc.elapsed.v1' };
+  for (const [key, value] of Object.entries(input)) {
+    if (value.datatype === 'wtc' && !value.text.includes('Z&'))
+      policy[key] = { disambiguation: $('elapsed-choice').value };
+  }
+  return { binding: 'aeonic.operations.temporal.wtc-elapsed.v1', operation, input, policy };
+}
 function makeRequest() {
   const operation = $('operation').value,
     request = { binding: B, profile: P, operation, input: {} };
+  if (operation.endsWith('Elapsed')) return elapsedRequest(operation);
   if (operation === 'shiftCivilDay')
     return {
       binding: 'aeonic.operations.temporal.wtc-civil-day.v1',
@@ -85,6 +108,11 @@ function makeRequest() {
 }
 function describe() {
   const op = $('operation').value;
+  const first = elapsedSource() ? 'step ' + (Number($('elapsed-from').value) + 1) : $('claim').value;
+  if (op === 'shiftElapsed')
+    return 'Shift ' + first + ' by ' + $('duration').value + ' SI seconds. Keep the source zone.';
+  if (op === 'differenceElapsed')
+    return 'Subtract ' + $('right').value + ' from ' + first + ' on the continuous TAI timeline.';
   if (op === 'shiftCivilDay')
     return (
       'Shift ' +
@@ -103,10 +131,14 @@ function update() {
   const op = $('operation').value,
     action = $('gap-action').value;
   const shift = op === 'shiftCivilDay';
-  $('claim-fields').hidden = !shift && op !== 'resolve';
+  const elapsed = op.endsWith('Elapsed');
+  $('elapsed-fields').hidden = !elapsed;
+  $('duration-field').hidden = op !== 'shiftElapsed';
+  $('right-field').hidden = op !== 'differenceElapsed';
+  $('claim-fields').hidden = elapsed ? !!elapsedSource() : !shift && op !== 'resolve';
   $('count-field').hidden = !shift;
   $('resolve-fields').hidden = op !== 'resolve';
-  $('source-field').hidden = shift || op === 'resolve';
+  $('source-field').hidden = elapsed || shift || op === 'resolve';
   $('gap-fields').hidden = op !== 'materializeGap';
   $('export-fields').hidden = op !== 'export';
   $('null-fields').hidden = action !== 'null';
@@ -119,6 +151,15 @@ function update() {
   if (latest.length) $('status').textContent = 'Inputs changed · previous run shown.';
 }
 function sources(preferLatest = false) {
+  const menu = $('elapsed-from'),
+    previous = menu.value;
+  menu.replaceChildren(new Option('Enter a claim', ''));
+  latest.forEach(({ result }, i) => {
+    if (result.value?.record === 'elapsedInstant.v1')
+      menu.append(new Option('Step ' + (i + 1) + ' · ' + result.value.current.local, String(i)));
+  });
+  menu.value = previous;
+  if (menu.selectedIndex < 0) menu.value = '';
   const old = $('source').value;
   $('source').replaceChildren();
   for (let i = 0; i < latest.length; i++)
@@ -136,6 +177,12 @@ function clear() {
   program = [];
   latest = [];
   $('operation').value = $('example').value.startsWith('shift') ? 'shiftCivilDay' : 'resolve';
+  const sample = $('example').value;
+  if (sample.startsWith('elapsed'))
+    $('operation').value = sample === 'elapsedDifference' ? 'differenceElapsed' : 'shiftElapsed';
+  $('duration').value = ['elapsedLeap', 'elapsedDeleted'].includes(sample) ? '1' : '3600';
+  $('right').value = '2024-03-30T12:00:00&Test/Shift';
+  $('elapsed-choice').value = 'preserve';
   $('count').value = '1';
   $('claim').value = examples[$('example').value];
   $('results').replaceChildren();
@@ -161,19 +208,40 @@ function render(runs) {
       value = last.result;
     const h = document.createElement('p');
     h.className = 'result-value';
-    h.textContent =
-      value.outcome === 'derived'
-        ? value.derivedClaim.text
-        : ['failure', 'diagnostic'].includes(value.outcome)
-          ? value.reason
-          : value.outcome === 'assessment'
-            ? `${value.assessment.disposition} · ${value.assessment.zoneMapping?.cardinality ?? 'UTC projection'}`
-            : value.target.kind === 'typedNull'
-              ? `null<${value.target.of}> · ${value.target.reason}`
-              : value.target.text;
+    const current = value.value?.current,
+      number = value.value?.number;
+    h.textContent = current
+      ? current.local +
+        (current.fraction === '0' ? '' : '.' + current.fraction) +
+        (current.leap === 'inserted' ? ' · inserted second after this clock second' : '') +
+        ' · ' +
+        current.zone
+      : number
+        ? number.coefficient + (number.exponent === '0' ? '' : 'e' + number.exponent) + ' SI seconds'
+        : value.outcome === 'derived'
+          ? value.derivedClaim.text
+          : ['failure', 'diagnostic'].includes(value.outcome)
+            ? value.reason
+            : value.outcome === 'assessment'
+              ? `${value.assessment.disposition} · ${value.assessment.zoneMapping?.cardinality ?? 'UTC projection'}`
+              : value.target.kind === 'typedNull'
+                ? `null<${value.target.of}> · ${value.target.reason}`
+                : value.target.text;
     const pre = document.createElement('pre');
     pre.textContent = JSON.stringify(last, null, 2);
     $('results').append(h);
+    if (current) {
+      const detail = document.createElement('p');
+      detail.textContent =
+        'UTC offset ' +
+        current.offsetSeconds +
+        ' s · TAI ' +
+        current.tai.coefficient +
+        'e' +
+        current.tai.exponent +
+        ' s since 1970 TAI';
+      $('results').append(detail);
+    }
     if (value.outcome === 'derived') {
       const disposition = document.createElement('p');
       disposition.textContent = 'Offset · ' + value.offsetDisposition + ' · Unassessed';
@@ -207,9 +275,18 @@ $('operation-form').addEventListener('submit', async (event) => {
   }
   const requestText = $('request').value,
     shift = $('operation').value === 'shiftCivilDay',
-    source =
-      shift || $('operation').value === 'resolve' || !$('source').value ? null : Number($('source').value),
-    next = [...program, { requestText, source, ...(shift ? { civilDay: true } : {}) }];
+    elapsed = $('operation').value.endsWith('Elapsed'),
+    source = elapsed
+      ? elapsedSource()
+        ? Number($('elapsed-from').value)
+        : null
+      : shift || $('operation').value === 'resolve' || !$('source').value
+        ? null
+        : Number($('source').value),
+    next = [
+      ...program,
+      { requestText, source, ...(elapsed ? { elapsed: true } : {}), ...(shift ? { civilDay: true } : {}) },
+    ];
   if (new TextEncoder().encode(JSON.stringify({ steps: next })).length > 262144) {
     $('status').textContent = 'Program exceeds 256 KiB. Start a new chain.';
     return;
@@ -261,6 +338,10 @@ for (const id of [
   'operation',
   'claim',
   'count',
+  'duration',
+  'right',
+  'elapsed-choice',
+  'elapsed-from',
   'conflict',
   'overlap',
   'source',

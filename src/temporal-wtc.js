@@ -239,3 +239,18 @@ export function evaluateWtcStructuredJson(request,context,options={}){return dri
 export function evaluateWtcText(text,context,options={}){return driver(optionsFor(context,options,false),text,true);}
 export async function evaluateWtcAsync(request,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const g=op.run(request);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);response={ok:true,value:utilTypes.isPromise(v)?await v:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
 export async function evaluateWtcTextAsync(text,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const value=readText(text,prepared.lim),g=op.run(value);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);response={ok:true,value:utilTypes.isPromise(v)?await v:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
+
+// Internal Sun-dial primitives shared with elapsed arithmetic. Handle registries stay private.
+export function elapsedEvidence(record, handle, store) {
+ const state=(record.record==='assessment.v1'?assessments:materials).get(handle);
+ return isTrustStore(store)&&state&&store.recognizes(state.producer)&&same(state.record,record)?state.producer:null;
+}
+export function validateElapsedEvidence(record) {
+ if(record.record==='materialization.v1')validateMaterialization(record);
+ validateAssessment(record.assessment??record);
+}
+export function elapsedQueries(settings) {
+ const run=new Invocation(settings);
+ return {query:run.query.bind(run),resolve:run.resolve.bind(run),phase:run.phase.bind(run),
+ stop:run.stop.bind(run),work:run.work,ctx:run.ctx};
+}

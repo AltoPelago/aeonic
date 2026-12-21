@@ -17,14 +17,15 @@ export function fail(reason,stage,location){throw new Failure(reason,stage,locat
 export function check(ok,reason='invalid_operand',stage='input',location='assessment'){if(!ok)fail(reason,stage,location);}
 
 // Validate only the closed vocabulary present in the pinned owning schema.
-export function valid(s,x) {
-  if(s.$ref)return valid(schema.$defs[s.$ref.split('/').at(-1)],x);
+export function validate(s,x,root=schema) {
+  const valid=(s,x)=>validate(s,x,root);
+  if(s.$ref)return valid(root.$defs[s.$ref.split('/').at(-1)],x);
   if(s.not&&valid(s.not,x))return false;
   if(s.oneOf&&s.oneOf.filter(t=>valid(t,x)).length!==1)return false;
   if(s.required&&object(x)&&!s.required.every(k=>Object.hasOwn(x,k)))return false;
   if(Object.hasOwn(s,'const')&&!same(s.const,x))return false;
   if(s.enum&&!s.enum.some(t=>same(t,x)))return false;
-  if(s.type==='object')return object(x)&&(s.required??[]).every(k=>Object.hasOwn(x,k))&&Object.keys(x).every(k=>s.properties?.[k]?valid(s.properties[k],x[k]):s.additionalProperties!==false);
+  if(s.type==='object')return object(x)&&(s.required??[]).every(k=>Object.hasOwn(x,k))&&Object.keys(x).every(k=>Object.hasOwn(s.properties??{},k)?valid(s.properties[k],x[k]):s.additionalProperties!==false);
   if(s.type==='array')return Array.isArray(x)&&(!s.minItems||x.length>=s.minItems)&&x.every(v=>valid(s.items,v))&&(!s.uniqueItems||new Set(x.map(v=>JSON.stringify(v))).size===x.length);
   if(s.type==='string')return typeof x==='string'&&(!s.minLength||[...x].length>=s.minLength)&&(!s.pattern||new RegExp(s.pattern,'u').test(x));
   if(s.type==='null')return x===null;
@@ -32,6 +33,7 @@ export function valid(s,x) {
   if(s.type==='integer')return Number.isSafeInteger(x)&&x>=s.minimum&&x<=s.maximum;
   return true;
 }
+export const valid=(s,x)=>validate(s,x);
 export const matches = (name,x) => valid(schema.$defs[name],x);
 export const definition = name => schema.$defs[name];
 export const bytes = x => Buffer.byteLength(JSON.stringify(x));

@@ -49,7 +49,7 @@ export function createWtcTransitionAuthority(options){
   let previous=z.initial;for(const t of z.transitions){const from=t.at+BigInt(previous)*nanos,to=t.at+BigInt(t.offset)*nanos;previous=t.offset;if(from<=p&&p<to){const a=coordinateText(from),b=coordinateText(to);if(a&&b)return {kind:'gapBounds',status:'ok',start:a,end:b};return {kind:'gapBounds',status:'target_year_out_of_range'};}}
   return {kind:'gapBounds',status:'authority_outside_coverage'};
  }
- const handle=Object.freeze({pin:freeze(clone(pin)),kind:table.kind});authorities.set(handle,{pin:freeze(clone(pin)),query,zones:new Set(zoneNames),aliases:freeze(aliases),execution:'sync',identity:handle,cache});return handle;
+ const handle=Object.freeze({pin:freeze(clone(pin)),kind:table.kind});authorities.set(handle,{pin:freeze(clone(pin)),query,zones:new Set(zoneNames),aliases:freeze(aliases),execution:'sync',identity:handle,wholeSeconds:[...new Set(zones.values())].every(z=>z.transitions.every(t=>t.at%nanos===0n)),cache});return handle;
 }
 
 /** Register a trusted external logical-query adapter after explicit provisioning verification. */
