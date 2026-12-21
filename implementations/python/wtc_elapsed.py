@@ -454,6 +454,8 @@ class Run(w.Invocation):
             mappingAuthority=self.ident,
         )
 
+    admit_reply = staticmethod(admit)
+
     def verify(self, value):
         h = self.options.get("handles", {}).get(self.key)
         store = self.settings["trust"]
@@ -505,7 +507,7 @@ class Run(w.Invocation):
                     self.stop("afterQuery")
                     fail("verifier_failure", "trust", self.key)
                 self.stop("afterQuery")
-                r = admit(
+                r = self.admit_reply(
                     r,
                     self.lim,
                     "trust",
@@ -1371,6 +1373,52 @@ def _spell_instant(pos, form, scale):
 
 
 class _MaterializationRun(Run):
+    @staticmethod
+    def admit_reply(value, limits, stage, location, bad, byte_limit):
+        # Traverse the entire reply before interpreting it. Only the closed
+        # Boolean verdict may reach the compact JSON encoder.
+        try:
+            civil._admit(value, dict(limits, logicalRequestBytes=byte_limit))
+        except civil._Exceeded:
+            fail("resource_limit", stage, location)
+        except (ValueError, TypeError):
+            fail(bad, stage, location)
+        if (
+            type(value) is not dict
+            or list(value) != ["verified"]
+            or type(value["verified"]) is not bool
+        ):
+            fail(bad, stage, location)
+        return dict(verified=value["verified"])
+
+    # The first pass runs after schema validation, before numeric budgets.
+    def ordered(self, name, x):
+        if not self.checking:
+            super().ordered(name, x)
+
+    def guard(self, n):
+        if not self.checking:
+            return super().guard(n)
+        # Coordinate magnitude is bounded by its integer part and the
+        # admitted coefficient length. Avoid converting unbounded integers.
+        self.need(len(n["exponent"].lstrip("-")) <= 10, "invalid_operand")
+        return n
+
+    def amount(self, bundle):
+        if not self.checking:
+            return super().amount(bundle)
+        n = bundle["number"]
+        if n["category"] != "finiteNumber":
+            self.need(
+                (
+                    n["exponent"] == "0"
+                    if n["coefficient"] == "0"
+                    else not n["coefficient"].endswith("0")
+                ),
+                "invalid_operand",
+            )
+        return n
+
     def stop(self, phase, stage=None):
         try:
             w.Invocation.stop(self, phase, stage)
@@ -1385,7 +1433,7 @@ class _MaterializationRun(Run):
             if text:
                 request = civil._decode(request, self.lim["rawInputBytes"])
             civil._admit(request, self.lim)
-            r = deepcopy(request)
+            r = request  # Snapshot only the bounded, schema-validated record below.
         except civil._Exceeded:
             self.need(False)
         except (ValueError, TypeError, RecursionError):
@@ -1422,20 +1470,44 @@ class _MaterializationRun(Run):
         self.stage, self.key = "operand", "instant"
         x = r["input"]["instant"]
         self.need(valid("instantRecord", x), "invalid_operand")
-        # Check consistency before replaying the frozen field guards. The
-        # admitted request bounds all text. No decimal alignment is performed.
+        x = deepcopy(x)
+        bad = "invalid_operand"
+        positions = [
+            x[k]
+            for k in ("original", "previousMapping", "previousTimezone", "current")
+            if x[k]
+        ]
+        for prior, key in (
+            (x["previousMapping"], "mappingAuthority"),
+            (x["previousTimezone"], "timezoneAuthority"),
+        ):
+            if prior:
+                self.need(prior[key] != x["current"][key], bad)
+            else:
+                self.need(all(pos[key] == x["current"][key] for pos in positions), bad)
+        for pos in positions:
+            if not x["lastShift"]:
+                self.need(pos["tai"] == x["original"]["tai"], bad)
+            for other in positions:
+                if (
+                    pos["tai"] == other["tai"]
+                    and pos["mappingAuthority"] == other["mappingAuthority"]
+                ):
+                    self.need(
+                        pos["utc"] == other["utc"] and pos["leap"] == other["leap"], bad
+                    )
+                if (
+                    pos["utc"] == other["utc"]
+                    and pos["leap"] == other["leap"]
+                    and pos["timezoneAuthority"] == other["timezoneAuthority"]
+                ):
+                    self.need(pos["offsetSeconds"] == other["offsetSeconds"], bad)
         lim = self.lim
         size = lim["logicalRequestBytes"]
-        self.lim = dict(
-            lim,
-            assessmentBytes=size,
-            numericCharacters=size,
-            coefficientDigits=size,
-            fractionDigits=size,
-            exponentDigits=size,
-            exponentMagnitude=2147483647,
-        )
-        self.need(self.inspect(x, {}), "invalid_operand")
+        self.lim = dict(lim, assessmentBytes=size, fractionDigits=size)
+        self.checking = True
+        self.need(self.inspect(x, {}), bad)
+        self.checking = False
         self.lim = lim
         self.ordered("instantRecord", x)
         self.stage = "trust"

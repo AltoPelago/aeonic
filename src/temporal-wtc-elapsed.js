@@ -446,12 +446,12 @@ class Run {
         );
         if (this.settings.cache) this.cache.set(key, r);
       }
-      this.vout += bytes(r);
-      this.need(this.vout <= this.lim.verificationResponseBytesTotal);
       this.need(
         object(r) && Object.keys(r).length === 1 && typeof r.verified === 'boolean',
         'invalid_verifier_response',
       );
+      this.vout += bytes(r);
+      this.need(this.vout <= this.lim.verificationResponseBytesTotal);
       this.need(r.verified, 'untrusted_provenance');
     }
   }
@@ -1073,6 +1073,26 @@ function spellInstant(pos, form, scale) {
 }
 
 class MaterializationRun extends Run {
+  // The closed schema has already checked every field. Only check
+  // canonicality in the first pass, without parsing the duration exponent.
+  ordered(name, x) {
+    if (!this.checking) super.ordered(name, x);
+  }
+  guard(n) {
+    if (!this.checking) return super.guard(n);
+    // A valid TAI coordinate has 1 to 12 integer digits. The magnitude
+    // check in inspect runs before the fractional remainder is extracted.
+    return n;
+  }
+  amount(bundle) {
+    if (!this.checking) return super.amount(bundle);
+    const n = bundle.number;
+    return (
+      n.category === 'finiteNumber' ||
+      (n.coefficient === '0' ? n.exponent === '0' : !n.coefficient.endsWith('0'))
+    );
+  }
+
   evaluate(input, text) {
     this.w.stop('entry');
     const r = admitElapsed(input, this.lim, text);
@@ -1107,20 +1127,44 @@ class MaterializationRun extends Run {
     this.key = 'instant';
     const x = r.input.instant;
     this.need(valid('instantRecord', x), 'invalid_operand');
-    // Frozen arithmetic interleaves field checks and budgets. Here consistency
-    // wins first. Inspect the admitted record without expanding its decimals,
-    // then replay only the field guards with this invocation's limits.
+    // All retained positions come from the same history. An authority's
+    // last replacement must have changed that identity.
+    const badRecord = 'invalid_operand';
+    const positions = [x.original, x.previousMapping, x.previousTimezone, x.current].filter(Boolean);
+    for (const [prior, key] of [
+      [x.previousMapping, 'mappingAuthority'],
+      [x.previousTimezone, 'timezoneAuthority'],
+    ]) {
+      if (prior) this.need(!same(prior[key], x.current[key]), badRecord);
+      else
+        this.need(
+          positions.every((pos) => same(pos[key], x.current[key])),
+          badRecord,
+        );
+    }
+    for (const pos of positions) {
+      if (!x.lastShift) this.need(same(pos.tai, x.original.tai), badRecord);
+      for (const other of positions) {
+        if (same(pos.tai, other.tai) && same(pos.mappingAuthority, other.mappingAuthority))
+          this.need(pos.utc === other.utc && pos.leap === other.leap, badRecord);
+        if (
+          pos.utc === other.utc &&
+          pos.leap === other.leap &&
+          same(pos.timezoneAuthority, other.timezoneAuthority)
+        )
+          this.need(pos.offsetSeconds === other.offsetSeconds, badRecord);
+      }
+    }
+    // Check consistency before applying the arithmetic field budgets.
     const limits = this.lim;
     this.lim = {
       ...limits,
       assessmentBytes: limits.logicalRequestBytes,
-      numericCharacters: limits.logicalRequestBytes,
-      coefficientDigits: limits.logicalRequestBytes,
       fractionDigits: limits.logicalRequestBytes,
-      exponentDigits: limits.logicalRequestBytes,
-      exponentMagnitude: 2147483647,
     };
-    this.need(this.inspect(x, {}), 'invalid_operand');
+    this.checking = true;
+    this.need(this.inspect(x, {}), badRecord);
+    this.checking = false;
     this.lim = limits;
     this.ordered('instantRecord', x);
 
@@ -1166,8 +1210,36 @@ class MaterializationRun extends Run {
   }
 }
 
+// Trusted settings are own data properties. Snapshot every accepted key
+// once, including non-enumerable controls and opaque handle bindings.
+function materialSettings(input, keys) {
+  settings(input, keys);
+  return Object.fromEntries(
+    Reflect.ownKeys(input).map((key) => {
+      const field = Object.getOwnPropertyDescriptor(input, key);
+      require(field && Object.hasOwn(field, 'value'));
+      return [key, field.value];
+    }),
+  );
+}
+function materialLimits(base, overrides, capacity) {
+  return limits(
+    base,
+    overrides === undefined ? {} : materialSettings(overrides, Object.keys(base)),
+    capacity,
+  );
+}
+
 export function createElapsedMaterializationContext(options) {
-  settings(options, ['allow', 'profile', 'verify', 'trustStore', 'available', 'capacity', 'resourceLimits']);
+  options = materialSettings(options, [
+    'allow',
+    'profile',
+    'verify',
+    'trustStore',
+    'available',
+    'capacity',
+    'resourceLimits',
+  ]);
   const { profile, verify, trustStore: trust = createWtcTrustStore(), available = true } = options;
   require(
     isTrustStore(trust) &&
@@ -1184,18 +1256,18 @@ export function createElapsedMaterializationContext(options) {
           validPin(pair.timezoneAuthority),
       ),
   );
-  const capacity = limits(MATERIALIZATION_LIMITS, options.capacity);
-  const base = limits(MATERIALIZATION_LIMITS, options.resourceLimits, capacity);
+  const capacity = materialLimits(MATERIALIZATION_LIMITS, options.capacity);
+  const base = materialLimits(MATERIALIZATION_LIMITS, options.resourceLimits, capacity);
   const producer = Object.freeze(Object.create(null));
   trust.grant(producer);
   const ctx = { allow, profile, verify, trust, producer, available };
   function execute(input, o = {}, text = false) {
-    settings(o, ['resourceLimits', 'handles', 'evidence', 'cancelled', 'now', 'deadline']);
-    if (Object.hasOwn(o, 'handles')) settings(o.handles, ['instant']);
+    o = materialSettings(o, ['resourceLimits', 'handles', 'evidence', 'cancelled', 'now', 'deadline']);
+    if (Object.hasOwn(o, 'handles')) o.handles = materialSettings(o.handles, ['instant']);
     for (const k of ['cancelled', 'now']) if (Object.hasOwn(o, k)) require(typeof o[k] === 'function');
     if (Object.hasOwn(o, 'deadline')) require(Number.isFinite(o.deadline));
     if (Object.hasOwn(o, 'evidence')) require(typeof o.evidence === 'string');
-    const run = new MaterializationRun(ctx, limits(base, o.resourceLimits, capacity), {
+    const run = new MaterializationRun(ctx, materialLimits(base, o.resourceLimits, capacity), {
       ...o,
       handles: { ...o.handles },
     });

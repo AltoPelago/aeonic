@@ -138,3 +138,46 @@ test('inconsistent coordinates precede numerical budgets', () => {
     'invalid_operand',
   );
 });
+
+test('non-enumerable trusted settings cannot disappear before verification', () => {
+  const hidden = (name, value) => Object.defineProperty({}, name, { value });
+  let calls = 0;
+  const context = create({
+    ...base,
+    verify: () => {
+      calls++;
+      return { verified: true };
+    },
+  });
+  const format = (o) => context.materializeElapsed(x, local, o).result;
+  assert.equal(format(hidden('handles', hidden('instant', handle))).outcome, 'value');
+  assert.equal(format({ handles: hidden('instant', {}) }).reason, 'untrusted_provenance');
+  assert.equal(format({ resourceLimits: hidden('verificationWork', 0) }).reason, 'resource_limit');
+  assert.equal(format(hidden('cancelled', () => true)).reason, 'cancelled');
+  assert.equal(calls, 0);
+});
+
+test('contradictory history and impossible decimal positions fail before verification', () => {
+  const format = create({ ...base, verify: () => ({ verified: true }) }).materializeElapsed;
+  for (const bad of [
+    { ...x, utcMappingReassessment: true, previousMapping: x.original },
+    { ...x, timezoneReassessment: true, previousTimezone: x.original },
+    { ...x, current: { ...x.original, leap: 'inserted' }, lastShift: null },
+    { ...x, current: { ...x.current, tai: { ...x.current.tai, exponent: '-65537' } } },
+    { ...x, current: { ...x.current, local: '2024-01-01T00:00:00' }, lastShift: amount('1e2147483648') },
+  ]) {
+    const out = format(bad, utc);
+    assert.equal(out.result.reason, 'invalid_operand');
+    assert.equal(out.result.work.verification, '0');
+  }
+  assert.equal(format({ ...x, lastShift: amount('1e2147483648') }, utc).result.reason, 'resource_limit');
+});
+test('deep invalid replies are rejected before host encoding', () => {
+  let reply = [];
+  for (let i = 0; i < 7800; i++) reply = [reply];
+  const limits = { depth: 8192 };
+  const c = create({ ...base, capacity: limits, resourceLimits: limits, verify: () => reply });
+  const out = c.materializeElapsed(x, utc);
+  assert.equal(out.result.reason, 'invalid_verifier_response');
+  assert.equal(out.result.work.verification, '1');
+});

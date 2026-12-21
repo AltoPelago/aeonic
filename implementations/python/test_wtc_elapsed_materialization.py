@@ -149,3 +149,55 @@ class MaterializationTests(unittest.TestCase):
                 ).result["reason"],
                 reason,
             )
+
+    def test_precedence(self):
+        x = self.x
+        f = create(
+            **self.base, verify=lambda _: dict(verified=True)
+        ).materialize_elapsed
+        for bad in [
+            dict(x, utcMappingReassessment=True, previousMapping=x["original"]),
+            dict(x, timezoneReassessment=True, previousTimezone=x["original"]),
+            dict(x, lastShift=None, current=dict(x["original"], leap="inserted")),
+            dict(
+                x,
+                current=dict(
+                    x["current"], tai=dict(x["current"]["tai"], exponent="-65537")
+                ),
+            ),
+            dict(
+                x,
+                lastShift=amount("1e2147483648"),
+                current=dict(x["current"], local="2024-01-01T00:00:00"),
+            ),
+        ]:
+            out = f(bad, policy=self.local)
+            self.assertEqual(out.result["reason"], "invalid_operand")
+            self.assertEqual(out.result["work"]["verification"], "0")
+        self.assertEqual(
+            f(dict(x, lastShift=amount("1e2147483648")), policy=self.local).result[
+                "reason"
+            ],
+            "resource_limit",
+        )
+
+    def test_raised_depth(self):
+        reply = []
+        for _ in range(2048):
+            reply = [reply]
+        limits = dict(depth=4096)
+        ctx = create(
+            **self.base, capacity=limits, resource_limits=limits, verify=lambda _: reply
+        )
+        raw = (
+            '{"binding":"other","operation":"x","input":{},"policy":'
+            + "[" * 2048
+            + "]" * 2048
+            + "}"
+        )
+        self.assertEqual(
+            ctx.evaluate(raw, text=True).result["reason"], "unsupported_binding"
+        )
+        out = ctx.materialize_elapsed(self.x, policy=self.local)
+        self.assertEqual(out.result["reason"], "invalid_verifier_response")
+        self.assertEqual(out.result["work"]["verification"], "1")
