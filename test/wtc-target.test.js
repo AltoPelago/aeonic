@@ -15,7 +15,15 @@ test('historical WTC working record and reports retain their original bytes',()=
   assert.equal(hash('conformance/wtc-working.json'),'869951bd45ead1dcd266c72211ff9fa517ad48c59cf9cb66b250dbfaf9d0170e');
   assert.equal(record.status,'mutable-working'); assert.equal(record.stable_conformance_claim,false);
   for(const [file,sha] of Object.entries(record.report_sha256)) assert.equal(hash('conformance/'+file),sha,file);
-  for(const file of ['src/temporal-wtc.js','src/wtc-data.js','src/wtc-authority.js','implementations/python/wtc_binding.py','implementations/python/wtc_data.py','implementations/python/wtc_authority.py','scripts/wtc-cts-adapter.mjs','scripts/wtc-cts-adapter.py']) assert.equal(hash(file),record.implementation_files_sha256[file],file);
+  // The archived record above binds pre-elapsed source digests. Shared modules
+  // have since been requalified against both targets. Check current bytes
+  // independently and continue enforcing historical identity for unchanged files.
+  const current=read('conformance/wtc-claims.json').implementation_files_sha256;
+  for(const file of ['src/temporal-wtc.js','src/wtc-data.js','src/wtc-authority.js','implementations/python/wtc_data.py','implementations/python/wtc_authority.py']){
+    assert.notEqual(current[file],record.implementation_files_sha256[file],file);
+    assert.equal(hash(file),current[file],file);
+  }
+  for(const file of ['implementations/python/wtc_binding.py','scripts/wtc-cts-adapter.mjs','scripts/wtc-cts-adapter.py']) assert.equal(hash(file),record.implementation_files_sha256[file],file);
 });
 
 test('frozen WTC schema, resource defaults and demo match current source-bound qualification',()=>{
@@ -53,7 +61,7 @@ test('WTC CI and package scripts pin the owning inputs and run frozen plus expli
   for(const name of ['cts:wtc','cts:wtc:python']){assert.ok(!pkg.scripts[name].includes('--next'));assert.equal(pkg.scripts[name+':next'],pkg.scripts[name]+' --next');}
 });
 
-test('WTC qualification binds unchanged reviewed native engines and genuine complete partitions separately from raw reports',()=>{
+test('WTC qualification binds current reviewed native engines and genuine complete partitions separately from raw reports',()=>{
   const record=read('conformance/wtc-claims.json');assert.equal(record.target,'aeonic-temporal-wtc-cts-v1-snapshot-0.1');
   assert.equal(record.specification_snapshot_id,'aeonic-temporal-wtc-specs-v1-snapshot-0.1');assert.equal(record.target_status,'immutable-local');assert.equal(record.stable_conformance_claim,true);
   assert.deepEqual(record.capabilities,['Aeonic.Operations.Temporal.WTC.Resolution','Aeonic.Operations.Temporal.WTC.GapMaterialization','Aeonic.Operations.Temporal.WTC.Export']);
