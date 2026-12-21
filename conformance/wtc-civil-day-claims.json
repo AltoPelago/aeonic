@@ -135,10 +135,10 @@
     "test/wtc-civil-day-target.test.js": "170c2bd0908b0c0508275c68e5f812e65ccb50069c610dfe2cb9db02814141af",
     "test/wtc-civil-day.test.js": "7e1421d9c74f7accae686201b9ca007df5cfdb672b7800ff8223ac32e9dd7fe4",
     "implementations/python/test_wtc_civil_day.py": "e2f42c20ee8ec5c6d6eb495f151a4c4a70beffc9d3138e785da0d809b9652d39",
-    "package.json": "876ca24fb6af9ea16b49560024933a50667e9c392885e4f8019f14c6174b6e72",
+    "package.json": "33831e19fab54036e15a81b6b2eff0517f85a6b3dfa9af52323d7c291be34133",
     ".github/workflows/temporal-wtc.yml": "b2ee70e1e9d706866bb51b0b49f15b66d732704396682a82ed62314ca6f1f7ac",
-    ".gitattributes": "22040e9e810b19b29114eb8e1dffd6e2d67691d0dab3599be7ece3123489c431",
-    "tools/playground/wtc.html": "0e1a0681902687d501de2cca646467847004c5950d3c8dcda0872f5f7b41a2fc"
+    ".gitattributes": "4281379e33dd51a3290f9cce5cac42aea72b2892248f320f6f8901a2fd27852d",
+    "tools/playground/wtc.html": "556ef5cab13a50b645b4f68fb275724160158eb714bc914ae6942342433476e7"
   },
   "implementations": {
     "node20": {
