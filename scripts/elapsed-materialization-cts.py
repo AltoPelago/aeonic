@@ -1,4 +1,4 @@
-"""Trusted synthetic controls for mutable materialization programs only."""
+"""Trusted synthetic controls for frozen and working materialization programs."""
 
 import json, runpy, sys
 from pathlib import Path

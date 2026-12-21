@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aeonic-operations:temporal:wtc-elapsed-materialization:contract:v1:working-next-0.1",
+  "$id": "urn:aeonic-operations:temporal:wtc-elapsed-materialization:contract:v1:snapshot-0.1",
   "$ref": "#/$defs/request",
   "$defs": {
     "instantRecord": {

@@ -65,7 +65,7 @@ scripts/run-wtc-elapsed-cts.py text eol=lf
 .github/workflows/elapsed.yml text eol=lf
 docs/wtc-elapsed.md text eol=lf
 
-# Working elapsed materialization inputs
+# Elapsed materialization snapshot 0.1 qualification inputs
 implementations/python/test_wtc_elapsed_materialization.py text eol=lf
 scripts/elapsed-materialization-cts.* text eol=lf
 scripts/run-wtc-elapsed-materialization-cts.py text eol=lf

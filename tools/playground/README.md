@@ -204,3 +204,11 @@ Select **A 23-hour calendar day** and **Compare both**. The two noons are
 inserted second** to chain a derived instant. Elapsed 0.1 identifies the
 adopted [binding](../../docs/wtc-elapsed.md). The leap events in the demo
 are fictional.
+
+## Exact elapsed materialization
+
+After **Into an inserted second**, choose **Materialize this instant** to
+try [snapshot 0.1](../../docs/wtc-elapsed-materialization.md). Select the
+local or UTC form and an exact fractional scale. Use **Shift this instant**
+to continue from the preserved record and handle. The literal alone loses
+the authority history.
