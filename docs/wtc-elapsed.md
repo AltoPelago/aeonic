@@ -1,11 +1,9 @@
 # Named-zone elapsed arithmetic
 
-Use the working `aeon.wtc.elapsed.v1` profile for continuous SI seconds. The
-single ElapsedArithmetic capability includes shift and left-minus-right
-difference. The [owning contract](https://github.com/aeonite-org/aeonite-specs/blob/f01b7acf24e444a8cc1392dcd486bf7dd3c4ab3c/sources/aes/v1/aeonic-temporal-wtc-elapsed-v1.aeon)
-and [CTS](https://github.com/aeonite-org/aeonite-cts/tree/1c48306c727af7beaf2be1c95049e4ca84f7f20a/cts/aeonic-temporal-wtc-elapsed/v1)
-are mutable. No stable claim. The three wtc-elapsed JSON files in resources/wtc
-are verbatim copies from that Specs revision.
+Use the explicit `aeon.wtc.elapsed.v1` profile for continuous SI seconds.
+The ElapsedArithmetic capability requires shift and left-minus-right
+difference. Both providers adopt the unpublished [0.1 contract](https://github.com/aeonite-org/aeonite-specs/blob/f3070620496194fe5630502acf6b6752984d59b5/resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-v1.aeon)
+and [frozen CTS](https://github.com/aeonite-org/aeonite-cts/blob/4c102f2b4124347415dff0149f8ecfa7ae91f23f/cts/aeonic-temporal-wtc-elapsed/v1/aeonic-temporal-wtc-elapsed-cts.v1.snapshot-0.1.json).
 
 Run `npm run playground`, open WTC and select **A 23-hour calendar day**.
 Subtracting the two noons gives 828 × 10² SI seconds. Try **Into an inserted
@@ -95,3 +93,26 @@ if shift.handle:
 
 See [.github/workflows/elapsed.yml](../.github/workflows/elapsed.yml) for
 the pinned commands. The adapters use only trusted synthetic test controls.
+
+## Reproduce the qualification
+
+Use the linked Specs and CTS revisions with Node 20 or 24 and Python 3.9
+or 3.14. Install the controller dependencies in the active Python environment.
+From Aeonic, adjust the paths for your checkouts.
+
+```sh
+export AEONIC_CTS_ROOT=../aeonite-cts
+export AEONIC_SPECS_ROOT=../aeonite-specs
+python3 -m pip install -r "$AEONIC_CTS_ROOT/runners/requirements-aeonic-operations.txt"
+npm run cts:wtc:elapsed
+npm run cts:wtc:elapsed:python
+npm run cts:wtc:elapsed:next
+npm run cts:wtc:elapsed:python:next
+```
+
+The first pair runs frozen 0.1 and the second runs working 0.2. The
+[qualification record](../conformance/wtc-elapsed-claims.json) binds reviewed
+sources, native controls and controlled frozen executions. Each report covers
+177 programs and 183 observations. A protocol pass alone cannot verify provider
+identity. The working reports are separate and grant no stable claim.
+The synthetic cases exercise authority handling without certifying live data.

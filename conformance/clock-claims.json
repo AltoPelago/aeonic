@@ -92,7 +92,7 @@
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
     "tools/playground/index.html": "488968a3291c39bc9f1d54c5af9f65afbc799595d5ef63b6d7a901772ceb2d8b",
-    "package.json": "9e50e3fd6e533abeea87fae1a429c99fcdc02ddb5100954af62e43bfbff9dfe2"
+    "package.json": "876ca24fb6af9ea16b49560024933a50667e9c392885e4f8019f14c6174b6e72"
   },
   "verification_limits": [
     "Frozen combined reports pass180 operation cases,2 actual-result chains and1 law group:378 SUT executions/420 assertions. Failed, artifact-only or mutable results cannot establish this claim.",

@@ -75,7 +75,11 @@
     "cts:wtc:civil-day": "python3 scripts/run-wtc-civil-day-cts.py --provider javascript",
     "cts:wtc:civil-day:next": "python3 scripts/run-wtc-civil-day-cts.py --provider javascript --next",
     "cts:wtc:civil-day:python": "python3 scripts/run-wtc-civil-day-cts.py --provider python",
-    "cts:wtc:civil-day:python:next": "python3 scripts/run-wtc-civil-day-cts.py --provider python --next"
+    "cts:wtc:civil-day:python:next": "python3 scripts/run-wtc-civil-day-cts.py --provider python --next",
+    "cts:wtc:elapsed": "python3 scripts/run-wtc-elapsed-cts.py --provider javascript",
+    "cts:wtc:elapsed:next": "python3 scripts/run-wtc-elapsed-cts.py --provider javascript --next",
+    "cts:wtc:elapsed:python": "python3 scripts/run-wtc-elapsed-cts.py --provider python",
+    "cts:wtc:elapsed:python:next": "python3 scripts/run-wtc-elapsed-cts.py --provider python --next"
   },
   "aeonic": {
     "cts_snapshot_id": "aeonic-operations-cts-v1-snapshot-0.1",

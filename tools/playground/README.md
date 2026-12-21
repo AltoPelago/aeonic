@@ -189,10 +189,18 @@ The playground's transport, preview and worker limits are separate from API limi
 
 ## WTC civil days
 
-Open **WTC shifts and resolution** and choose **Shift into a gap**.
+Open **WTC civil days, elapsed time and resolution** and choose **Shift into a gap**.
 Run with **Compare both**. The snapshot 0.1 shift changes the date without
 loading a timezone authority. **Shift again** or **Assess derived claim**
 copies the exact result into the next request. Run the assessment to see
 zero candidates under the synthetic Test/Shift rules. Use **Shift into an
 overlap** to see multiple candidates. Editing the JSON keeps the selected
 binding. Use the operation selector to switch between shifts and Sun-dial.
+
+## WTC elapsed arithmetic
+
+Select **A 23-hour calendar day** and **Compare both**. The two noons are
+82,800 SI seconds apart under the synthetic transition. Choose **Into an
+inserted second** to chain a derived instant. Elapsed 0.1 identifies the
+adopted [binding](../../docs/wtc-elapsed.md). The leap events in the demo
+are fictional.
