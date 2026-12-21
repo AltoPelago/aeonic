@@ -18,10 +18,10 @@
       <section class="intro">
         <div>
           <p class="eyebrow">SUN-DIAL · EXPLICIT AUTHORITY</p>
-          <h1>Shift a day. Assess the reading.</h1>
+          <h1>Calendar days and elapsed seconds</h1>
           <p>
             Move a wall clock by calendar days without a timezone lookup. Assess the resulting claim
-            separately, then choose how to handle gaps or export values.
+            separately, or measure SI seconds using a pinned synthetic timeline.
           </p>
         </div>
         <div class="runtime-picker">
@@ -43,7 +43,11 @@
           <h2>Starting points</h2>
           <label for="example">Claim example</label
           ><select id="example">
-            <option value="normal">Ordinary local time</option>
+            <option value="elapsedDST">Elapsed hour across a spring gap</option>
+            <option value="elapsedDifference">A 23-hour calendar day</option>
+            <option value="elapsedLeap">Into an inserted second</option>
+            <option value="elapsedDeleted">Across a deleted second</option>
+            <option value="normal" selected>Ordinary local time</option>
             <option value="shiftGap">Shift into a gap</option>
             <option value="shiftOverlap">Shift into an overlap</option>
             <option value="shiftLeap">Leap day with unknown offset</option>
@@ -72,12 +76,37 @@
           <form id="operation-form">
             <label for="operation"
               >Operation<select id="operation">
+                <option value="shiftElapsed">Shift by SI seconds</option>
+                <option value="differenceElapsed">Elapsed difference · left − right</option>
                 <option value="shiftCivilDay">Shift civil days · 0.1</option>
                 <option value="resolve">Assess claim</option>
                 <option value="materializeGap">Materialize confirmed gap</option>
                 <option value="export">Export assessment/value</option>
               </select></label
             >
+            <div id="elapsed-fields" hidden>
+              <p>
+                Synthetic UTC mapping for 2024 only. June 30 gains a second and November 30 loses one. These
+                events are fictional.
+              </p>
+              <label
+                >First operand<select id="elapsed-from">
+                  <option value="">Enter a claim</option>
+                </select></label
+              >
+              <label id="duration-field"
+                >SI seconds<input id="duration" spellcheck="false" value="3600"
+              /></label>
+              <label id="right-field">Right claim<input id="right" spellcheck="false" /></label>
+              <label
+                >Overlap choice for local claims<select id="elapsed-choice">
+                  <option>preserve</option>
+                  <option>earlier</option>
+                  <option>later</option>
+                  <option>reject</option>
+                </select></label
+              >
+            </div>
             <div id="claim-fields">
               <label for="claim"
                 >WTC claim<input

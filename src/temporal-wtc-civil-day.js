@@ -383,3 +383,11 @@ export function createCivilDayContext(options = {}) {
   });
 }
 export const { shiftCivilDay, shiftCivilDayText } = createCivilDayContext();
+
+export function admitElapsed(input, limits, raw) {
+  try {
+    return admit(raw ? decode(input, limits.rawInputBytes) : input, limits, raw);
+  } catch (error) {
+    return error === exceeded ? undefined : invalid;
+  }
+}

@@ -117,7 +117,7 @@
   "implementation_files_sha256": {
     "implementations/python/temporal_wtc.py": "aa5db0580a98d6f756b8c6aeec7b2b8d2d75be06c05682d1d35c1e983d0228b9",
     "implementations/python/wtc_civil_day.py": "ff014ac627b07cbdbacf39e9bbd8b85f059961cccc0d9b1b32a55340a6ca60e4",
-    "implementations/python/wtc_data.py": "fe9a94c79a4b61485a5a5612e1ce9f24a15479282a6c114afbc0cb5721fb0440",
+    "implementations/python/wtc_data.py": "df2e18e0c4b4a3acbe6ab889e71f2b773246d84de9e50210dd7a2c4a72c6e8d3",
     "resources/wtc/wtc-contract.schema.json": "db89bcbf805385bc847e486692ee39f86e92640a67783861c97f463caf6141ea",
     "resources/wtc/wtc-resource-defaults.json": "bbf959aefca9d18d39b8e2979412efa9be208147e005f3e4440ae38e1fdab964",
     "scripts/civil-day-cts.mjs": "3aba971051ee32bf499660cc5fd9a4f6579754231c55a77e2b3db974e7eb0186",
@@ -126,8 +126,8 @@
     "scripts/civil-day-resolver.py": "a4344d54e2989d0fed6f05f549bad0832368c238adc7b6d001a5cb1d819a3305",
     "scripts/run-wtc-zone-resolution-cts.py": "6da20b6258d66b90d330babf7be4e7cd64eff04043246a67059cff5a4eaf2fdc",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
-    "src/temporal-wtc-civil-day.js": "967cf8f3f7ba518558ef0f7a8d371ae4a5d9ec96a97b4bb4719e442a5a629131",
-    "src/wtc-data.js": "f9858ad4ad210167c118c43649127c87285cf59a13ce94e0cedf36bd1d89d9a2",
+    "src/temporal-wtc-civil-day.js": "7747650a1779f8aea3dcebbc8bdc3a358c0bcb1c21b2f6f225c140335bf8e6cd",
+    "src/wtc-data.js": "bf8c89338ec41ffd8058307b4ac2097b614b28d39549b6f722d1941066044a03",
     "src/wtc-schema.js": "f70282a04eeceb3272f0da62da60a35dcba58a92075e41c5a476a5ba80fdb6e8",
     "resources/wtc/wtc-civil-day-contract.schema.json": "24003b1502c878aa9b80166d2fa80dceda432eb755d5e1730f4064c320731d3d",
     "resources/wtc/wtc-civil-day-resource-defaults.json": "8a50804ed7f742a2930387349f25d81ad16433e6f104fcbeac8ce92dea2d6183",
@@ -135,10 +135,10 @@
     "test/wtc-civil-day-target.test.js": "170c2bd0908b0c0508275c68e5f812e65ccb50069c610dfe2cb9db02814141af",
     "test/wtc-civil-day.test.js": "7e1421d9c74f7accae686201b9ca007df5cfdb672b7800ff8223ac32e9dd7fe4",
     "implementations/python/test_wtc_civil_day.py": "e2f42c20ee8ec5c6d6eb495f151a4c4a70beffc9d3138e785da0d809b9652d39",
-    "package.json": "d40c3b692788b9caf3bd0082264cf6df4629c0cfc0eb4edf4e22fb2ae5fd5e5d",
+    "package.json": "9e50e3fd6e533abeea87fae1a429c99fcdc02ddb5100954af62e43bfbff9dfe2",
     ".github/workflows/temporal-wtc.yml": "b2ee70e1e9d706866bb51b0b49f15b66d732704396682a82ed62314ca6f1f7ac",
-    ".gitattributes": "68550b717a99dfef68bbaf6601183dd598c11ea393a3384d7753a65f68b545e7",
-    "tools/playground/wtc.html": "f35a769b82c23cb653b08d1ef7f488460ba7277f8a6838a19b0e2e55efa9fd9d"
+    ".gitattributes": "22b5ddbfd5385922839ae0384be9472afb1cb58c811eff4e4b13efa8161c7a7d",
+    "tools/playground/wtc.html": "588e2f2781154d4a66adde99f1b42904b88186c1fba6129c72ed97a7ee0007f0"
   },
   "implementations": {
     "node20": {

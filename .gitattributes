@@ -51,3 +51,7 @@ scripts/run-wtc-civil-day-cts.py text eol=lf
 test/wtc-civil-day-target.test.js text eol=lf
 test/wtc-civil-day.test.js text eol=lf
 implementations/python/test_wtc_civil_day.py text eol=lf
+
+# Mutable elapsed contract and synthetic mapping are checked byte-for-byte.
+resources/wtc/wtc-elapsed*.json text eol=lf
+resources/wtc/demo-elapsed.json text eol=lf

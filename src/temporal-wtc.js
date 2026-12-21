@@ -116,7 +116,7 @@ class Invocation {
   else {this.work.providerCallbacks++;const observation=yield {callback:this.ctx.authority.query,request:freeze(clone(req))};this.stop('afterQuery');if(!observation.ok)fail('callback_failure','query','authorityResponse');response=observation.value;}
   this.stop('afterQuery');response=admit(response,this.lim,'query','authorityResponse','malformed_adapter_output',this.lim.authorityResponseBytes);
   const size=bytes(response);this.totalResponse+=size;this.resource(this.totalResponse<=this.lim.authorityResponseBytesTotal,'query','authorityResponse');
-  if(object(response.mapping)&&Array.isArray(response.mapping.candidates)&&typeof response.mapping.omittedOutOfRange==='string'&&/^(0|[1-9][0-9]*)$/.test(response.mapping.omittedOutOfRange)){const count=BigInt(response.mapping.candidates.length)+BigInt(response.mapping.omittedOutOfRange);this.totalCandidates+=count;this.resource(count<=BigInt(this.lim.candidatesPerQuery)&&this.totalCandidates<=BigInt(this.lim.candidatesTotal),'query','authorityResponse');}
+  if(object(response)&&object(response.mapping)&&Array.isArray(response.mapping.candidates)&&typeof response.mapping.omittedOutOfRange==='string'&&/^(0|[1-9][0-9]*)$/.test(response.mapping.omittedOutOfRange)){const count=BigInt(response.mapping.candidates.length)+BigInt(response.mapping.omittedOutOfRange);this.totalCandidates+=count;this.resource(count<=BigInt(this.lim.candidatesPerQuery)&&this.totalCandidates<=BigInt(this.lim.candidatesTotal),'query','authorityResponse');}
   check(matches('providerResponse',response)&&response.kind===kind,'malformed_adapter_output','query','authorityResponse');
   if(response.status==='ok')this.validateResponse(response,c,position);
   if(this.ctx.cache&&!this.ctx.cache.has(key))this.ctx.cache.set(key,freeze(clone(response)));
@@ -239,3 +239,18 @@ export function evaluateWtcStructuredJson(request,context,options={}){return dri
 export function evaluateWtcText(text,context,options={}){return driver(optionsFor(context,options,false),text,true);}
 export async function evaluateWtcAsync(request,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const g=op.run(request);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);response={ok:true,value:utilTypes.isPromise(v)?await v:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
 export async function evaluateWtcTextAsync(text,context,options={}){const prepared=optionsFor(context,options,true),op=new Invocation(prepared);try{const value=readText(text,prepared.lim),g=op.run(value);let step=g.next();while(!step.done){let response;try{const v=step.value.callback(step.value.request);response={ok:true,value:utilTypes.isPromise(v)?await v:v};}catch{response={ok:false};}step=g.next(response);}return step.value;}catch(e){return op.failure(e);}}
+
+// Internal Sun-dial primitives shared with elapsed arithmetic. Handle registries stay private.
+export function elapsedEvidence(record, handle, store) {
+ const state=(record.record==='assessment.v1'?assessments:materials).get(handle);
+ return isTrustStore(store)&&state&&store.recognizes(state.producer)&&same(state.record,record)?state.producer:null;
+}
+export function validateElapsedEvidence(record) {
+ if(record.record==='materialization.v1')validateMaterialization(record);
+ validateAssessment(record.assessment??record);
+}
+export function elapsedQueries(settings) {
+ const run=new Invocation(settings);
+ return {query:run.query.bind(run),resolve:run.resolve.bind(run),phase:run.phase.bind(run),
+ stop:run.stop.bind(run),work:run.work,ctx:run.ctx};
+}

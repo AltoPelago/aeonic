@@ -1,0 +1,23 @@
+{
+  "payload": {
+    "profile": "aeon.utc-tai.v1",
+    "version": "1",
+    "authority": "demo:synthetic",
+    "release": "1",
+    "epoch": "1970-01-01T00:00:00 TAI",
+    "coverageStart": "2024-01-01T00:00:00Z",
+    "coverageEndExclusive": "2025-01-01T00:00:00Z",
+    "initialTaiMinusUtc": 37,
+    "adjustments": [
+      {
+        "effectiveDate": "2024-07-01",
+        "adjustment": 1
+      },
+      {
+        "effectiveDate": "2024-12-01",
+        "adjustment": -1
+      }
+    ]
+  },
+  "sha256": "51531c0dffb541c6980109a418fc0203c52daf38d010464e0eca5d3d6ce6bf6d"
+}

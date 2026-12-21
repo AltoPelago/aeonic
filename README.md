@@ -76,6 +76,8 @@ for example requests and Python support.
 
 [Named-zone civil-day shifts](docs/wtc-civil-day.md) are available in JavaScript and Python under [civil-day snapshot 0.1](conformance/wtc-civil-day-claims.json). Try **Shift into a gap** on the WTC playground, then assess the returned wall reading.
 
+[Elapsed arithmetic](docs/wtc-elapsed.md) is available in JavaScript and Python under a mutable profile. Try **A 23-hour calendar day** on the WTC playground.
+
 **Earlier experiments, Python only.** [WTC named-zone resolution and civil-day shifts](docs/temporal-wtc-zone-resolution.md)
 explore how local times behave around zone transitions. These experiments
 are separate from the ten frozen profiles above.

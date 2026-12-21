@@ -99,7 +99,7 @@ def create_wtc_transition_authority(*,artifact,expected_digest,max_artifact_byte
     lo,hi=coordinate_text(a),coordinate_text(b)
     return dict(kind=kind,status='ok',start=lo,end=hi) if lo and hi else dict(kind=kind,status='target_year_out_of_range')
   return dict(kind=kind,status='authority_outside_coverage')
- handle=Token();_AUTHORITIES[handle]=dict(pin=pin,query=query,zones=set(zones),aliases=aliases,execution='sync',identity=('transition-table',deepcopy(pin)));return handle
+ handle=Token();_AUTHORITIES[handle]=dict(pin=pin,query=query,zones=set(zones),aliases=aliases,execution='sync',whole_seconds=all(at%NS==0 for _,rows in {id(z):z for z in zones.values()}.values() for at,_ in rows),identity=('transition-table',deepcopy(pin)));return handle
 
 def register_wtc_authority(*,pin,query,verify,zones,identity,aliases=None,execution='sync'):
  aliases={} if aliases is None else aliases
