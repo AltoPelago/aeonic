@@ -296,7 +296,30 @@ class Run(w.Invocation):
         )
         return n
 
-    def amount(self, b):
+    def amount(self, bundle):
+        # Required numeric fields are checked before wrapper history and extras.
+        n = bundle.get("number") if type(bundle) is dict else None
+        self.need(type(n) is dict, "invalid_operand")
+        finite = n.get("category") == "finiteNumber"
+        keys = (
+            {"category", "value"} if finite else {"category", "coefficient", "exponent"}
+        )
+        if n.get("category") == "exactRational":
+            keys.add("denominator")
+        number = {k: n[k] for k in keys if k in n}
+        result = self.required_amount(dict(number=number, history=NONE))
+        self.need(
+            set(n) == keys
+            and set(bundle) <= {"number", "history"}
+            and (
+                (finite and "history" not in bundle)
+                or valid("numericHistory", bundle.get("history"))
+            ),
+            "invalid_operand",
+        )
+        return result
+
+    def required_amount(self, b):
         n = b.get("number") if type(b) is dict else None
         bad = "invalid_operand"
         self.need(type(n) is dict, bad)
@@ -503,16 +526,24 @@ class Run(w.Invocation):
             )
             self.need(r["verified"], "untrusted_provenance")
 
-    def inspect(self, x, p):
+    def inspect(self, raw, p):
         bad = "invalid_operand"
-        if type(x) is dict and "datatype" in x:
-            self.need(
-                valid("claim", dict(datatype=x["datatype"], text=x.get("text"))), bad
+        self.need(type(raw) is dict, bad)
+        record = raw.get("record")
+        name = (
+            "instantRecord"
+            if record == "elapsedInstant.v1"
+            else (
+                "assessment"
+                if record == "assessment.v1"
+                else "materialization" if record == "materialization.v1" else "claim"
             )
-            text = x["text"]
-            source = parse_claim(text if "&" in text else text + "&Etc/UTC")
-            self.need(source is not None, bad)
-            self.need(len(source["fraction"]) <= self.lim["fractionDigits"])
+        )
+        fields = _SCHEMA["$defs"][name]["properties"]
+        x = {k: v for k, v in raw.items() if k in fields}
+        assessment = x.get("assessment", x if name == "assessment" else None)
+        if type(assessment) is dict and assessment.get("record") == "assessment.v1":
+            self.need(logical_bytes(assessment) <= self.lim["assessmentBytes"])
         self.need(valid("temporal", x), bad)
         kind = x.get("record")
         a = x.get("assessment", x)
@@ -588,7 +619,49 @@ class Run(w.Invocation):
                         == t,
                         bad,
                     )
-            self.need(x["original"]["timezoneAuthority"] == a["authority"], bad)
+            original = x["original"]
+            self.need(
+                original["leap"] == "ordinary"
+                and original["timezoneAuthority"] == a["authority"],
+                bad,
+            )
+            instant = (
+                original["utc"][:-1]
+                + ("" if original["fraction"] == "0" else "." + original["fraction"])
+                + "Z"
+            )
+            if not adjusted:
+                intrinsic = (
+                    a["offsetAgreement"] == "nonmatching"
+                    and x["resolution"]["conflictAuthority"] == "temporal"
+                )
+                if a["selected"] or intrinsic:
+                    self.need(
+                        instant
+                        == (
+                            a["selected"]["instant"]
+                            if a["selected"]
+                            else a["intrinsicInstant"]
+                        ),
+                        bad,
+                    )
+                    if a["projection"]:
+                        self.need(
+                            a["projection"]["offsetSeconds"]
+                            == original["offsetSeconds"],
+                            bad,
+                        )
+                    if a["selected"] and a["selected"]["origin"] == "zoneCandidate":
+                        self.need(
+                            a["selected"]["offsetSeconds"] == original["offsetSeconds"],
+                            bad,
+                        )
+                else:
+                    self.need(
+                        dict(instant=instant, offsetSeconds=original["offsetSeconds"])
+                        in (a["zoneMapping"] or {}).get("candidates", []),
+                        bad,
+                    )
             if not x["timezoneReassessment"]:
                 self.need(
                     x["original"]["timezoneAuthority"]
@@ -613,6 +686,7 @@ class Run(w.Invocation):
                     and history(x, x["lastShift"]) == x["history"],
                     bad,
                 )
+        self.need(len(x) == len(raw), bad)
         if p and (
             kind == "elapsedInstant.v1"
             or c["anchor"] == "Z"

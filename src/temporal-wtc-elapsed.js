@@ -229,7 +229,30 @@ class Run {
     );
     return n;
   }
-  amount(b) {
+  // Charge the required numeric fields before checking history or extra keys.
+  amount(bundle) {
+    const n = bundle?.number;
+    this.need(object(n), 'invalid_operand');
+    const finite = n.category === 'finiteNumber',
+      rational = n.category === 'exactRational';
+    const number = finite
+      ? { category: n.category, value: n.value }
+      : {
+          category: n.category,
+          coefficient: n.coefficient,
+          exponent: n.exponent,
+          ...(rational ? { denominator: n.denominator } : {}),
+        };
+    const result = this.requiredAmount({ number, history: 'none-declared' });
+    this.need(
+      Object.keys(n).length === Object.keys(number).length &&
+        Object.keys(bundle).every((k) => k === 'number' || k === 'history') &&
+        ((finite && !Object.hasOwn(bundle, 'history')) || valid('numericHistory', bundle.history)),
+      'invalid_operand',
+    );
+    return result;
+  }
+  requiredAmount(b) {
     const n = b?.number,
       bad = 'invalid_operand',
       l = this.lim;
@@ -411,15 +434,22 @@ class Run {
     }
   }
 
-  inspect(x, p) {
+  inspect(raw, p) {
     const bad = 'invalid_operand';
-    if (object(x) && Object.hasOwn(x, 'datatype')) {
-      const required = { datatype: x.datatype, text: x.text };
-      this.need(valid('claim', required), bad);
-      const source = parseClaim(x.text.includes('&') ? x.text : x.text + '&Etc/UTC');
-      this.need(source, bad);
-      this.need(source.fraction.length <= this.lim.fractionDigits);
-    }
+    this.need(object(raw), bad);
+    const name =
+      raw.record === 'elapsedInstant.v1'
+        ? 'instantRecord'
+        : raw.record === 'assessment.v1'
+          ? 'assessment'
+          : raw.record === 'materialization.v1'
+            ? 'materialization'
+            : 'claim';
+    const fields = schema.$defs[name].properties;
+    const x = Object.fromEntries(Object.entries(raw).filter(([k]) => Object.hasOwn(fields, k)));
+    const assessment = x.assessment ?? (name === 'assessment' ? x : null);
+    if (object(assessment) && assessment.record === 'assessment.v1')
+      this.need(bytes(assessment) <= this.lim.assessmentBytes);
     this.need(valid('temporal', x), bad);
     const kind = x.record,
       a = x.assessment ?? x,
@@ -474,7 +504,26 @@ class Run {
             bad,
           );
       }
-      this.need(same(x.original.timezoneAuthority, a.authority), bad);
+      const original = x.original;
+      this.need(original.leap === 'ordinary' && same(original.timezoneAuthority, a.authority), bad);
+      const instant =
+        original.utc.slice(0, -1) + (original.fraction === '0' ? '' : '.' + original.fraction) + 'Z';
+      if (!adjusted) {
+        const intrinsic =
+          a.offsetAgreement === 'nonmatching' && x.resolution.conflictAuthority === 'temporal';
+        if (a.selected || intrinsic) {
+          this.need(instant === (a.selected?.instant ?? a.intrinsicInstant), bad);
+          if (a.projection) this.need(a.projection.offsetSeconds === original.offsetSeconds, bad);
+          if (a.selected?.origin === 'zoneCandidate')
+            this.need(a.selected.offsetSeconds === original.offsetSeconds, bad);
+        } else
+          this.need(
+            a.zoneMapping?.candidates.some(
+              (v) => v.instant === instant && v.offsetSeconds === original.offsetSeconds,
+            ),
+            bad,
+          );
+      }
       if (!x.timezoneReassessment)
         this.need(same(x.original.timezoneAuthority, x.current.timezoneAuthority), bad);
       if (!x.utcMappingReassessment)
@@ -482,6 +531,7 @@ class Run {
       if (!x.lastShift) this.need(same(x.original.tai, x.current.tai) && x.history === 'none-declared', bad);
       if (x.lastShift) this.need(this.amount(x.lastShift) && history(x, x.lastShift) === x.history, bad);
     }
+    this.need(Object.keys(x).length === Object.keys(raw).length, bad);
     if (
       Object.keys(p).length &&
       (kind === 'elapsedInstant.v1' ||

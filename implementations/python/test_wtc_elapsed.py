@@ -160,3 +160,36 @@ class ElapsedTests(unittest.TestCase):
             ).result["reason"],
             "resource_limit",
         )
+
+    def test_origin_and_mixed_failures(self):
+        v = create_elapsed_context(**self.options, verify=lambda _: dict(verified=True))
+        right = dict(datatype="wtc", text="2024-07-01T00:00:00Z&Etc/UTC")
+        sides = v.difference_elapsed(self.source, right).result["metadata"]
+        left = sides["left"]
+        later = sides["right"]["original"]
+        bad = dict(left, original=later, current=later)
+        out = v.shift_elapsed(bad, amount("0"))
+        self.assertIsNone(out.handle)
+        self.assertEqual(out.result["reason"], "invalid_operand")
+        self.assertEqual(out.result["work"]["verification"], "0")
+        self.assertIsNotNone(v.shift_elapsed(left, amount("0")).handle)
+        for x in (left, left["assessment"]):
+            out = v.shift_elapsed(
+                dict(x, extra=True),
+                amount("0"),
+                resource_limits=dict(assessmentBytes=1),
+            )
+            self.assertEqual(out.result["reason"], "resource_limit")
+        for b in (
+            dict(amount("12"), extra=True),
+            dict(number=dict(amount("12")["number"], extra=True)),
+        ):
+            self.assertEqual(
+                v.shift_elapsed(
+                    self.source, b, resource_limits=dict(numericCharacters=1)
+                ).result["reason"],
+                "resource_limit",
+            )
+            self.assertEqual(
+                v.shift_elapsed(self.source, b).result["reason"], "invalid_operand"
+            )

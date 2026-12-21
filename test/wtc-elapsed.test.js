@@ -203,3 +203,43 @@ test('required fields and numeric limits precede extras and deferred rational do
   assert.equal(ctx.shiftElapsed(last, rational).result.reason, 'unsupported_domain');
   assert.throws(() => createElapsedContext({ ...options, mapping: '"' + String.raw`\"`.repeat(512) }));
 });
+test('portable origin must agree with its assessment before verification', () => {
+  let calls = 0;
+  const v = createElapsedContext({
+    ...options,
+    verify: () => {
+      calls++;
+      return { verified: true };
+    },
+  });
+  const { left, right } = ctx.differenceElapsed(last, midnight).result.metadata;
+  for (const input of [
+    { ...left, original: right.original },
+    { ...left, original: right.original, current: right.original },
+  ]) {
+    const out = v.shiftElapsed(input, amount('0'));
+    assert.equal(out.result.reason, 'invalid_operand');
+    assert.equal(out.handle, null);
+  }
+  assert.equal(calls, 0);
+  assert.ok(v.shiftElapsed(left, amount('0')).handle);
+  for (const x of [left, left.assessment]) {
+    const out = v.shiftElapsed(
+      { ...x, extra: true },
+      amount('0'),
+      {},
+      { resourceLimits: { assessmentBytes: 1 } },
+    );
+    assert.equal(out.result.reason, 'resource_limit');
+  }
+  for (const duration of [
+    { ...amount('12'), extra: true },
+    { number: { ...amount('12').number, extra: true } },
+  ]) {
+    assert.equal(
+      ctx.shiftElapsed(last, duration, {}, { resourceLimits: { numericCharacters: 1 } }).result.reason,
+      'resource_limit',
+    );
+    assert.equal(ctx.shiftElapsed(last, duration).result.reason, 'invalid_operand');
+  }
+});
