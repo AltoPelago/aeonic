@@ -1,0 +1,20 @@
+{
+  "target": "aeonic-temporal-wtc-elapsed-materialization-v1-snapshot-0.1",
+  "status": "passed",
+  "programs": 2,
+  "attempts": 2,
+  "executions": 2,
+  "completed": 2,
+  "observations": 6,
+  "failures": [],
+  "protocol_execution": true,
+  "complete_passing_execution": true,
+  "provider_execution_verified": false,
+  "semantic_execution": false,
+  "stable_conformance_claim": false,
+  "surface": "integration",
+  "snapshot_id": "aeonic-temporal-wtc-elapsed-materialization-cts-v1-snapshot-0.1",
+  "manifest_sha256": "621a38bd997d6814e5a19c4a02aaac4b79dffa0f48c2e4a31c56794760843214",
+  "specification_revision": "5ce4f18313575def26ebc8bfb629cf63fc082c07",
+  "frozen_artifact_execution": true
+}

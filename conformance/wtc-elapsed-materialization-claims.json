@@ -1,0 +1,263 @@
+{
+  "verified_on": "2026-12-21",
+  "target": "aeonic-temporal-wtc-elapsed-materialization-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-temporal-wtc-elapsed-materialization-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "binding": "aeonic.operations.temporal.wtc-elapsed-materialization.v1",
+  "profile": "aeon.wtc.elapsed-materialization.v1",
+  "capabilities": [
+    "Aeonic.Operations.Temporal.WTC.ElapsedMaterialization"
+  ],
+  "specification_commit": "889dab49e5d39a1c349349fb41980b25a73a02be",
+  "cts_commit": "3b392053c11d546a09ab898c98882a62bdb3aad6",
+  "implementation_base_commit": "bbe428d9d42db00109780a91842edb3b6e6172e2",
+  "reviewed_runtime_commit": "6e388366c66e8330f7c10c4496e20e989295700e",
+  "previous_native_review": "https://github.com/AltoPelago/aeonic/pull/8#issuecomment-7922032146",
+  "qualification_scope": "Both exact WTC output forms under the elapsed materialization profile. Qualification binds reviewed sources, native controls and genuine frozen standalone executions. Integration checks handle chaining separately. Working next and raw protocol reports cannot establish a stable claim. Controlled verifiers and synthetic data grant no production authority trust.",
+  "resource_limits": {
+    "operation": {
+      "rawInputBytes": 65536,
+      "logicalRequestBytes": 65536,
+      "depth": 32,
+      "nodes": 8192,
+      "textBytes": 65536,
+      "assessmentBytes": 65536,
+      "verificationWork": 4,
+      "verificationInputBytes": 65536,
+      "verificationInputBytesTotal": 262144,
+      "verificationResponseBytes": 65536,
+      "verificationResponseBytesTotal": 262144,
+      "resultBytes": 262144,
+      "rawOutputBytes": 262144,
+      "numericCharacters": 4096,
+      "coefficientDigits": 1024,
+      "exponentDigits": 7,
+      "exponentMagnitude": 1000000,
+      "fractionDigits": 256,
+      "literalCharacters": 65536
+    }
+  },
+  "frozen_artifacts": {
+    "lane": "aeonic-temporal-wtc-elapsed-materialization",
+    "binding": "aeonic.operations.temporal.wtc-elapsed-materialization.v1",
+    "profile": "aeon.wtc.elapsed-materialization.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.ElapsedMaterialization",
+    "target": "aeonic-temporal-wtc-elapsed-materialization-v1-snapshot-0.1",
+    "snapshot_id": "aeonic-temporal-wtc-elapsed-materialization-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "frozen-snapshot",
+      "stable": true
+    },
+    "specification_revision": "5ce4f18313575def26ebc8bfb629cf63fc082c07",
+    "resources": {
+      "source": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon",
+        "sha256": "422a53342675bbc09f645fbdcf60e3319a2824f14be1071992fc241e269203f1"
+      },
+      "schema": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-materialization-contract.schema.json",
+        "sha256": "c25b3700d02fd1fd77234a7b1a39a0b16dbef218a9f170e85e97ebcb3e0a58ab"
+      },
+      "defaults": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-materialization-resource-defaults.json",
+        "sha256": "da9d60b8b19dc843e9b4586d35f2ac3ec0fac33057638d4e6017955f618c36b5"
+      },
+      "elapsed": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-contract.schema.json",
+        "sha256": "fe71a0badd84ce6c369b0e9ada6cb37ebea8f12f95d8c6b554d77ff272f878fa"
+      },
+      "elapsed_defaults": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-resource-defaults.json",
+        "sha256": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1"
+      }
+    },
+    "spec_snapshot_id": "aeonic-temporal-wtc-elapsed-materialization-specs-v1-snapshot-0.1",
+    "controls": {
+      "path": "snapshots/0.1/controls.json",
+      "sha256": "a79b8b14636df793949858b1db95cfbabe791c0f26e022decf20210e7ead54f9"
+    },
+    "checker_sha256": {
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+      "runners/wtc_elapsed_protocol.py": "5abfe3557009cbef2d1fe79b217a4cb9a3800416182bfeef86e13ebbee963531"
+    },
+    "manifest_sha256": "621a38bd997d6814e5a19c4a02aaac4b79dffa0f48c2e4a31c56794760843214",
+    "runner_sha256": "1eafd67994b2378e0dccae2ff6d84a4e76df1474bd686daa9554ea61d8aeb92a"
+  },
+  "mutable_target": {
+    "lane": "aeonic-temporal-wtc-elapsed-materialization",
+    "binding": "aeonic.operations.temporal.wtc-elapsed-materialization.v1",
+    "profile": "aeon.wtc.elapsed-materialization.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.ElapsedMaterialization",
+    "target": "aeonic-temporal-wtc-elapsed-materialization-v1-next",
+    "snapshot_id": "aeonic-temporal-wtc-elapsed-materialization-cts-v1-snapshot-0.2",
+    "conformance": {
+      "surface": "working-next",
+      "stable": false
+    },
+    "specification_revision": "5ce4f18313575def26ebc8bfb629cf63fc082c07",
+    "resources": {
+      "source": {
+        "path": "sources/aes/v1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon",
+        "sha256": "fd0bc65c39cdb4da4ea1f77375f77f4b1d4c5dedd56b67c488e052f97c18438b"
+      },
+      "schema": {
+        "path": "resources/aeonic-operations/v1/wtc-elapsed-materialization-contract.schema.json",
+        "sha256": "fe676f865d198df9a75277be2516816b645370e28e40173a540bc787022d5ed1"
+      },
+      "defaults": {
+        "path": "resources/aeonic-operations/v1/wtc-elapsed-materialization-resource-defaults.json",
+        "sha256": "da9d60b8b19dc843e9b4586d35f2ac3ec0fac33057638d4e6017955f618c36b5"
+      },
+      "elapsed": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-contract.schema.json",
+        "sha256": "fe71a0badd84ce6c369b0e9ada6cb37ebea8f12f95d8c6b554d77ff272f878fa"
+      },
+      "elapsed_defaults": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-resource-defaults.json",
+        "sha256": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1"
+      }
+    },
+    "manifest_sha256": "b22860ce46dc3a500d66b0d8893e61a13bebe93c3c37feeb702c427b4f063d31",
+    "runner_sha256": "1eafd67994b2378e0dccae2ff6d84a4e76df1474bd686daa9554ea61d8aeb92a"
+  },
+  "implementation_files_sha256": {
+    ".gitattributes": "c7a8f50088c4e9dbaad13daaeaef0bdb96d783ccf9b0440f1c34cedbd085488b",
+    "package.json": "8e5e0a400757bc58fcd37dbab8550a7b0cf92abadbd1c01765553cf6bef9ced6",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/temporal-wtc-elapsed.js": "e52f16eeb7a234400556dc13747b5ecd5f3182f992f0871ff4a2649a4cb26ee9",
+    "src/temporal-wtc.js": "eb7904448d447f1341f3a3582bbd4246340499002f14794837f6bf5efbb79fd2",
+    "src/temporal-wtc-civil-day.js": "7747650a1779f8aea3dcebbc8bdc3a358c0bcb1c21b2f6f225c140335bf8e6cd",
+    "src/wtc-authority.js": "fbb5237c3c757a1e4f2edecbb03b68c0dbc7107ffb94513babdce25fd3778776",
+    "src/wtc-data.js": "bf8c89338ec41ffd8058307b4ac2097b614b28d39549b6f722d1941066044a03",
+    "src/wtc-schema.js": "f70282a04eeceb3272f0da62da60a35dcba58a92075e41c5a476a5ba80fdb6e8",
+    "implementations/python/wtc_elapsed.py": "557c513bd145f12bc14fb9a5720a4d33255440e08ccc5694d9c2f983a532a94d",
+    "implementations/python/wtc_civil_day.py": "ff014ac627b07cbdbacf39e9bbd8b85f059961cccc0d9b1b32a55340a6ca60e4",
+    "implementations/python/wtc_binding.py": "65575df8bdbe1955368bbc0e3fa6752723e143df38a62fa25c9b2cf35be69acd",
+    "implementations/python/wtc_authority.py": "777556bb1b2413c59e42fd09f1d95b7def3d5a58403604de4dd4124dbf6c8669",
+    "implementations/python/wtc_data.py": "df2e18e0c4b4a3acbe6ab889e71f2b773246d84de9e50210dd7a2c4a72c6e8d3",
+    "implementations/python/test_wtc_elapsed.py": "cf0df8322265fe96048c1111d0cae0f967b872197fcfe261c3a06e60044e8965",
+    "test/wtc-elapsed.test.js": "8efde359e74bd849ff8a09aceafe82b4bb9efeefa4bd613923139670ee5514e6",
+    "resources/wtc/wtc-contract.schema.json": "db89bcbf805385bc847e486692ee39f86e92640a67783861c97f463caf6141ea",
+    "resources/wtc/wtc-resource-defaults.json": "bbf959aefca9d18d39b8e2979412efa9be208147e005f3e4440ae38e1fdab964",
+    "resources/wtc/demo-elapsed.json": "547be85b6f72b261628c36f4082857e22b5cca286b23efa8583e058134eb2466",
+    "resources/wtc/demo-authority.json": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+    "resources/wtc/wtc-elapsed-resource-defaults.json": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1",
+    "resources/wtc/wtc-elapsed-contract.schema.json": "fe71a0badd84ce6c369b0e9ada6cb37ebea8f12f95d8c6b554d77ff272f878fa",
+    "resources/wtc/wtc-elapsed-authority.schema.json": "5461978259cd6b6da7a87f1a166324199f67573c4fbd6ebd724dc9eb4d623ed9",
+    "scripts/elapsed-cts.mjs": "0a5014e28cebbfd257b159081af8b8ee8dc2a4cd8bca448f9d243519980624eb",
+    "scripts/elapsed-cts.py": "5f60f7d2d2083edd196bce43b1bf034ddfe622f2fecd3401bcb8639241308fc7",
+    "scripts/wtc-playground-program.mjs": "23b8ca5e7603f3ab4aa496095ee854c02384404477be205c809561a1e3b75fba",
+    "scripts/wtc-playground-program.py": "6d8249ca0e6146e3b07f6ade5df552ada4ee050a62f4fcf6b2c3eb7983ad093b",
+    "tools/playground/wtc.html": "19a5245ab23fd0ba588f8fd495825c08d947b7ffd7979957cf7610fcb98388fc",
+    "tools/playground/wtc.mjs": "ccc92ee1a46dd7bfcb97f69ce46fde871bbe8b0c56e3daf2abe51ca630ca150e",
+    "resources/wtc/wtc-elapsed-materialization-contract.schema.json": "c25b3700d02fd1fd77234a7b1a39a0b16dbef218a9f170e85e97ebcb3e0a58ab",
+    "resources/wtc/wtc-elapsed-materialization-resource-defaults.json": "da9d60b8b19dc843e9b4586d35f2ac3ec0fac33057638d4e6017955f618c36b5",
+    ".github/workflows/elapsed-materialization.yml": "559e458121ed2184373b3ad270c61eb4935792d9d1fb06f18a79357d252e4f46",
+    "scripts/run-wtc-elapsed-materialization-cts.py": "b2ad6144234ab8be3bfc3b57bacd7cd8b0368dbc81e0fa8b07fbe65d2478035a",
+    "scripts/elapsed-materialization-cts.mjs": "145efb4d56e6526d610d6985bd5a8aab49a370ea6af8504c780d8fe92b86bdc0",
+    "scripts/elapsed-materialization-cts.py": "d5995490821d5b480d08272db4120d1851f9e4dc93168380fe99b7c3a7995d89",
+    "test/wtc-elapsed-materialization-target.test.js": "30b0aac5b5213f93ca7b422d19dccb0ee9f0b9e09db551e433e07c73f8a8f931",
+    "test/wtc-elapsed-materialization.test.js": "f37e6e1511ab6d8d92edf7f3275a59f18fe9ba69dbab2c9203b0aa9b7670ee18",
+    "implementations/python/test_wtc_elapsed_materialization.py": "bdef5bbbbfdcd08889c74d85391e3a59b09af6f3e9f66b049b4a1f21b8017687",
+    "docs/wtc-elapsed-materialization.md": "667517b5cd1e3d9b8d989937c58cf40074cc31dabcf04fe992770de3ab1cf3e7",
+    "resources/wtc/README.md": "aefeebc1bab1aac16c09dd66b9bc515193181dbe0aa6f64721ced444d87edd8b"
+  },
+  "implementations": {
+    "node20": {
+      "runtime": "v20.20.2",
+      "controller_python": "3.9.6",
+      "reports": {
+        "snapshot-0.1": {
+          "standalone": "results/wtc-elapsed-materialization-node20-snapshot-0.1-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-node20-snapshot-0.1-integration.json"
+        },
+        "next-0.2": {
+          "standalone": "results/wtc-elapsed-materialization-node20-next-0.2-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-node20-next-0.2-integration.json"
+        }
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-materialization-node20-snapshot-0.1-standalone.json"
+      }
+    },
+    "node24": {
+      "runtime": "v24.22.2",
+      "controller_python": "3.14.3",
+      "reports": {
+        "snapshot-0.1": {
+          "standalone": "results/wtc-elapsed-materialization-node24-snapshot-0.1-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-node24-snapshot-0.1-integration.json"
+        },
+        "next-0.2": {
+          "standalone": "results/wtc-elapsed-materialization-node24-next-0.2-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-node24-next-0.2-integration.json"
+        }
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-materialization-node24-snapshot-0.1-standalone.json"
+      }
+    },
+    "python39": {
+      "runtime": "3.9.6",
+      "controller_python": "3.9.6",
+      "reports": {
+        "snapshot-0.1": {
+          "standalone": "results/wtc-elapsed-materialization-python39-snapshot-0.1-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-python39-snapshot-0.1-integration.json"
+        },
+        "next-0.2": {
+          "standalone": "results/wtc-elapsed-materialization-python39-next-0.2-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-python39-next-0.2-integration.json"
+        }
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-materialization-python39-snapshot-0.1-standalone.json"
+      }
+    },
+    "python314": {
+      "runtime": "3.14.3",
+      "controller_python": "3.14.3",
+      "reports": {
+        "snapshot-0.1": {
+          "standalone": "results/wtc-elapsed-materialization-python314-snapshot-0.1-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-python314-snapshot-0.1-integration.json"
+        },
+        "next-0.2": {
+          "standalone": "results/wtc-elapsed-materialization-python314-next-0.2-standalone.json",
+          "integration": "results/wtc-elapsed-materialization-python314-next-0.2-integration.json"
+        }
+      },
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "stable_conformance_claim": true,
+        "report": "results/wtc-elapsed-materialization-python314-snapshot-0.1-standalone.json"
+      }
+    }
+  },
+  "report_sha256": {
+    "results/wtc-elapsed-materialization-node20-snapshot-0.1-standalone.json": "64f71fb4d84d50ce8b01cf1c015c786f4a17ffcaac85e22654fecbf4c7aa26b9",
+    "results/wtc-elapsed-materialization-node20-snapshot-0.1-integration.json": "1ceaa524f04efbd7ee3e2af9be5cd9fb18f1e527ccdd1a05f555acffc92176f8",
+    "results/wtc-elapsed-materialization-node20-next-0.2-standalone.json": "a02f3953e72aa48a81bd5ac127935201fb96aa3102f3907dba057476a77447b3",
+    "results/wtc-elapsed-materialization-node20-next-0.2-integration.json": "69b18d3bd3cb0a6e946b70aa9dfb07fb7d73ce16883387947b1fc0d63fc82738",
+    "results/wtc-elapsed-materialization-node24-snapshot-0.1-standalone.json": "64f71fb4d84d50ce8b01cf1c015c786f4a17ffcaac85e22654fecbf4c7aa26b9",
+    "results/wtc-elapsed-materialization-node24-snapshot-0.1-integration.json": "1ceaa524f04efbd7ee3e2af9be5cd9fb18f1e527ccdd1a05f555acffc92176f8",
+    "results/wtc-elapsed-materialization-node24-next-0.2-standalone.json": "a02f3953e72aa48a81bd5ac127935201fb96aa3102f3907dba057476a77447b3",
+    "results/wtc-elapsed-materialization-node24-next-0.2-integration.json": "69b18d3bd3cb0a6e946b70aa9dfb07fb7d73ce16883387947b1fc0d63fc82738",
+    "results/wtc-elapsed-materialization-python39-snapshot-0.1-standalone.json": "64f71fb4d84d50ce8b01cf1c015c786f4a17ffcaac85e22654fecbf4c7aa26b9",
+    "results/wtc-elapsed-materialization-python39-snapshot-0.1-integration.json": "1ceaa524f04efbd7ee3e2af9be5cd9fb18f1e527ccdd1a05f555acffc92176f8",
+    "results/wtc-elapsed-materialization-python39-next-0.2-standalone.json": "a02f3953e72aa48a81bd5ac127935201fb96aa3102f3907dba057476a77447b3",
+    "results/wtc-elapsed-materialization-python39-next-0.2-integration.json": "69b18d3bd3cb0a6e946b70aa9dfb07fb7d73ce16883387947b1fc0d63fc82738",
+    "results/wtc-elapsed-materialization-python314-snapshot-0.1-standalone.json": "64f71fb4d84d50ce8b01cf1c015c786f4a17ffcaac85e22654fecbf4c7aa26b9",
+    "results/wtc-elapsed-materialization-python314-snapshot-0.1-integration.json": "1ceaa524f04efbd7ee3e2af9be5cd9fb18f1e527ccdd1a05f555acffc92176f8",
+    "results/wtc-elapsed-materialization-python314-next-0.2-standalone.json": "a02f3953e72aa48a81bd5ac127935201fb96aa3102f3907dba057476a77447b3",
+    "results/wtc-elapsed-materialization-python314-next-0.2-integration.json": "69b18d3bd3cb0a6e946b70aa9dfb07fb7d73ce16883387947b1fc0d63fc82738"
+  }
+}
