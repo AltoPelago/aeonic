@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { types } from 'node:util';
 import { createHash } from 'node:crypto';
 import { parseStrictJson } from './json.js';
 import {
   validate,
-  admit,
   coordinate,
   coordinateText,
   nanos as NS,
@@ -69,14 +69,28 @@ function canonical(x) {
       : v,
   );
 }
+const viewBytes = Object.getOwnPropertyDescriptor(
+  Object.getPrototypeOf(Uint8Array.prototype),
+  'byteLength',
+).get;
+
+// Treat native callback responses like input records, including hidden fields,
+// host brands and accessors. Only the remaining byte allowance is available.
+function admitResponse(value, limits, stage, location, reason, logicalRequestBytes) {
+  const response = admitElapsed(value, { ...limits, logicalRequestBytes }, false);
+  check(response !== undefined, 'resource_limit', stage, location);
+  check(typeof response !== 'symbol', reason, stage, location);
+  return response;
+}
+
 function install(raw, pin, verify, config) {
   const l = limits(defaults.configuration, config);
-  require(
-    (typeof raw === 'string' || raw instanceof Uint8Array) &&
-      raw.length <= l.rawBytes &&
-      Buffer.byteLength(raw) <= l.rawBytes,
-  );
-  if (typeof raw !== 'string') raw = new TextDecoder('utf8', { fatal: true, ignoreBOM: true }).decode(raw);
+  if (typeof raw === 'string') {
+    require(raw.length <= l.rawBytes && Buffer.byteLength(raw) <= l.rawBytes);
+  } else {
+    require(types.isUint8Array(raw) && viewBytes.call(raw) <= l.rawBytes);
+    raw = new TextDecoder('utf8', { fatal: true, ignoreBOM: true }).decode(raw);
+  }
   // Strict decoding checks grammar. Walk once to distinguish noncanonical
   // numeric tokens while ignoring punctuation inside strings.
   const env = parseStrictJson(raw);
@@ -146,8 +160,15 @@ function install(raw, pin, verify, config) {
         l.verificationWork &&
         Buffer.byteLength(input) <= l.verificationInputBytes,
     );
-    const r = verify(input);
-    require(same(r, { verified: true }) && bytes({ verified: true }) <= l.verificationResponseBytes);
+    const r = admitResponse(
+      verify(input),
+      LIMITS,
+      'trust',
+      'root',
+      'invalid_verifier_response',
+      Math.min(l.verificationResponseBytes, bytes({ verified: true })),
+    );
+    require(same(r, { verified: true }));
   }
   return { start, end, midnight, ident: { profile, version, epoch, authority, release, sha256 } };
 }
@@ -208,7 +229,7 @@ class Run {
       vout: 0,
       used: [],
     });
-    this.w = elapsedQueries({ ctx: { clock: 'directUTC' }, lim, options });
+    this.w = elapsedQueries({ ctx: { clock: 'directUTC' }, lim, options, admitResponse });
     this.work = this.w.work;
     this.work.mapping = 0;
   }
@@ -351,6 +372,7 @@ class Run {
         r.status
       ] ?? 'authority_coverage_unavailable',
     );
+    this.need(this.w.ctx.authority.zones.has(c.zone), 'zone_unavailable');
     return r;
   }
   project(c, at) {
@@ -414,13 +436,13 @@ class Run {
           this.need(false, 'verifier_failure');
         }
         this.w.stop('afterQuery');
-        r = admit(
+        r = admitResponse(
           r,
           this.lim,
           'trust',
           this.key,
           'invalid_verifier_response',
-          this.lim.verificationResponseBytes,
+          Math.min(this.lim.verificationResponseBytes, this.lim.verificationResponseBytesTotal - this.vout),
         );
         if (this.settings.cache) this.cache.set(key, r);
       }
@@ -465,7 +487,10 @@ class Run {
         this.need(v === '0' || v.length <= this.lim.fractionDigits);
     }
     if (name === 'assessment') this.need(bytes(x) <= this.lim.assessmentBytes);
-    if (name === 'exactNumber') this.guard(x);
+    if (name === 'exactNumber') {
+      this.need(x.coefficient.length + x.exponent.length <= this.lim.numericCharacters);
+      this.guard(x);
+    }
     this.need(
       Object.keys(x).every((k) => Object.hasOwn(def.properties, k)),
       bad,
@@ -498,9 +523,40 @@ class Run {
       } catch {
         this.need(false, bad);
       }
-      if (kind === 'materialization.v1')
-        eligible &&=
-          x.target.kind === 'temporal' && ['previousValid', 'nextValid'].includes(x.outputPolicy.action);
+      // A completed local mapping determines both the offset agreement
+      // and the authority verdict, independent of the later selection.
+      const mapping = a.zoneMapping;
+      if (mapping && mapping.cardinality !== 'unresolved') {
+        const known = c.anchor && c.anchor !== '-00:00';
+        if (known && mapping.omittedOutOfRange === '0') {
+          const match = mapping.candidates.some((v) => BigInt(v.offsetSeconds) === offset(c.anchor));
+          this.need(a.offsetAgreement === (match ? 'matching' : 'nonmatching'), bad);
+        }
+        this.need(
+          a.authorityAssessment === (a.offsetAgreement === 'nonmatching' ? 'contradicted' : 'confirmed'),
+          bad,
+        );
+      }
+      if (kind === 'materialization.v1') {
+        const { action, fractionScale } = x.outputPolicy;
+        const boundary = x.target.kind === 'temporal' && ['previousValid', 'nextValid'].includes(action);
+        if (boundary) {
+          const target = parseClaim(x.target.text);
+          const next = action === 'nextValid';
+          this.need(
+            !a.selected &&
+              target &&
+              !target.rejection &&
+              target.anchor &&
+              !['Z', '-00:00'].includes(target.anchor) &&
+              target.fraction === (next ? '0' : '9').repeat(Number(fractionScale)) &&
+              (next ? target.position > c.position : target.position < c.position),
+            bad,
+          );
+          this.need(target.fraction.length <= this.lim.fractionDigits);
+        }
+        eligible &&= boundary;
+      }
       eligible &&= a.profileStatus === 'admitted';
     }
     if (kind === 'elapsedInstant.v1') {
@@ -508,6 +564,12 @@ class Run {
         x.timezoneReassessment === !!x.previousTimezone && x.utcMappingReassessment === !!x.previousMapping,
         bad,
       );
+      if (a.offsetAgreement === 'nonmatching') {
+        const mode = x.resolution.conflictAuthority;
+        this.need(mode === 'reference' || mode === 'temporal', bad);
+        if (a.selected || a.intrinsicDisposition === 'disregardedByReference')
+          this.need(mode === (a.selected?.origin === 'intrinsic' ? 'temporal' : 'reference'), bad);
+      }
       const adjusted =
         a.zoneMapping?.cardinality === 'zero' &&
         ['nextValid', 'previousValid'].includes(x.resolution.gap.action) &&
@@ -660,6 +722,8 @@ class Run {
       }
       this.stage = 'resolution';
       this.need(auth, 'authority_unavailable');
+      // Elapsed 0.1 requires an attempted query even for a missing zone.
+      // Keep the registered index authoritative when accepting the response.
       this.w.ctx.authority = { ...auth, zones: new Set([c.zone]) };
       a = drive(
         this.w.resolve(x, {
@@ -668,6 +732,7 @@ class Run {
           gapPolicy: 'preserveClaim',
         }),
       );
+      this.w.ctx.authority = auth;
       const reason = a.diagnostics[0]?.reason;
       if (
         [
@@ -684,6 +749,7 @@ class Run {
             target_year_out_of_range: 'unrepresentable_result',
           }[reason] ?? reason,
         );
+      this.need(auth.zones.has(c.zone), 'zone_unavailable');
       this.need(bytes(a) <= this.lim.assessmentBytes);
     }
     const raw = a.zoneMapping,
