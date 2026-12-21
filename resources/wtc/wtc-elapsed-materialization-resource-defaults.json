@@ -1,0 +1,23 @@
+{
+  "operation": {
+    "rawInputBytes": 65536,
+    "logicalRequestBytes": 65536,
+    "depth": 32,
+    "nodes": 8192,
+    "textBytes": 65536,
+    "assessmentBytes": 65536,
+    "verificationWork": 4,
+    "verificationInputBytes": 65536,
+    "verificationInputBytesTotal": 262144,
+    "verificationResponseBytes": 65536,
+    "verificationResponseBytesTotal": 262144,
+    "resultBytes": 262144,
+    "rawOutputBytes": 262144,
+    "numericCharacters": 4096,
+    "coefficientDigits": 1024,
+    "exponentDigits": 7,
+    "exponentMagnitude": 1000000,
+    "fractionDigits": 256,
+    "literalCharacters": 65536
+  }
+}

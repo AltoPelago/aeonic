@@ -133,7 +133,7 @@ def install(raw, pin, verify, settings):
     require(s is not None and e is not None and s < e)
     ident = dict(
         sha256=digest,
-        **{k: p[k] for k in ("profile", "version", "epoch", "authority", "release")}
+        **{k: p[k] for k in ("profile", "version", "epoch", "authority", "release")},
     )
     changes = [(s, p["initialTaiMinusUtc"])]
     for event in p["adjustments"]:
@@ -454,6 +454,8 @@ class Run(w.Invocation):
             mappingAuthority=self.ident,
         )
 
+    admit_reply = staticmethod(admit)
+
     def verify(self, value):
         h = self.options.get("handles", {}).get(self.key)
         store = self.settings["trust"]
@@ -505,7 +507,7 @@ class Run(w.Invocation):
                     self.stop("afterQuery")
                     fail("verifier_failure", "trust", self.key)
                 self.stop("afterQuery")
-                r = admit(
+                r = self.admit_reply(
                     r,
                     self.lim,
                     "trust",
@@ -1260,7 +1262,7 @@ class Context:
                 input=dict(source=source, duration=duration),
                 policy={} if policy is None else policy,
             ),
-            **options
+            **options,
         )
 
     def difference_elapsed(self, left, right, *, policy=None, **options):
@@ -1271,7 +1273,7 @@ class Context:
                 input=dict(left=left, right=right),
                 policy={} if policy is None else policy,
             ),
-            **options
+            **options,
         )
 
 
@@ -1289,7 +1291,7 @@ def create_elapsed_context(
     available=True,
     configuration_limits=None,
     resource_limits=None,
-    capacity=None
+    capacity=None,
 ):
     require(authority is None or compatible(authority))
     require(
@@ -1329,5 +1331,366 @@ def create_elapsed_context(
         producer=producer,
         trust=store,
         available=available,
+    )
+    return ctx
+
+
+# Materialization shares elapsed handle identity, but never loads an authority table.
+MATERIALIZATION_BINDING = "aeonic.operations.temporal.wtc-elapsed-materialization.v1"
+MATERIALIZATION_PROFILE = "aeon.wtc.elapsed-materialization.v1"
+MATERIALIZATION_CAPABILITY = "Aeonic.Operations.Temporal.WTC.ElapsedMaterialization"
+MATERIALIZATION_LIMITS = MappingProxyType(
+    load("materialization-resource-defaults")["operation"]
+)
+_MATERIAL_SCHEMA = load("materialization-contract.schema")
+_material_contexts = WeakKeyDictionary()
+
+
+def _spell_instant(pos, form, scale):
+    def exact_only(ok):
+        check(ok, "unrepresentable_result", "output", "result")
+
+    clock, suffix = pos["utc"][:-1], "Z"
+    if form == "local-wtc":
+        clock = pos["local"]
+        seconds = integer_value(pos["offsetSeconds"])
+        exact_only(abs(seconds) <= 86340 and seconds % 60 == 0)
+        h, m = divmod(abs(seconds) // 60, 60)
+        suffix = ("-" if seconds < 0 else "+") + f"{h:02d}:{m:02d}"
+    if pos["leap"] == "inserted":
+        exact_only(clock.endswith(":59"))
+        clock = clock[:-2] + "60"
+    digits = "" if pos["fraction"] == "0" else pos["fraction"]
+    width = len(digits) if scale == "minimal" else int(scale)
+    exact_only(len(digits) <= width <= 9)
+    return (
+        clock
+        + ("." + digits.ljust(width, "0") if width else "")
+        + suffix
+        + "&"
+        + pos["zone"]
+    )
+
+
+class _MaterializationRun(Run):
+    @staticmethod
+    def admit_reply(value, limits, stage, location, bad, byte_limit):
+        # Traverse the entire reply before interpreting it. Only the closed
+        # Boolean verdict may reach the compact JSON encoder.
+        try:
+            civil._admit(value, dict(limits, logicalRequestBytes=byte_limit))
+        except civil._Exceeded:
+            fail("resource_limit", stage, location)
+        except (ValueError, TypeError):
+            fail(bad, stage, location)
+        if (
+            type(value) is not dict
+            or list(value) != ["verified"]
+            or type(value["verified"]) is not bool
+        ):
+            fail(bad, stage, location)
+        return dict(verified=value["verified"])
+
+    # The first pass runs after schema validation, before numeric budgets.
+    def ordered(self, name, x):
+        if not self.checking:
+            super().ordered(name, x)
+
+    def guard(self, n):
+        if not self.checking:
+            return super().guard(n)
+        # Coordinate magnitude is bounded by its integer part and the
+        # admitted coefficient length. Avoid converting unbounded integers.
+        self.need(len(n["exponent"].lstrip("-")) <= 10, "invalid_operand")
+        return n
+
+    def amount(self, bundle):
+        if not self.checking:
+            return super().amount(bundle)
+        n = bundle["number"]
+        if n["category"] != "finiteNumber":
+            self.need(
+                (
+                    n["exponent"] == "0"
+                    if n["coefficient"] == "0"
+                    else not n["coefficient"].endswith("0")
+                ),
+                "invalid_operand",
+            )
+        return n
+
+    def stop(self, phase, stage=None):
+        try:
+            w.Invocation.stop(self, phase, stage)
+        except Failure as err:
+            if err.reason == "callback_failure":
+                raise TypeError("Invalid materialization stop control") from None
+            fail(err.reason, "execution", "root")
+
+    def evaluate(self, request, text):
+        self.stop("entry")
+        try:
+            if text:
+                request = civil._decode(request, self.lim["rawInputBytes"])
+            civil._admit(request, self.lim)
+            r = request  # Snapshot only the bounded, schema-validated record below.
+        except civil._Exceeded:
+            self.need(False)
+        except (ValueError, TypeError, RecursionError):
+            self.need(False, "invalid_request")
+        self.stage = "shape"
+        bad = "invalid_request"
+        self.need(
+            type(r) is dict
+            and set(r) == {"binding", "operation", "input", "policy"}
+            and all(type(r[k]) is str and r[k] for k in ("binding", "operation")),
+            bad,
+        )
+        self.need(r["binding"] == MATERIALIZATION_BINDING, "unsupported_binding")
+        self.need(r["operation"] == "materializeElapsed", "unsupported_operation")
+        self.need(self.settings["available"], "unsupported_capability")
+        self.need(type(r["input"]) is dict and set(r["input"]) == {"instant"}, bad)
+
+        self.stage = self.key = "policy"
+        p = r["policy"]
+        self.need(type(p) is dict, "invalid_policy")
+        profile = p.get("profile", self.settings["profile"])
+        self.need(type(profile) is str and profile, "invalid_policy")
+        self.need(profile == MATERIALIZATION_PROFILE, "unsupported_profile")
+        self.need(
+            validate(
+                _MATERIAL_SCHEMA["$defs"]["request"]["properties"]["policy"],
+                p,
+                _MATERIAL_SCHEMA,
+            ),
+            "invalid_policy",
+        )
+        form, scale = p["form"], p["fractionScale"]
+
+        self.stage, self.key = "operand", "instant"
+        x = r["input"]["instant"]
+        self.need(valid("instantRecord", x), "invalid_operand")
+        x = deepcopy(x)
+        bad = "invalid_operand"
+        positions = [
+            x[k]
+            for k in ("original", "previousMapping", "previousTimezone", "current")
+            if x[k]
+        ]
+        for prior, key in (
+            (x["previousMapping"], "mappingAuthority"),
+            (x["previousTimezone"], "timezoneAuthority"),
+        ):
+            if prior:
+                self.need(prior[key] != x["current"][key], bad)
+            else:
+                self.need(all(pos[key] == x["current"][key] for pos in positions), bad)
+        lim = self.lim
+        size = lim["logicalRequestBytes"]
+        self.lim = dict(lim, assessmentBytes=size, fractionDigits=size)
+        self.checking = True
+        self.need(self.inspect(x, {}), bad)
+        claim = parse_claim(x["assessment"]["claim"]["text"])
+        resolution = x["resolution"]
+        if claim["anchor"] == "Z":
+            self.need(
+                resolution["gap"] == BASE["gap"]
+                and resolution["conflictAuthority"] == BASE["conflictAuthority"]
+                and resolution["disambiguation"]
+                in (
+                    BASE["disambiguation"],
+                    x["assessment"]["effectivePolicies"]["disambiguation"],
+                ),
+                bad,
+            )
+        if not claim["anchor"] or claim["anchor"] == "-00:00":
+            self.need(resolution["conflictAuthority"] == BASE["conflictAuthority"], bad)
+
+        # M(D) gives one offset per UTC day. Only compare retained
+        # coordinates, without looking up any actual leap events.
+        facts = []
+        for pos in positions:
+            at = coordinate(pos["utc"])
+            seconds = (at - _EPOCH) // NS
+            day = seconds // 86400
+            delta = parts(pos["tai"])[0] - int(pos["leap"] == "inserted") - seconds
+            self.need(
+                at >= coordinate("1972-01-01T00:00:00")
+                and -2147483648 <= delta <= 2147483647
+                and day * 86400 + delta > 0,
+                bad,
+            )
+            if pos["leap"] == "inserted":
+                self.need(delta < 2147483647, bad)
+            if not x["lastShift"]:
+                self.need(pos["tai"] == x["original"]["tai"], bad)
+            facts.append((pos, day, delta))
+        for pos, day, delta in facts:
+            for other, following, later in facts:
+                if (
+                    day <= following
+                    and pos["mappingAuthority"] == other["mappingAuthority"]
+                ):
+                    span = following - day
+                    # Insertion requires +1. Ordinary 23:59:59 excludes -1.
+                    correction = 0
+                    if span:
+                        correction = (
+                            2
+                            if pos["leap"] == "inserted"
+                            else int(pos["utc"].endswith("23:59:59Z"))
+                        )
+                    self.need(correction - span <= later - delta <= span, bad)
+                if (
+                    pos["utc"] == other["utc"]
+                    and pos["timezoneAuthority"] == other["timezoneAuthority"]
+                ):
+                    self.need(pos["offsetSeconds"] == other["offsetSeconds"], bad)
+        self.checking = False
+        self.lim = lim
+        self.ordered("instantRecord", x)
+        self.stage = "trust"
+        store = self.settings["trust"]
+        handles = self.options.get("handles", {})
+        producer = self.settings["producer"]
+        handle = None
+        if "instant" in handles:
+            handle = handles["instant"]
+            state = w.registry_get(_handles, handle)
+            self.need(
+                state and store.recognizes(state["producer"]) and state["record"] == x,
+                "untrusted_provenance",
+            )
+            producer = state["producer"]
+        else:
+            self.verify(x)
+        current = x["current"]
+        pair = {k: current[k] for k in ("mappingAuthority", "timezoneAuthority")}
+        self.need(pair in self.settings["allow"], "assessment_context_mismatch")
+
+        self.stage, self.key = "output", "result"
+        literal = dict(datatype="wtc", text=_spell_instant(current, form, scale))
+        self.need(len(literal["text"]) <= self.lim["literalCharacters"])
+        result = dict(
+            outcome="value",
+            operation="materializeElapsed",
+            value=dict(literal=literal, instant=x),
+            metadata=dict(
+                profile=profile,
+                form=form,
+                fractionScale=scale,
+                evaluation="exact-for-operands",
+            ),
+            work=self.counts(),
+        )
+        cap = self.lim["resultBytes"]
+        bounded_bytes(
+            result,
+            min(cap, self.lim["rawOutputBytes"]) if text else cap,
+            "output",
+            "result",
+        )
+        self.stop("beforePublish")
+        check(store.recognizes(producer), "untrusted_provenance", "trust", "instant")
+        if handle is None:
+            handle = w.seal(_handles, dict(record=deepcopy(x), producer=producer))
+        return ElapsedResult(result, handle)
+
+
+class ElapsedMaterializationContext:
+    __slots__ = ("__weakref__",)
+    execution = "sync"
+    controls = ("cancelled", "deadline")
+
+    def evaluate(self, request, *, text=False, resource_limits=None, **options):
+        ctx = _material_contexts[self]
+        require(
+            type(text) is bool
+            and set(options) <= {"handles", "evidence", "cancelled", "now", "deadline"}
+        )
+        handles = options.get("handles", {})
+        require(type(handles) is dict and set(handles) <= {"instant"})
+        options["handles"] = handles.copy()
+        require(type(options.get("evidence", "")) is str)
+        for k in ("cancelled", "now"):
+            if k in options:
+                require(callable(options[k]))
+        if "deadline" in options:
+            n = options["deadline"]
+            require(type(n) in (int, float) and -math.inf < n < math.inf)
+        lim = limits(
+            ctx["limits"],
+            {} if resource_limits is None else resource_limits,
+            ctx["capacity"],
+        )
+        run = _MaterializationRun(ctx, lim, options)
+        try:
+            return run.evaluate(request, text)
+        except Failure as err:
+            return ElapsedResult(
+                dict(
+                    outcome="diagnostic",
+                    reason=err.reason,
+                    stage=err.stage,
+                    location=err.location,
+                    work=run.counts(),
+                )
+            )
+
+    def materialize_elapsed(self, instant, *, policy=None, **options):
+        return self.evaluate(
+            dict(
+                binding=MATERIALIZATION_BINDING,
+                operation="materializeElapsed",
+                input=dict(instant=instant),
+                policy={} if policy is None else policy,
+            ),
+            **options,
+        )
+
+
+def create_elapsed_materialization_context(
+    *,
+    allow,
+    profile=None,
+    verify=None,
+    trust_store=None,
+    available=True,
+    capacity=None,
+    resource_limits=None,
+):
+    require(profile is None or type(profile) is str and profile)
+    require((verify is None or callable(verify)) and type(available) is bool)
+    store = w.create_wtc_trust_store() if trust_store is None else trust_store
+    require(type(store) is w.TrustStore and type(allow) is list)
+    try:
+        civil._admit(allow, MATERIALIZATION_LIMITS)
+    except (ValueError, TypeError, civil._Exceeded):
+        raise TypeError("Invalid materialization allowlist") from None
+    require(
+        all(
+            validate(_MATERIAL_SCHEMA["$defs"]["authorityPair"], pair, _MATERIAL_SCHEMA)
+            and w.valid_pin(pair["timezoneAuthority"])
+            for pair in allow
+        )
+    )
+    cap = limits(MATERIALIZATION_LIMITS, {} if capacity is None else capacity)
+    base = limits(
+        MATERIALIZATION_LIMITS, {} if resource_limits is None else resource_limits, cap
+    )
+    producer = w.Token()
+    store.grant(producer)
+    ctx = ElapsedMaterializationContext()
+    _material_contexts[ctx] = dict(
+        allow=deepcopy(allow),
+        profile=profile,
+        verify=verify,
+        trust=store,
+        available=available,
+        producer=producer,
+        limits=base,
+        capacity=cap,
+        cache=False,
+        table=(None,) * 4,
     )
     return ctx

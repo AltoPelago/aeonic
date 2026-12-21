@@ -36,7 +36,8 @@ function prior() {
 }
 function elapsedSource() {
   const index = $('elapsed-from').value;
-  return index === '' ? null : latest[Number(index)]?.result.value;
+  const value = index === '' ? null : latest[Number(index)]?.result.value;
+  return value?.instant ?? value;
 }
 function elapsedRequest(operation) {
   const shift = operation === 'shiftElapsed',
@@ -55,6 +56,17 @@ function elapsedRequest(operation) {
 function makeRequest() {
   const operation = $('operation').value,
     request = { binding: B, profile: P, operation, input: {} };
+  if (operation === 'materializeElapsed')
+    return {
+      binding: 'aeonic.operations.temporal.wtc-elapsed-materialization.v1',
+      operation,
+      input: { instant: elapsedSource() },
+      policy: {
+        profile: 'aeon.wtc.elapsed-materialization.v1',
+        form: $('elapsed-form').value,
+        fractionScale: $('scale').value,
+      },
+    };
   if (operation.endsWith('Elapsed')) return elapsedRequest(operation);
   if (operation === 'shiftCivilDay')
     return {
@@ -109,6 +121,19 @@ function makeRequest() {
 function describe() {
   const op = $('operation').value;
   const first = elapsedSource() ? 'step ' + (Number($('elapsed-from').value) + 1) : $('claim').value;
+  if (op === 'materializeElapsed') {
+    if (!elapsedSource())
+      return 'Run a shift by SI seconds first, then choose its result as the first operand.';
+    return (
+      'Format ' +
+      first +
+      ' as ' +
+      ($('elapsed-form').value === 'local-wtc' ? 'local WTC with its exact offset' : 'UTC-anchored WTC') +
+      ' using ' +
+      $('scale').value +
+      ' fractional digits. Keep the instant for chaining.'
+    );
+  }
   if (op === 'shiftElapsed')
     return 'Shift ' + first + ' by ' + $('duration').value + ' SI seconds. Keep the source zone.';
   if (op === 'differenceElapsed')
@@ -132,10 +157,17 @@ function update() {
     action = $('gap-action').value;
   const shift = op === 'shiftCivilDay';
   const elapsed = op.endsWith('Elapsed');
+  const materialize = op === 'materializeElapsed';
   $('elapsed-fields').hidden = !elapsed;
+  $('elapsed-form-field').hidden = !materialize;
+  $('elapsed-choice-field').hidden = materialize;
+  const menu = $('elapsed-from');
+  menu.options[0].textContent = materialize ? 'Choose an elapsed instant' : 'Enter a claim';
+  if (materialize && !menu.value && menu.options.length > 1) menu.selectedIndex = menu.options.length - 1;
+  $('run').disabled = busy || (materialize && !elapsedSource());
   $('duration-field').hidden = op !== 'shiftElapsed';
   $('right-field').hidden = op !== 'differenceElapsed';
-  $('claim-fields').hidden = elapsed ? !!elapsedSource() : !shift && op !== 'resolve';
+  $('claim-fields').hidden = elapsed ? materialize || !!elapsedSource() : !shift && op !== 'resolve';
   $('count-field').hidden = !shift;
   $('resolve-fields').hidden = op !== 'resolve';
   $('source-field').hidden = elapsed || shift || op === 'resolve';
@@ -143,6 +175,7 @@ function update() {
   $('export-fields').hidden = op !== 'export';
   $('null-fields').hidden = action !== 'null';
   $('scale-field').hidden = !(
+    materialize ||
     (op === 'materializeGap' && ['previousValid', 'nextValid'].includes(action)) ||
     (op === 'export' && $('export-mode').value === 'resolved-wtc')
   );
@@ -155,8 +188,9 @@ function sources(preferLatest = false) {
     previous = menu.value;
   menu.replaceChildren(new Option('Enter a claim', ''));
   latest.forEach(({ result }, i) => {
-    if (result.value?.record === 'elapsedInstant.v1')
-      menu.append(new Option('Step ' + (i + 1) + ' · ' + result.value.current.local, String(i)));
+    const instant = result.value?.instant ?? result.value;
+    if (instant?.record === 'elapsedInstant.v1')
+      menu.append(new Option('Step ' + (i + 1) + ' · ' + instant.current.local, String(i)));
   });
   menu.value = previous;
   if (menu.selectedIndex < 0) menu.value = '';
@@ -183,6 +217,8 @@ function clear() {
   $('duration').value = ['elapsedLeap', 'elapsedDeleted'].includes(sample) ? '1' : '3600';
   $('right').value = '2024-03-30T12:00:00&Test/Shift';
   $('elapsed-choice').value = 'preserve';
+  $('elapsed-form').value = 'local-wtc';
+  $('scale').value = 'minimal';
   $('count').value = '1';
   $('claim').value = examples[$('example').value];
   $('results').replaceChildren();
@@ -208,25 +244,28 @@ function render(runs) {
       value = last.result;
     const h = document.createElement('p');
     h.className = 'result-value';
-    const current = value.value?.current,
+    const literal = value.value?.literal,
+      current = value.value?.current ?? value.value?.instant?.current,
       number = value.value?.number;
-    h.textContent = current
-      ? current.local +
-        (current.fraction === '0' ? '' : '.' + current.fraction) +
-        (current.leap === 'inserted' ? ' · inserted second after this clock second' : '') +
-        ' · ' +
-        current.zone
-      : number
-        ? number.coefficient + (number.exponent === '0' ? '' : 'e' + number.exponent) + ' SI seconds'
-        : value.outcome === 'derived'
-          ? value.derivedClaim.text
-          : ['failure', 'diagnostic'].includes(value.outcome)
-            ? value.reason
-            : value.outcome === 'assessment'
-              ? `${value.assessment.disposition} · ${value.assessment.zoneMapping?.cardinality ?? 'UTC projection'}`
-              : value.target.kind === 'typedNull'
-                ? `null<${value.target.of}> · ${value.target.reason}`
-                : value.target.text;
+    h.textContent = literal
+      ? literal.text
+      : current
+        ? current.local +
+          (current.fraction === '0' ? '' : '.' + current.fraction) +
+          (current.leap === 'inserted' ? ' · inserted second after this clock second' : '') +
+          ' · ' +
+          current.zone
+        : number
+          ? number.coefficient + (number.exponent === '0' ? '' : 'e' + number.exponent) + ' SI seconds'
+          : value.outcome === 'derived'
+            ? value.derivedClaim.text
+            : ['failure', 'diagnostic'].includes(value.outcome)
+              ? value.reason
+              : value.outcome === 'assessment'
+                ? `${value.assessment.disposition} · ${value.assessment.zoneMapping?.cardinality ?? 'UTC projection'}`
+                : value.target.kind === 'typedNull'
+                  ? `null<${value.target.of}> · ${value.target.reason}`
+                  : value.target.text;
     const pre = document.createElement('pre');
     pre.textContent = JSON.stringify(last, null, 2);
     $('results').append(h);
@@ -241,6 +280,16 @@ function render(runs) {
         current.tai.exponent +
         ' s since 1970 TAI';
       $('results').append(detail);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = literal ? 'Shift this instant' : 'Materialize this instant';
+      button.addEventListener('click', () => {
+        $('operation').value = literal ? 'shiftElapsed' : 'materializeElapsed';
+        $('elapsed-from').value = String(run.result.steps.length - 1);
+        update();
+        $(literal ? 'duration' : 'elapsed-form').focus();
+      });
+      $('results').append(button);
     }
     if (value.outcome === 'derived') {
       const disposition = document.createElement('p');
@@ -285,7 +334,16 @@ $('operation-form').addEventListener('submit', async (event) => {
         : Number($('source').value),
     next = [
       ...program,
-      { requestText, source, ...(elapsed ? { elapsed: true } : {}), ...(shift ? { civilDay: true } : {}) },
+      {
+        requestText,
+        source,
+        ...($('operation').value === 'materializeElapsed'
+          ? { materializeElapsed: true }
+          : elapsed
+            ? { elapsed: true }
+            : {}),
+        ...(shift ? { civilDay: true } : {}),
+      },
     ];
   if (new TextEncoder().encode(JSON.stringify({ steps: next })).length > 262144) {
     $('status').textContent = 'Program exceeds 256 KiB. Start a new chain.';
@@ -331,7 +389,7 @@ $('operation-form').addEventListener('submit', async (event) => {
     if (ticket === sequence) $('status').textContent = error.message;
   } finally {
     busy = false;
-    $('run').disabled = false;
+    $('run').disabled = $('operation').value === 'materializeElapsed' && !elapsedSource();
   }
 });
 for (const id of [
@@ -340,6 +398,7 @@ for (const id of [
   'count',
   'duration',
   'right',
+  'elapsed-form',
   'elapsed-choice',
   'elapsed-from',
   'conflict',

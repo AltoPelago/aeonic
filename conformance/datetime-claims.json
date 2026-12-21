@@ -80,7 +80,7 @@
     "scripts/temporal-civil-datetime-cts-adapter.mjs": "06b2758ce409914660a7ad4b8c876ede4ff282a7680c73a29166502ccc41b2eb",
     "scripts/run-temporal-civil-datetime-cts.py": "a9f0d36a1a67c6ef3c4213b3be053f17f2e88cc7c458884ac63a1452673c844f",
     "scripts/calibrate-temporal-civil-datetime-capacity.py": "16db1a8a4e763b658516230b0a4113e9b520dbb70fbdf7416530ddfd30a4f68f",
-    "package.json": "876ca24fb6af9ea16b49560024933a50667e9c392885e4f8019f14c6174b6e72"
+    "package.json": "33831e19fab54036e15a81b6b2eff0517f85a6b3dfa9af52323d7c291be34133"
   },
   "verification_limits": [
     "Frozen combined reports pass 154 operation cases, four actual-result chains and one relation-law group: 355 SUT executions / 380 assertions. Failed, artifact-only or mutable runs cannot establish this claim.",

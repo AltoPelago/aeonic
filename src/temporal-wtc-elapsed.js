@@ -446,12 +446,12 @@ class Run {
         );
         if (this.settings.cache) this.cache.set(key, r);
       }
-      this.vout += bytes(r);
-      this.need(this.vout <= this.lim.verificationResponseBytesTotal);
       this.need(
         object(r) && Object.keys(r).length === 1 && typeof r.verified === 'boolean',
         'invalid_verifier_response',
       );
+      this.vout += bytes(r);
+      this.need(this.vout <= this.lim.verificationResponseBytesTotal);
       this.need(r.verified, 'untrusted_provenance');
     }
   }
@@ -1036,5 +1036,306 @@ export function createElapsedContext(options) {
       execute({ binding: BINDING, operation: 'shiftElapsed', input: { source, duration }, policy }, o),
     differenceElapsed: (left, right, policy = {}, o) =>
       execute({ binding: BINDING, operation: 'differenceElapsed', input: { left, right }, policy }, o),
+  });
+}
+
+// Materialization shares the private elapsed-handle registry. It never installs
+// a mapping table or invokes a timezone authority.
+export const MATERIALIZATION_PROFILE = 'aeon.wtc.elapsed-materialization.v1',
+  MATERIALIZATION_BINDING = 'aeonic.operations.temporal.wtc-elapsed-materialization.v1',
+  MATERIALIZATION_CAPABILITY = 'Aeonic.Operations.Temporal.WTC.ElapsedMaterialization',
+  MATERIALIZATION_LIMITS = freeze(load('materialization-resource-defaults').operation);
+const materialSchema = load('materialization-contract.schema');
+
+function spellInstant(pos, form, scale) {
+  const impossible = () => fail('unrepresentable_result', 'output', 'result');
+  let clock = pos.utc.slice(0, -1),
+    suffix = 'Z';
+  if (form === 'local-wtc') {
+    clock = pos.local;
+    const seconds = Number(pos.offsetSeconds);
+    if (Math.abs(seconds) > 86340 || seconds % 60 !== 0) impossible();
+    const minutes = Math.abs(seconds) / 60;
+    suffix =
+      (seconds < 0 ? '-' : '+') +
+      String(Math.floor(minutes / 60)).padStart(2, '0') +
+      ':' +
+      String(minutes % 60).padStart(2, '0');
+  }
+  if (pos.leap === 'inserted') {
+    if (!clock.endsWith(':59')) impossible();
+    clock = clock.slice(0, -2) + '60';
+  }
+  const digits = pos.fraction === '0' ? '' : pos.fraction;
+  const width = scale === 'minimal' ? digits.length : Number(scale);
+  if (width < digits.length || width > 9) impossible();
+  return clock + (width ? '.' + digits.padEnd(width, '0') : '') + suffix + '&' + pos.zone;
+}
+
+class MaterializationRun extends Run {
+  // The closed schema has already checked every field. Only check
+  // canonicality in the first pass, without parsing the duration exponent.
+  ordered(name, x) {
+    if (!this.checking) super.ordered(name, x);
+  }
+  guard(n) {
+    if (!this.checking) return super.guard(n);
+    // A valid TAI coordinate has 1 to 12 integer digits. The magnitude
+    // check in inspect runs before the fractional remainder is extracted.
+    return n;
+  }
+  amount(bundle) {
+    if (!this.checking) return super.amount(bundle);
+    const n = bundle.number;
+    return (
+      n.category === 'finiteNumber' ||
+      (n.coefficient === '0' ? n.exponent === '0' : !n.coefficient.endsWith('0'))
+    );
+  }
+
+  evaluate(input, text) {
+    this.w.stop('entry');
+    const r = admitElapsed(input, this.lim, text);
+    this.need(r !== undefined);
+    const bad = 'invalid_request';
+    this.need(typeof r !== 'symbol', bad);
+    this.stage = 'shape';
+    this.need(
+      object(r) &&
+        same(Object.keys(r).sort(), ['binding', 'input', 'operation', 'policy']) &&
+        typeof r.binding === 'string' &&
+        r.binding &&
+        typeof r.operation === 'string' &&
+        r.operation,
+      bad,
+    );
+    this.need(r.binding === MATERIALIZATION_BINDING, 'unsupported_binding');
+    this.need(r.operation === 'materializeElapsed', 'unsupported_operation');
+    this.need(this.settings.available, 'unsupported_capability');
+    this.need(object(r.input) && same(Object.keys(r.input), ['instant']), bad);
+
+    this.stage = this.key = 'policy';
+    const p = r.policy;
+    this.need(object(p), 'invalid_policy');
+    const profile = Object.hasOwn(p, 'profile') ? p.profile : this.settings.profile;
+    this.need(typeof profile === 'string' && profile, 'invalid_policy');
+    this.need(profile === MATERIALIZATION_PROFILE, 'unsupported_profile');
+    this.need(validate(materialSchema.$defs.request.properties.policy, p, materialSchema), 'invalid_policy');
+    const { form, fractionScale } = p;
+
+    this.stage = 'operand';
+    this.key = 'instant';
+    const x = r.input.instant;
+    this.need(valid('instantRecord', x), 'invalid_operand');
+    // All retained positions come from the same history. An authority's
+    // last replacement must have changed that identity.
+    const badRecord = 'invalid_operand';
+    const positions = [x.original, x.previousMapping, x.previousTimezone, x.current].filter(Boolean);
+    for (const [prior, key] of [
+      [x.previousMapping, 'mappingAuthority'],
+      [x.previousTimezone, 'timezoneAuthority'],
+    ]) {
+      if (prior) this.need(!same(prior[key], x.current[key]), badRecord);
+      else
+        this.need(
+          positions.every((pos) => same(pos[key], x.current[key])),
+          badRecord,
+        );
+    }
+    // Check consistency before applying the arithmetic field budgets.
+    const limits = this.lim;
+    this.lim = {
+      ...limits,
+      assessmentBytes: limits.logicalRequestBytes,
+      fractionDigits: limits.logicalRequestBytes,
+    };
+    this.checking = true;
+    this.need(this.inspect(x, {}), badRecord);
+    const claim = parseClaim(x.assessment.claim.text);
+    if (claim.anchor === 'Z') {
+      const resolution = x.resolution;
+      this.need(
+        same(resolution.gap, BASE.gap) &&
+          resolution.conflictAuthority === BASE.conflictAuthority &&
+          [BASE.disambiguation, x.assessment.effectivePolicies.disambiguation].includes(
+            resolution.disambiguation,
+          ),
+        badRecord,
+      );
+    }
+    if (!claim.anchor || claim.anchor === '-00:00')
+      this.need(x.resolution.conflictAuthority === BASE.conflictAuthority, badRecord);
+    // An insertion uses the preceding UTC second and its timezone projection.
+    // Compare whole seconds only after each TAI magnitude has been checked.
+    // Under one mapping, M(D) is constant within a UTC date. Its
+    // cumulative offset can change by at most one per midnight. We can
+    // reject contradictions without consulting the actual leap schedule.
+    const facts = positions.map((pos) => {
+      const at = coordinate(pos.utc);
+      const seconds = (at - EPOCH) / NS,
+        day = seconds / 86400n;
+      const delta = parts(pos.tai)[0] - BigInt(pos.leap === 'inserted') - seconds;
+      this.need(
+        at >= coordinate('1972-01-01T00:00:00') &&
+          delta >= -2147483648n &&
+          delta <= 2147483647n &&
+          day * 86400n + delta > 0n,
+        badRecord,
+      );
+      if (pos.leap === 'inserted') this.need(delta < 2147483647n, badRecord);
+      if (!x.lastShift) this.need(same(pos.tai, x.original.tai), badRecord);
+      return { pos, day, delta };
+    });
+    for (const { pos, day, delta } of facts) {
+      for (const { pos: other, day: next, delta: later } of facts) {
+        if (day <= next && same(pos.mappingAuthority, other.mappingAuthority)) {
+          const span = next - day;
+          // An insertion requires +1. An observed 23:59:59 rules out -1.
+          const correction = !span
+            ? 0n
+            : pos.leap === 'inserted'
+              ? 2n
+              : pos.utc.endsWith('23:59:59Z')
+                ? 1n
+                : 0n;
+          this.need(later - delta <= span && later - delta >= correction - span, badRecord);
+        }
+        if (pos.utc === other.utc && same(pos.timezoneAuthority, other.timezoneAuthority))
+          this.need(pos.offsetSeconds === other.offsetSeconds, badRecord);
+      }
+    }
+    this.checking = false;
+    this.lim = limits;
+    this.ordered('instantRecord', x);
+
+    this.stage = 'trust';
+    let handle;
+    const { trust, producer, allow } = this.settings;
+    if (Object.hasOwn(this.options.handles, 'instant')) {
+      handle = this.options.handles.instant;
+      const state = handles.get(handle);
+      this.need(state && trust.recognizes(state.producer) && same(state.record, x), 'untrusted_provenance');
+      this.used.push([state.producer, this.key]);
+    } else this.verify(x);
+    const { mappingAuthority, timezoneAuthority } = x.current;
+    this.need(
+      allow.some((pair) => same(pair, { mappingAuthority, timezoneAuthority })),
+      'assessment_context_mismatch',
+    );
+
+    this.stage = 'output';
+    this.key = 'result';
+    const literal = { datatype: 'wtc', text: spellInstant(x.current, form, fractionScale) };
+    this.need([...literal.text].length <= this.lim.literalCharacters);
+    const result = {
+      outcome: 'value',
+      operation: r.operation,
+      value: { literal, instant: x },
+      metadata: { profile, form, fractionScale, evaluation: 'exact-for-operands' },
+      work: this.counts(),
+    };
+    boundedBytes(
+      result,
+      text ? Math.min(this.lim.rawOutputBytes, this.lim.resultBytes) : this.lim.resultBytes,
+      'output',
+      'result',
+    );
+    this.w.stop('beforePublish');
+    check(trust.recognizes(this.used[0]?.[0] ?? producer), 'untrusted_provenance', 'trust', 'instant');
+    if (!handle) {
+      handle = Object.freeze(Object.create(null));
+      handles.set(handle, { record: freeze(x), producer });
+    }
+    return freeze({ result, handle });
+  }
+}
+
+// Trusted settings are own data properties. Snapshot every accepted key
+// once, including non-enumerable controls and opaque handle bindings.
+function materialSettings(input, keys) {
+  settings(input, keys);
+  return Object.fromEntries(
+    Reflect.ownKeys(input).map((key) => {
+      const field = Object.getOwnPropertyDescriptor(input, key);
+      require(field && Object.hasOwn(field, 'value'));
+      return [key, field.value];
+    }),
+  );
+}
+function materialLimits(base, overrides, capacity) {
+  return limits(
+    base,
+    overrides === undefined ? {} : materialSettings(overrides, Object.keys(base)),
+    capacity,
+  );
+}
+
+export function createElapsedMaterializationContext(options) {
+  options = materialSettings(options, [
+    'allow',
+    'profile',
+    'verify',
+    'trustStore',
+    'available',
+    'capacity',
+    'resourceLimits',
+  ]);
+  const { profile, verify, trustStore: trust = createWtcTrustStore(), available = true } = options;
+  require(
+    isTrustStore(trust) &&
+      typeof available === 'boolean' &&
+      (verify === undefined || typeof verify === 'function') &&
+      (profile === undefined || (typeof profile === 'string' && profile.length > 0)),
+  );
+  const allow = admitElapsed(options.allow, MATERIALIZATION_LIMITS, false);
+  require(
+    Array.isArray(allow) &&
+      allow.every(
+        (pair) =>
+          validate(materialSchema.$defs.authorityPair, pair, materialSchema) &&
+          validPin(pair.timezoneAuthority),
+      ),
+  );
+  const capacity = materialLimits(MATERIALIZATION_LIMITS, options.capacity);
+  const base = materialLimits(MATERIALIZATION_LIMITS, options.resourceLimits, capacity);
+  const producer = Object.freeze(Object.create(null));
+  trust.grant(producer);
+  const ctx = { allow, profile, verify, trust, producer, available };
+  function execute(input, o = {}, text = false) {
+    o = materialSettings(o, ['resourceLimits', 'handles', 'evidence', 'cancelled', 'now', 'deadline']);
+    if (Object.hasOwn(o, 'handles')) o.handles = materialSettings(o.handles, ['instant']);
+    for (const k of ['cancelled', 'now']) if (Object.hasOwn(o, k)) require(typeof o[k] === 'function');
+    if (Object.hasOwn(o, 'deadline')) require(Number.isFinite(o.deadline));
+    if (Object.hasOwn(o, 'evidence')) require(typeof o.evidence === 'string');
+    const run = new MaterializationRun(ctx, materialLimits(base, o.resourceLimits, capacity), {
+      ...o,
+      handles: { ...o.handles },
+    });
+    try {
+      return run.evaluate(input, text);
+    } catch (e) {
+      if (!(e instanceof Failure)) throw e;
+      let { stage, reason, location } = e;
+      if (location === 'controls') {
+        if (reason === 'callback_failure') throw new TypeError('Invalid materialization stop control');
+        stage = 'execution';
+        location = 'root';
+      }
+      return freeze({
+        result: { outcome: 'diagnostic', reason, stage, location, work: run.counts() },
+        handle: null,
+      });
+    }
+  }
+  return freeze({
+    execution: 'sync',
+    controls: ['cancelled', 'deadline'],
+    evaluate: (r, o) => execute(r, o),
+    evaluateText: (t, o) => execute(t, o, true),
+    materializeElapsed: (instant, policy = {}, o) =>
+      execute(
+        { binding: MATERIALIZATION_BINDING, operation: 'materializeElapsed', input: { instant }, policy },
+        o,
+      ),
   });
 }

@@ -1,0 +1,1262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aeonic-operations:temporal:wtc-elapsed-materialization:contract:v1:working-next-0.1",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "instantRecord": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "const": "elapsedInstant.v1"
+        },
+        "assessment": {
+          "$ref": "#/$defs/assessment"
+        },
+        "resolution": {
+          "$ref": "#/$defs/effectiveSettings"
+        },
+        "original": {
+          "$ref": "#/$defs/position"
+        },
+        "previousTimezone": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previousMapping": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current": {
+          "$ref": "#/$defs/position"
+        },
+        "timezoneReassessment": {
+          "type": "boolean"
+        },
+        "utcMappingReassessment": {
+          "type": "boolean"
+        },
+        "gapAdjusted": {
+          "type": "boolean"
+        },
+        "history": {
+          "$ref": "#/$defs/numericHistory"
+        },
+        "lastShift": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/duration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "record",
+        "assessment",
+        "resolution",
+        "original",
+        "previousTimezone",
+        "previousMapping",
+        "current",
+        "timezoneReassessment",
+        "utcMappingReassessment",
+        "gapAdjusted",
+        "history",
+        "lastShift"
+      ],
+      "additionalProperties": false
+    },
+    "assessment": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "const": "assessment.v1"
+        },
+        "claim": {
+          "$ref": "#/$defs/claim"
+        },
+        "profile": {
+          "const": "aeon.wtc.zone-resolution.v1"
+        },
+        "profileStatus": {
+          "enum": [
+            "admitted",
+            "rejected"
+          ]
+        },
+        "authorityAssessment": {
+          "enum": [
+            "confirmed",
+            "contradicted",
+            "unresolved"
+          ]
+        },
+        "authority": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/authority"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "canonicalZone": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zoneMapping": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/mapping"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offsetAgreement": {
+          "oneOf": [
+            {
+              "enum": [
+                "matching",
+                "nonmatching",
+                "absent",
+                "unknown",
+                "notApplicable"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "selected",
+            "preserved",
+            "rejected",
+            "unresolved"
+          ]
+        },
+        "intrinsicInstant": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selected": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/selection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projection": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/projection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effectivePolicies": {
+          "$ref": "#/$defs/policies"
+        },
+        "intrinsicDisposition": {
+          "enum": [
+            "retained",
+            "disregardedByReference",
+            "absent"
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "clockInterpretation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "record",
+        "claim",
+        "profile",
+        "profileStatus",
+        "authorityAssessment",
+        "authority",
+        "canonicalZone",
+        "zoneMapping",
+        "offsetAgreement",
+        "disposition",
+        "intrinsicInstant",
+        "selected",
+        "projection",
+        "effectivePolicies",
+        "intrinsicDisposition",
+        "diagnostics",
+        "clockInterpretation"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "const": "wtc"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "datatype",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/date"
+            },
+            "untilExclusive": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/date"
+                },
+                {
+                  "const": "10000-01-01"
+                }
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "untilExclusive"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "provider",
+        "release",
+        "sha256",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}$(?![\\s\\S])"
+    },
+    "mapping": {
+      "type": "object",
+      "properties": {
+        "cardinality": {
+          "enum": [
+            "zero",
+            "one",
+            "many",
+            "unresolved"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        },
+        "omittedOutOfRange": {
+          "$ref": "#/$defs/uint"
+        }
+      },
+      "required": [
+        "cardinality",
+        "candidates",
+        "omittedOutOfRange"
+      ],
+      "additionalProperties": false
+    },
+    "candidate": {
+      "type": "object",
+      "properties": {
+        "instant": {
+          "$ref": "#/$defs/instant"
+        },
+        "offsetSeconds": {
+          "$ref": "#/$defs/integer"
+        }
+      },
+      "required": [
+        "instant",
+        "offsetSeconds"
+      ],
+      "additionalProperties": false
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{0,8}[1-9])?Z$(?![\\s\\S])"
+    },
+    "integer": {
+      "type": "string",
+      "pattern": "^(?:0|-?[1-9][0-9]*)$(?![\\s\\S])"
+    },
+    "uint": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)$(?![\\s\\S])"
+    },
+    "selection": {
+      "type": "object",
+      "properties": {
+        "instant": {
+          "$ref": "#/$defs/instant"
+        },
+        "offsetSeconds": {
+          "$ref": "#/$defs/integer"
+        },
+        "origin": {
+          "enum": [
+            "intrinsic",
+            "zoneCandidate"
+          ]
+        }
+      },
+      "required": [
+        "instant",
+        "offsetSeconds",
+        "origin"
+      ],
+      "additionalProperties": false
+    },
+    "projection": {
+      "type": "object",
+      "properties": {
+        "local": {
+          "$ref": "#/$defs/local"
+        },
+        "offsetSeconds": {
+          "$ref": "#/$defs/integer"
+        },
+        "zone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "local",
+        "offsetSeconds",
+        "zone"
+      ],
+      "additionalProperties": false
+    },
+    "local": {
+      "type": "string",
+      "pattern": "^(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{0,8}[1-9])?$(?![\\s\\S])"
+    },
+    "policies": {
+      "type": "object",
+      "properties": {
+        "conflictAuthority": {
+          "enum": [
+            "reject",
+            "temporal",
+            "reference",
+            "preserve"
+          ]
+        },
+        "disambiguation": {
+          "enum": [
+            "preserve",
+            "earlier",
+            "later",
+            "reject"
+          ]
+        },
+        "gapPolicy": {
+          "const": "preserveClaim"
+        }
+      },
+      "required": [
+        "conflictAuthority",
+        "disambiguation",
+        "gapPolicy"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "claim",
+            "authority",
+            "mapping",
+            "selection",
+            "projection",
+            "materialization",
+            "export"
+          ]
+        }
+      },
+      "required": [
+        "reason",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "effectiveSettings": {
+      "type": "object",
+      "properties": {
+        "conflictAuthority": {
+          "enum": [
+            "reject",
+            "temporal",
+            "reference",
+            "preserve"
+          ]
+        },
+        "disambiguation": {
+          "enum": [
+            "preserve",
+            "earlier",
+            "later",
+            "reject"
+          ]
+        },
+        "gap": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "enum": [
+                    "reject",
+                    "preserveClaim"
+                  ]
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "enum": [
+                    "previousValid",
+                    "nextValid"
+                  ]
+                },
+                "fractionScale": {
+                  "$ref": "#/$defs/scale"
+                }
+              },
+              "required": [
+                "action",
+                "fractionScale"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "conflictAuthority",
+        "disambiguation",
+        "gap"
+      ]
+    },
+    "scale": {
+      "type": "string",
+      "pattern": "^[0-9]$(?![\\s\\S])"
+    },
+    "position": {
+      "type": "object",
+      "properties": {
+        "tai": {
+          "$ref": "#/$defs/exactNumber"
+        },
+        "utc": {
+          "type": "string",
+          "pattern": "^(?:(?:19(?:7[2-9]|[89][0-9])|[2-9][0-9]{3})-(?:0[1-9]|1[012])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z)$(?![\\s\\S])"
+        },
+        "local": {
+          "type": "string",
+          "pattern": "^(?:(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])$(?![\\s\\S])"
+        },
+        "fraction": {
+          "type": "string",
+          "pattern": "^(?:0|[0-9]*[1-9])$(?![\\s\\S])"
+        },
+        "leap": {
+          "enum": [
+            "ordinary",
+            "inserted"
+          ]
+        },
+        "offsetSeconds": {
+          "$ref": "#/$defs/integer"
+        },
+        "zone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timezoneAuthority": {
+          "$ref": "#/$defs/authority"
+        },
+        "mappingAuthority": {
+          "$ref": "#/$defs/mappingIdentity"
+        }
+      },
+      "required": [
+        "tai",
+        "utc",
+        "local",
+        "fraction",
+        "leap",
+        "offsetSeconds",
+        "zone",
+        "timezoneAuthority",
+        "mappingAuthority"
+      ],
+      "additionalProperties": false
+    },
+    "exactNumber": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "exactNumber"
+        },
+        "coefficient": {
+          "type": "string",
+          "pattern": "^(?:0|-?[1-9](?:[0-9]*[1-9])?)$(?![\\s\\S])"
+        },
+        "exponent": {
+          "type": "string",
+          "pattern": "^(?:0|-?[1-9][0-9]*)$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "category",
+        "coefficient",
+        "exponent"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "coefficient": {
+                "const": "0"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "exponent": {
+                "const": "0"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mappingIdentity": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "const": "aeon.utc-tai.v1"
+        },
+        "version": {
+          "const": "1"
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "epoch": {
+          "const": "1970-01-01T00:00:00 TAI"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{64})$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "profile",
+        "version",
+        "authority",
+        "release",
+        "epoch",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "numericHistory": {
+      "enum": [
+        "none-declared",
+        "approximation-declared"
+      ]
+    },
+    "duration": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/finiteAmount"
+        },
+        {
+          "$ref": "#/$defs/derivedAmount"
+        }
+      ]
+    },
+    "finiteAmount": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "$ref": "#/$defs/finiteNumber"
+        },
+        "history": {
+          "$ref": "#/$defs/numericHistory"
+        }
+      },
+      "required": [
+        "number"
+      ],
+      "additionalProperties": false
+    },
+    "finiteNumber": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "finiteNumber"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[+-]?(?:(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "category",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "derivedAmount": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "$ref": "#/$defs/exactNumber"
+        },
+        "history": {
+          "$ref": "#/$defs/numericHistory"
+        }
+      },
+      "required": [
+        "number",
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.temporal.wtc-elapsed-materialization.v1"
+        },
+        "operation": {
+          "const": "materializeElapsed"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "instant": {
+              "$ref": "#/$defs/instantRecord"
+            }
+          },
+          "required": [
+            "instant"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "const": "aeon.wtc.elapsed-materialization.v1"
+            },
+            "form": {
+              "enum": [
+                "local-wtc",
+                "utc-wtc"
+              ]
+            },
+            "fractionScale": {
+              "enum": [
+                "minimal",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9"
+              ]
+            }
+          },
+          "required": [
+            "form",
+            "fractionScale"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "binding",
+        "operation",
+        "input",
+        "policy"
+      ],
+      "additionalProperties": false
+    },
+    "authorityPair": {
+      "type": "object",
+      "properties": {
+        "mappingAuthority": {
+          "$ref": "#/$defs/mappingIdentity"
+        },
+        "timezoneAuthority": {
+          "$ref": "#/$defs/authority"
+        }
+      },
+      "required": [
+        "mappingAuthority",
+        "timezoneAuthority"
+      ],
+      "additionalProperties": false
+    },
+    "verificationInput": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "$ref": "#/$defs/instantRecord"
+        },
+        "evidence": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "record",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "verificationResponse": {
+      "type": "object",
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified"
+      ],
+      "additionalProperties": false
+    },
+    "work": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "const": "0"
+        },
+        "mapping": {
+          "const": "0"
+        },
+        "verification": {
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        "providerCallbacks": {
+          "const": "0"
+        },
+        "verifierCallbacks": {
+          "enum": [
+            "0",
+            "1"
+          ]
+        }
+      },
+      "required": [
+        "authority",
+        "mapping",
+        "verification",
+        "providerCallbacks",
+        "verifierCallbacks"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "verification": {
+            "const": "0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verifierCallbacks": {
+            "const": "0"
+          }
+        }
+      }
+    },
+    "valueResult": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "const": "value"
+        },
+        "operation": {
+          "const": "materializeElapsed"
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "literal": {
+              "type": "object",
+              "properties": {
+                "datatype": {
+                  "const": "wtc"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "datatype",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "instant": {
+              "$ref": "#/$defs/instantRecord"
+            }
+          },
+          "required": [
+            "literal",
+            "instant"
+          ],
+          "additionalProperties": false
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "const": "aeon.wtc.elapsed-materialization.v1"
+            },
+            "form": {
+              "enum": [
+                "local-wtc",
+                "utc-wtc"
+              ]
+            },
+            "fractionScale": {
+              "enum": [
+                "minimal",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9"
+              ]
+            },
+            "evaluation": {
+              "const": "exact-for-operands"
+            }
+          },
+          "required": [
+            "profile",
+            "form",
+            "fractionScale",
+            "evaluation"
+          ],
+          "additionalProperties": false
+        },
+        "work": {
+          "$ref": "#/$defs/work"
+        }
+      },
+      "required": [
+        "outcome",
+        "operation",
+        "value",
+        "metadata",
+        "work"
+      ],
+      "additionalProperties": false
+    },
+    "diagnosticResult": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "const": "diagnostic"
+        },
+        "reason": {
+          "enum": [
+            "invalid_request",
+            "unsupported_binding",
+            "unsupported_operation",
+            "unsupported_capability",
+            "invalid_policy",
+            "unsupported_profile",
+            "invalid_operand",
+            "untrusted_provenance",
+            "assessment_context_mismatch",
+            "invalid_verifier_response",
+            "verifier_failure",
+            "unrepresentable_result",
+            "resource_limit",
+            "cancelled",
+            "deadline_exceeded"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "admission",
+            "shape",
+            "policy",
+            "operand",
+            "trust",
+            "output",
+            "execution"
+          ]
+        },
+        "location": {
+          "enum": [
+            "root",
+            "policy",
+            "instant",
+            "result"
+          ]
+        },
+        "work": {
+          "$ref": "#/$defs/work"
+        }
+      },
+      "required": [
+        "outcome",
+        "reason",
+        "stage",
+        "location",
+        "work"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/valueResult"
+        },
+        {
+          "$ref": "#/$defs/diagnosticResult"
+        }
+      ]
+    },
+    "operationLimits": {
+      "type": "object",
+      "properties": {
+        "rawInputBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "logicalRequestBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "textBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "assessmentBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "verificationWork": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "verificationInputBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "verificationInputBytesTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "verificationResponseBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "verificationResponseBytesTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "resultBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "rawOutputBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "numericCharacters": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "coefficientDigits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "exponentDigits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "exponentMagnitude": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "fractionDigits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "literalCharacters": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "object",
+          "properties": {
+            "rawInputBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "logicalRequestBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "nodes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "textBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "assessmentBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "verificationWork": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "verificationInputBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "verificationInputBytesTotal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "verificationResponseBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "verificationResponseBytesTotal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "resultBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "rawOutputBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "numericCharacters": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "coefficientDigits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "exponentDigits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "exponentMagnitude": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "fractionDigits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "literalCharacters": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "rawInputBytes",
+            "logicalRequestBytes",
+            "depth",
+            "nodes",
+            "textBytes",
+            "assessmentBytes",
+            "verificationWork",
+            "verificationInputBytes",
+            "verificationInputBytesTotal",
+            "verificationResponseBytes",
+            "verificationResponseBytesTotal",
+            "resultBytes",
+            "rawOutputBytes",
+            "numericCharacters",
+            "coefficientDigits",
+            "exponentDigits",
+            "exponentMagnitude",
+            "fractionDigits",
+            "literalCharacters"
+          ]
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

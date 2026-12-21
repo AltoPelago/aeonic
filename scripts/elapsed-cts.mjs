@@ -8,7 +8,7 @@ import {
   createWtcTransitionAuthority,
 } from '../src/wtc-authority.js';
 import { createElapsedContext, LIMITS } from '../src/temporal-wtc-elapsed.js';
-const compact = (x) =>
+export const compact = (x) =>
   JSON.stringify(x, (_, v) =>
     v && typeof v === 'object' && !Array.isArray(v)
       ? Object.fromEntries(
@@ -30,7 +30,7 @@ function verifier(mode) {
     };
   };
 }
-function authority(pin, zones, mode) {
+export function authority(pin, zones, mode) {
   if (mode === 'unavailable') return null;
   const { sha256, ...rest } = pin,
     data = { ...rest, zones };
