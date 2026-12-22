@@ -89,7 +89,7 @@
     }
   },
   "implementation_files_sha256": {
-    ".gitattributes": "fa56027c88becaf5f35307bd58f18f822417fcddc77439a0330741424433b0b7",
+    ".gitattributes": "e761252f13e2c7b391d7718d9a01bc2fa1132149c93b0db229c069bb45a7a782",
     "src/string.js": "9282c415c14ab271fe8cae8502ae99be648b6b041eacc80ffb7ce6d9ffba4697",
     "src/string-admission.js": "e393c482768ae2e105c01be398988ecd56bcea7d0cd9c041ae52a48b5a903caa",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",

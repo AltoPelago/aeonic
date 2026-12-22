@@ -1,4 +1,4 @@
-name: List operations (working 0.1)
+name: List operations (snapshot 0.1 and next 0.2)
 on:
   pull_request:
   workflow_dispatch:
@@ -26,20 +26,36 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           repository: aeonite-org/aeonite-specs
-          ref: 815dac853bc6e25bac2232e57445e0e73fd96c9d
+          ref: c1431b2bdfbe3fcadaa291ac4f9c8c6ee1c8220b
           path: .specs
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           repository: aeonite-org/aeonite-cts
-          ref: 7e33fea7dd26c7eff971e98b1c3a6480c6bef50c
+          ref: 7e39328c0a6828b1f1bfd897fffcb73a65ba0260
           path: .cts
       - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
-      - name: Test list operations and mutable conformance
+      - name: Verify adopted resources and native controls
+        run: |
+          for file in resources/list/list-*.json; do
+            cmp "$file" ".specs/resources/aeonic-operations/v1/snapshots/0.1/$(basename "$file")"
+          done
+          node --test test/list*.test.js
+          python3 -m unittest discover -s implementations/python -p test_list_operations.py
+      - name: Reproduce frozen and working reports independently
         env:
           AEONIC_SPECS_ROOT: .specs
           AEONIC_CTS_ROOT: .cts
         run: |
-          node --test test/list*.test.js
-          python3 -m unittest discover -s implementations/python -p test_list_operations.py
-          npm run cts:list
-          npm run cts:list:python
+          set -eu
+          for provider in node python; do
+            suffix=''
+            runtime=node${{ matrix.node }}
+            if [ "$provider" = python ]; then
+              suffix=:python
+              runtime=python$(python3 -c 'import sys; print("%d%d" % sys.version_info[:2])')
+            fi
+            npm run --silent "cts:list$suffix" > frozen.json
+            cmp frozen.json "conformance/results/list/$runtime-snapshot-0.1.json"
+            npm run --silent "cts:list$suffix" -- --next > working.json
+            cmp working.json "conformance/results/list/$runtime-next-0.2.json"
+          done

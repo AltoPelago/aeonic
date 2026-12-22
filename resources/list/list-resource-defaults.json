@@ -1,0 +1,13 @@
+{
+  "rawInputBytes": 65536,
+  "logicalRequestBytes": 65536,
+  "depth": 32,
+  "nodes": 8192,
+  "textBytes": 65536,
+  "numericBytes": 4096,
+  "inputElements": 1024,
+  "outputElements": 1024,
+  "concatOperands": 256,
+  "listWork": 65536,
+  "resultBytes": 262144
+}
