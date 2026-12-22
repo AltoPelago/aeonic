@@ -1491,6 +1491,10 @@ class _MaterializationRun(Run):
         self.checking = True
         self.need(self.inspect(x, {}), bad)
         claim = parse_claim(x["assessment"]["claim"]["text"])
+        # Check the original lookup even if a gap or conflict selected
+        # another reading. A Z claim already specifies a UTC clock.
+        assessment = x["assessment"]
+        self.need(w.covers(assessment["authority"], claim["position"]), bad)
         resolution = x["resolution"]
         if claim["anchor"] == "Z":
             self.need(
@@ -1508,14 +1512,35 @@ class _MaterializationRun(Run):
 
         # M(D) gives one offset per UTC day. Only compare retained
         # coordinates, without looking up any actual leap events.
+        # A mapped origin uses its local wall reading. Intrinsic choices,
+        # reassessments and shift projections use the UTC base second.
+        mapped_origin = (
+            claim["anchor"] != "Z"
+            and (assessment["selected"] or {}).get("origin") != "intrinsic"
+            and not (
+                assessment["offsetAgreement"] == "nonmatching"
+                and resolution["conflictAuthority"] == "temporal"
+            )
+        )
         facts = []
-        for pos in positions:
+        for index, pos in enumerate(positions):
             at = coordinate(pos["utc"])
             seconds = (at - _EPOCH) // NS
             day = seconds // 86400
             delta = parts(pos["tai"])[0] - int(pos["leap"] == "inserted") - seconds
+            can_be_origin = index != len(positions) - 1 or not (
+                x["lastShift"]
+                or x["utcMappingReassessment"]
+                or x["timezoneReassessment"]
+            )
+            query = (
+                coordinate(pos["local"])
+                if mapped_origin and can_be_origin and pos == x["original"]
+                else at
+            )
             self.need(
-                at >= coordinate("1972-01-01T00:00:00")
+                w.covers(pos["timezoneAuthority"], query)
+                and at >= coordinate("1972-01-01T00:00:00")
                 and -2147483648 <= delta <= 2147483647
                 and day * 86400 + delta > 0,
                 bad,
@@ -1525,6 +1550,15 @@ class _MaterializationRun(Run):
             if not x["lastShift"]:
                 self.need(pos["tai"] == x["original"]["tai"], bad)
             facts.append((pos, day, delta))
+
+        def correction_after(pos):
+            # Insertion requires +1. Ordinary 23:59:59 excludes -1.
+            return (
+                2
+                if pos["leap"] == "inserted"
+                else int(pos["utc"].endswith("23:59:59Z"))
+            )
+
         for pos, day, delta in facts:
             for other, following, later in facts:
                 if (
@@ -1532,20 +1566,57 @@ class _MaterializationRun(Run):
                     and pos["mappingAuthority"] == other["mappingAuthority"]
                 ):
                     span = following - day
-                    # Insertion requires +1. Ordinary 23:59:59 excludes -1.
-                    correction = 0
-                    if span:
-                        correction = (
-                            2
-                            if pos["leap"] == "inserted"
-                            else int(pos["utc"].endswith("23:59:59Z"))
-                        )
+                    correction = correction_after(pos) if span else 0
                     self.need(correction - span <= later - delta <= span, bad)
                 if (
                     pos["utc"] == other["utc"]
                     and pos["timezoneAuthority"] == other["timezoneAuthority"]
                 ):
                     self.need(pos["offsetSeconds"] == other["offsetSeconds"], bad)
+        # The later replacement must consume a projection, even if its
+        # input looks identical to the original local mapping.
+        pm, pt, current = x["previousMapping"], x["previousTimezone"], x["current"]
+        if pm or pt:
+            joint = pm == pt
+            zone = current["timezoneAuthority"]
+            mapping = current["mappingAuthority"]
+            # A timezone-only replacement preserves the UTC coordinate.
+            timezone_last = (
+                pt
+                and pt["mappingAuthority"] == mapping
+                and (not pm or w.covers(pt["timezoneAuthority"], coordinate(pt["utc"])))
+                and w.covers(zone, coordinate(pt["utc"]))
+            )
+
+            # Bound UTC midnights using the maximum one-second daily
+            # change from each retained offset under the new mapping.
+            def possible_projection():
+                second = parts(pm["tai"])[0]
+                coverage = zone["coverage"]
+                start = (w.date_point(coverage["from"]) - _EPOCH) // DAY
+                end = (w.date_point(coverage["untilExclusive"]) - _EPOCH) // DAY
+                return all(
+                    start * 86400
+                    + delta
+                    - abs(start - day)
+                    + (correction_after(pos) if start > day else 0)
+                    <= second
+                    < end * 86400 + delta + abs(end - day)
+                    for pos, day, delta in facts
+                    if pos["mappingAuthority"] == mapping
+                )
+
+            mapping_last = (
+                pm
+                and (joint or pm["timezoneAuthority"] == zone)
+                and (
+                    not pt
+                    or joint
+                    or w.covers(pm["timezoneAuthority"], coordinate(pm["utc"]))
+                )
+                and possible_projection()
+            )
+            self.need(timezone_last or mapping_last, bad)
         self.checking = False
         self.lim = lim
         self.ordered("instantRecord", x)

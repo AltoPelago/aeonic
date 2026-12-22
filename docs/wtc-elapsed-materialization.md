@@ -74,6 +74,19 @@ Boolean `verified` field. Affirm only authenticated records including all
 history, leap facts and authority projections. Verification failure never
 triggers fresh resolution. Only the current pair needs approval.
 
+Before verification both providers check the original lookup, retained
+positions and possible ordering of the last authority replacements. A local
+mapping uses the wall reading. A projection uses the UTC base second. For
+example, a covered local reading at 00:30 with offset +01:00 can map to the
+preceding UTC date. If a conflicting offset wins, both lookups must fit.
+
+A timezone-only replacement preserves UTC. For a changed UTC mapping, the
+record may omit the new projection at the time of replacement. The providers
+use the retained TAI and UTC pairs to bound coverage, allowing up to one
+second of adjustment per intervening day. These are consistency checks.
+The trusted verifier must authenticate the full history and actual leap
+schedule, including projections absent from the record.
+
 [Invocation limits](../resources/wtc/wtc-elapsed-materialization-resource-defaults.json)
 apply to the complete input on both paths. An attempted portable verification
 costs one unit. A matching handle costs zero. Neither performs mapping or

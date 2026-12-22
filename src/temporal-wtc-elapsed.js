@@ -20,7 +20,14 @@ import {
   namedZone,
   parseClaim,
 } from './wtc-data.js';
-import { authorityState, createWtcTrustStore, isTrustStore, validPin, covers } from './wtc-authority.js';
+import {
+  authorityState,
+  createWtcTrustStore,
+  isTrustStore,
+  validPin,
+  covers,
+  datePoint,
+} from './wtc-authority.js';
 import { elapsedQueries, validateElapsedEvidence, elapsedEvidence } from './temporal-wtc.js';
 import { admitElapsed } from './temporal-wtc-civil-day.js';
 
@@ -1152,6 +1159,9 @@ class MaterializationRun extends Run {
     this.checking = true;
     this.need(this.inspect(x, {}), badRecord);
     const claim = parseClaim(x.assessment.claim.text);
+    // The original lookup must fit even when a conflict or gap selected
+    // a different reading. For Z the authored clock already denotes UTC.
+    this.need(covers(x.assessment.authority, claim.position), badRecord);
     if (claim.anchor === 'Z') {
       const resolution = x.resolution;
       this.need(
@@ -1170,13 +1180,25 @@ class MaterializationRun extends Run {
     // Under one mapping, M(D) is constant within a UTC date. Its
     // cumulative offset can change by at most one per midnight. We can
     // reject contradictions without consulting the actual leap schedule.
-    const facts = positions.map((pos) => {
+    // Local mapping queries are covered at the wall reading. Z anchors,
+    // intrinsic overrides and subsequent projections use the UTC instant.
+    // A retained prior position may be the original before the first shift.
+    const mappedOrigin =
+      claim.anchor !== 'Z' &&
+      x.assessment.selected?.origin !== 'intrinsic' &&
+      !(x.assessment.offsetAgreement === 'nonmatching' && x.resolution.conflictAuthority === 'temporal');
+    const facts = positions.map((pos, index) => {
       const at = coordinate(pos.utc);
       const seconds = (at - EPOCH) / NS,
         day = seconds / 86400n;
       const delta = parts(pos.tai)[0] - BigInt(pos.leap === 'inserted') - seconds;
+      const canBeOrigin =
+        index !== positions.length - 1 ||
+        !(x.lastShift || x.utcMappingReassessment || x.timezoneReassessment);
+      const query = mappedOrigin && canBeOrigin && same(pos, x.original) ? coordinate(pos.local) : at;
       this.need(
-        at >= coordinate('1972-01-01T00:00:00') &&
+        covers(pos.timezoneAuthority, query) &&
+          at >= coordinate('1972-01-01T00:00:00') &&
           delta >= -2147483648n &&
           delta <= 2147483647n &&
           day * 86400n + delta > 0n,
@@ -1186,23 +1208,53 @@ class MaterializationRun extends Run {
       if (!x.lastShift) this.need(same(pos.tai, x.original.tai), badRecord);
       return { pos, day, delta };
     });
+    // An insertion requires +1. An observed 23:59:59 rules out -1.
+    const correctionAfter = (pos) => (pos.leap === 'inserted' ? 2n : pos.utc.endsWith('23:59:59Z') ? 1n : 0n);
     for (const { pos, day, delta } of facts) {
       for (const { pos: other, day: next, delta: later } of facts) {
         if (day <= next && same(pos.mappingAuthority, other.mappingAuthority)) {
           const span = next - day;
-          // An insertion requires +1. An observed 23:59:59 rules out -1.
-          const correction = !span
-            ? 0n
-            : pos.leap === 'inserted'
-              ? 2n
-              : pos.utc.endsWith('23:59:59Z')
-                ? 1n
-                : 0n;
+          const correction = span ? correctionAfter(pos) : 0n;
           this.need(later - delta <= span && later - delta >= correction - span, badRecord);
         }
         if (pos.utc === other.utc && same(pos.timezoneAuthority, other.timezoneAuthority))
           this.need(pos.offsetSeconds === other.offsetSeconds, badRecord);
       }
+    }
+    // Check each possible last replacement. Earlier replacements force its
+    // input to be a projection, even if its fields equal the original.
+    const { previousMapping: pm, previousTimezone: pt, current } = x;
+    const projected = (pos) => covers(pos.timezoneAuthority, coordinate(pos.utc));
+    if (pm || pt) {
+      const joint = pm && pt && same(pm, pt);
+      // A timezone-only replacement projects the same UTC coordinate.
+      const timezoneLast =
+        pt &&
+        same(pt.mappingAuthority, current.mappingAuthority) &&
+        (!pm || projected(pt)) &&
+        covers(current.timezoneAuthority, coordinate(pt.utc));
+      // A new mapping can change UTC. Each retained offset on that
+      // mapping bounds midnight by at most one second per intervening
+      // day. Reject impossible projections without inferring leap events.
+      const possibleProjection = () => {
+        const second = parts(pm.tai)[0];
+        const { coverage } = current.timezoneAuthority;
+        const start = (datePoint(coverage.from) - EPOCH) / DAY;
+        const end = (datePoint(coverage.untilExclusive) - EPOCH) / DAY;
+        return facts.every(({ pos, day, delta }) => {
+          if (!same(pos.mappingAuthority, current.mappingAuthority)) return true;
+          const span = (d) => (d > day ? d - day : day - d);
+          const correction = start > day ? correctionAfter(pos) : 0n;
+          const earliest = start * 86400n + delta - span(start) + correction;
+          return second >= earliest && second < end * 86400n + delta + span(end);
+        });
+      };
+      const mappingLast =
+        pm &&
+        (joint || same(pm.timezoneAuthority, current.timezoneAuthority)) &&
+        (!pt || joint || projected(pm)) &&
+        possibleProjection();
+      this.need(timezoneLast || mappingLast, badRecord);
     }
     this.checking = false;
     this.lim = limits;

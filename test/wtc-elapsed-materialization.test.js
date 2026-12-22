@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -199,5 +200,199 @@ test('one mapping has one cumulative offset per UTC day', () => {
     };
     const out = format(record, utc).result;
     assert.equal(out.reason ?? out.outcome, expected);
+  }
+});
+test('retained positions must describe a possible order of authority changes', () => {
+  const m = { ...mappingAuthority, release: '2', sha256: '1'.repeat(64) };
+  const t = { ...timezoneAuthority, release: '2', sha256: '2'.repeat(64) };
+  const previousMapping = { ...x.current, mappingAuthority: m, timezoneAuthority: t };
+  const previousTimezone = { ...x.original, mappingAuthority: m, timezoneAuthority: t };
+  const record = {
+    ...x,
+    utcMappingReassessment: true,
+    timezoneReassessment: true,
+    previousMapping,
+    previousTimezone,
+  };
+  const format = create({ ...base, verify: () => ({ verified: false }) }).materializeElapsed;
+  for (const valid of [
+    { ...record, previousTimezone: previousMapping },
+    { ...record, previousTimezone: { ...previousTimezone, mappingAuthority } },
+    { ...record, previousMapping: { ...previousMapping, timezoneAuthority } },
+  ])
+    assert.equal(format(valid, utc).result.reason, 'untrusted_provenance');
+  const result = format(record, utc).result;
+  assert.equal(result.reason, 'invalid_operand');
+  assert.equal(result.work.verification, '0');
+});
+test('each projection must lie inside its retained timezone coverage', () => {
+  for (const [from, untilExclusive, valid] of [
+    ['2024-06-30', '2024-07-01', true],
+    ['2024-07-01', '2025-01-01', false],
+    ['2024-01-01', '2024-06-30', false],
+  ]) {
+    const t = {
+      ...timezoneAuthority,
+      release: '2',
+      sha256: '2'.repeat(64),
+      coverage: { from, untilExclusive },
+    };
+    const pair = { mappingAuthority, timezoneAuthority: t };
+    const record = {
+      ...x,
+      timezoneReassessment: true,
+      previousTimezone: x.current,
+      current: { ...x.current, ...pair },
+    };
+    const format = create({ ...base, allow: [pair], verify: () => ({ verified: false }) }).materializeElapsed;
+    const result = format(record, utc).result;
+    assert.equal(result.reason, valid ? 'untrusted_provenance' : 'invalid_operand');
+    assert.equal(result.work.verification, valid ? '1' : '0');
+  }
+});
+test('a mapped local origin can precede the UTC coverage start', () => {
+  const table = JSON.parse(read('demo-authority'));
+  table.coverage.from = '2024-01-02';
+  const artifact = new TextEncoder().encode(JSON.stringify(table));
+  const authority = createWtcTransitionAuthority({
+    artifact,
+    expectedDigest: createHash('sha256').update(artifact).digest('hex'),
+  });
+  const source = { datatype: 'wtc', text: '2024-01-02T00:30:00&Test/Constant' };
+  const shifted = createElapsedContext({ ...options, authority, trustStore }).shiftElapsed(
+    source,
+    amount('3600'),
+  );
+  assert.ok(shifted.handle);
+  const instant = shifted.result.value;
+  assert.equal(instant.original.utc, '2024-01-01T23:30:00Z');
+  const format = create({
+    ...base,
+    allow: [{ mappingAuthority, timezoneAuthority: authority.pin }],
+  }).materializeElapsed;
+  const out = format(instant, local, { handles: { instant: shifted.handle } });
+  assert.equal(out.result.outcome, 'value');
+  assert.equal(out.result.value.literal.text, '2024-01-02T01:30:00+01:00&Test/Constant');
+});
+test('a temporal conflict still requires coverage at the authored local reading', () => {
+  const source = { datatype: 'wtc', text: '2024-01-01T23:30:00-01:00&Test/Constant' };
+  const policy = { source: { conflictAuthority: 'temporal' } };
+  const record = ctx.shiftElapsed(source, amount('3600'), policy).result.value;
+  const table = JSON.parse(read('demo-authority'));
+  table.coverage.from = '2024-01-02';
+  const artifact = new TextEncoder().encode(JSON.stringify(table));
+  const authority = createWtcTransitionAuthority({
+    artifact,
+    expectedDigest: createHash('sha256').update(artifact).digest('hex'),
+  });
+  const fresh = createElapsedContext({ ...options, authority }).shiftElapsed(source, amount('3600'), policy);
+  assert.equal(fresh.result.reason, 'authority_coverage_unavailable');
+  const pair = { mappingAuthority, timezoneAuthority: authority.pin };
+  const altered = {
+    ...record,
+    assessment: { ...record.assessment, authority: authority.pin },
+    original: { ...record.original, ...pair },
+    current: { ...record.current, ...pair },
+  };
+  const format = create({
+    ...base,
+    allow: [pair, ...allow],
+    verify: () => ({ verified: false }),
+  }).materializeElapsed;
+  assert.equal(format(record, utc).result.reason, 'untrusted_provenance');
+  const result = format(altered, utc).result;
+  assert.equal(result.reason, 'invalid_operand');
+  assert.equal(result.work.verification, '0');
+});
+
+test('a later shift cannot hide an uncovered reassessment projection', () => {
+  const table = JSON.parse(read('demo-authority'));
+  table.coverage.from = '2024-01-02';
+  const artifact = new TextEncoder().encode(JSON.stringify(table));
+  const authority = createWtcTransitionAuthority({
+    artifact,
+    expectedDigest: createHash('sha256').update(artifact).digest('hex'),
+  });
+  const restricted = createElapsedContext({ ...options, authority, trustStore });
+  function check(record, valid) {
+    const { mappingAuthority, timezoneAuthority } = record.current;
+    const f = create({
+      ...base,
+      allow: [{ mappingAuthority, timezoneAuthority }],
+      verify: () => ({ verified: false }),
+    });
+    const result = f.materializeElapsed(record, utc).result;
+    assert.equal(result.reason, valid ? 'untrusted_provenance' : 'invalid_operand');
+    assert.equal(result.work.verification, valid ? '1' : '0');
+  }
+  for (const [time, valid] of [
+    ['00:30', false],
+    ['01:30', true],
+  ]) {
+    const source = { datatype: 'wtc', text: '2024-01-02T' + time + ':00&Test/Constant' };
+    const x = ctx.shiftElapsed(source, amount('3600')).result.value;
+    check(
+      {
+        ...x,
+        previousTimezone: x.original,
+        timezoneReassessment: true,
+        current: { ...x.current, timezoneAuthority: authority.pin },
+      },
+      valid,
+    );
+    const y = restricted.shiftElapsed(source, amount('3600')).result.value;
+    const changed = { ...mappingAuthority, release: '2', sha256: '1'.repeat(64) };
+    const record = {
+      ...y,
+      previousMapping: y.original,
+      previousTimezone: { ...y.current, timezoneAuthority },
+      utcMappingReassessment: true,
+      timezoneReassessment: true,
+      current: { ...y.current, mappingAuthority: changed },
+    };
+    check(record, valid);
+    // Joint replacement can start from the actual local origin.
+    check(
+      { ...record, previousTimezone: y.original, current: { ...record.current, timezoneAuthority } },
+      true,
+    );
+  }
+});
+
+test('joint replacement respects UTC midnight bounds even after another shift', () => {
+  const m = { ...mappingAuthority, release: '2', sha256: '1'.repeat(64) };
+  for (const [day, seconds, first, end, valid] of [
+    ['01T23:59:59', '86402', '02', '04', false],
+    ['02T00:00:00', '86402', '02', '04', true],
+    ['01T00:00:00', '86400', '02', '04', false],
+    ['01T00:00:00', '86400', '01', '04', true],
+    // A positive adjustment could place this prior instant just before midnight.
+    ['03T00:00:00', '-86400', '01', '03', true],
+    ['03T00:00:00', '-86401', '01', '02', false],
+  ]) {
+    const x = ctx.shiftElapsed({ datatype: 'wtc', text: '2024-01-' + day + 'Z&Etc/UTC' }, amount(seconds))
+      .result.value;
+    const t = {
+      ...timezoneAuthority,
+      release: '2',
+      sha256: '2'.repeat(64),
+      coverage: { from: '2024-01-' + first, untilExclusive: '2024-01-' + end },
+    };
+    // A return to the original mapping must respect its observed final second.
+    const returning = seconds === '86402';
+    const previous = returning ? { ...x.original, mappingAuthority: m } : x.original;
+    const pair = { mappingAuthority: returning ? mappingAuthority : m, timezoneAuthority: t };
+    const record = {
+      ...x,
+      previousMapping: previous,
+      previousTimezone: previous,
+      utcMappingReassessment: true,
+      timezoneReassessment: true,
+      current: { ...x.current, ...pair },
+    };
+    const f = create({ ...base, allow: [pair], verify: () => ({ verified: false }) });
+    const result = f.materializeElapsed(record, utc).result;
+    assert.equal(result.reason, valid ? 'untrusted_provenance' : 'invalid_operand');
+    assert.equal(result.work.verification, valid ? '1' : '0');
   }
 });
