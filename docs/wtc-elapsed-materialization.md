@@ -74,6 +74,13 @@ Boolean `verified` field. Affirm only authenticated records including all
 history, leap facts and authority projections. Verification failure never
 triggers fresh resolution. Only the current pair needs approval.
 
+Both providers reject contradictory replacement histories and out-of-coverage
+lookups as `invalid_operand` before calling the verifier. A local mapping uses
+the wall reading. A projection uses the UTC base second. For example, a covered
+local reading at 00:30 with offset +01:00 can map to the preceding UTC date.
+If a conflicting offset wins, the original local lookup and the subsequent
+projection must each fit their respective coverage.
+
 [Invocation limits](../resources/wtc/wtc-elapsed-materialization-resource-defaults.json)
 apply to the complete input on both paths. An attempted portable verification
 costs one unit. A matching handle costs zero. Neither performs mapping or
