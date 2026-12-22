@@ -87,3 +87,18 @@ test/string*.test.js text eol=lf
 tools/playground/strings.* text eol=lf
 .github/workflows/string.yml text eol=lf
 docs/string.md text eol=lf
+
+# Preserve list qualification bytes across Git checkouts.
+resources/list/*.json text eol=lf
+conformance/results/list/*.json text eol=lf
+conformance/list-claims.json text eol=lf
+src/list*.js text eol=lf
+implementations/python/*list_operations.py text eol=lf
+implementations/python/list_values.py text eol=lf
+scripts/list-cts.mjs text eol=lf
+scripts/run-list-cts.py text eol=lf
+test/list*.test.js text eol=lf
+test/list-values.json text eol=lf
+tools/playground/lists.* text eol=lf
+.github/workflows/list.yml text eol=lf
+docs/list.md text eol=lf

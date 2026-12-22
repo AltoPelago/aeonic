@@ -1,0 +1,151 @@
+{
+  "verified_on": "2026-12-23",
+  "target": "aeonic-list-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-list-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "binding": "aeonic.operations.list.v1",
+  "profile": "aeon.list.v1",
+  "capabilities": [
+    "ListOperations"
+  ],
+  "specification_commit": "c1431b2bdfbe3fcadaa291ac4f9c8c6ee1c8220b",
+  "specification_revision": "30994a435c3ed13166efa3480727cb943e40ae60",
+  "cts_commit": "7e39328c0a6828b1f1bfd897fffcb73a65ba0260",
+  "implementation_base_commit": "aa33d19be8446568b5ce60ec3d73bd3c91b2f2d4",
+  "previous_native_review": "https://github.com/AltoPelago/aeonic/pull/13#issuecomment-7961358254",
+  "qualification_scope": "Source qualification of both Aeonic providers for all five ListOperations under frozen 0.1 with preservePath. Includes native tests and independent review. Protocol execution alone cannot establish native conformance. Working 0.2 is recorded separately.",
+  "resource_limits": {
+    "rawInputBytes": 65536,
+    "logicalRequestBytes": 65536,
+    "depth": 32,
+    "nodes": 8192,
+    "textBytes": 65536,
+    "numericBytes": 4096,
+    "inputElements": 1024,
+    "outputElements": 1024,
+    "concatOperands": 256,
+    "listWork": 65536,
+    "resultBytes": 262144
+  },
+  "owning_resources": {
+    "source": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-list-v1.aeon",
+      "sha256": "b6d8181f9fdfc562e3e363a22b71d5bd5f66e2ab681bf973bded77a648147f2b"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/list-contract.schema.json",
+      "sha256": "aa8fdfbe7ed88d000f75f7f5120d0f76eebc75cc1236ba1a893ac4d87ef5c7e0"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/list-resource-defaults.json",
+      "sha256": "7572cc35f61e55dae18cf62793fbada224d35514c047ae49431537c57c32bb62"
+    }
+  },
+  "manifest_sha256": "4268b7623a1069960f104c04c37f8fcb751aed013cc3265f9aeb5b8d63312634",
+  "runner_sha256": "f9a1b6ee61175e4399818810d57f0a32012bc1dd04084037587ffe714eb2fc0c",
+  "suites": [
+    {
+      "id": "operations",
+      "file": "snapshots/0.1/suites/operations.json",
+      "content_sha256": "14215b02467eefac987ba523ed398ab75016fa4e4558f846edacb0b111de172a"
+    },
+    {
+      "id": "indexing",
+      "file": "snapshots/0.1/suites/indexing.json",
+      "content_sha256": "3c23974c69448f8bfe4e60ab2f8e584cc6b4af3e80a7bb0a0d5eb7309cc1e144"
+    },
+    {
+      "id": "representation",
+      "file": "snapshots/0.1/suites/representation.json",
+      "content_sha256": "366e729f64255d2a1bafd3152dd746a0e5b4fa5d8929daaabb7ba523684ddff1"
+    },
+    {
+      "id": "structures",
+      "file": "snapshots/0.1/suites/structures.json",
+      "content_sha256": "f6d4c287ae85ed2c926fa3fa5d627adf7009054d17a121e692bae612e0f274bd"
+    },
+    {
+      "id": "identities",
+      "file": "snapshots/0.1/suites/identities.json",
+      "content_sha256": "0dbab9fd5822d107e3903371892b3e44ef39bc89173fdb4cd4be745daf6124a3"
+    },
+    {
+      "id": "references",
+      "file": "snapshots/0.1/suites/references.json",
+      "content_sha256": "03d66f2b18394e51e6ab9c8230e3d3e46c9600164bf7a2eec0a17c11ef51d1c9"
+    },
+    {
+      "id": "diagnostics",
+      "file": "snapshots/0.1/suites/diagnostics.json",
+      "content_sha256": "1443003a6fb97bdf56d658a478aaca9c701eeffc33588e1ccb26a3a1c0c437d5"
+    },
+    {
+      "id": "resources",
+      "file": "snapshots/0.1/suites/resources.json",
+      "content_sha256": "f00fc62450cc82d3f739ef0a95a0600a2b13d0e9f43afa8fbd2a58ce8065b4de"
+    }
+  ],
+  "working": {
+    "target": "aeonic-list-v1-next",
+    "manifest_sha256": "f8a3757a54f3edc8a7439e999ef02ed9efe8e0b717326915d14df5545c579390",
+    "stable_conformance_claim": false
+  },
+  "runtimes": {
+    "node20": {
+      "provider": "v20.20.2",
+      "controller": "Python 3.9.6",
+      "jsonschema": "4.25.1"
+    },
+    "python39": {
+      "provider": "Python 3.9.6",
+      "controller": "Python 3.9.6",
+      "jsonschema": "4.25.1"
+    },
+    "node24": {
+      "provider": "v24.22.2",
+      "controller": "Python 3.14.3",
+      "jsonschema": "4.26.0"
+    },
+    "python314": {
+      "provider": "Python 3.14.3",
+      "controller": "Python 3.14.3",
+      "jsonschema": "4.26.0"
+    }
+  },
+  "implementation_files_sha256": {
+    ".gitattributes": "e761252f13e2c7b391d7718d9a01bc2fa1132149c93b0db229c069bb45a7a782",
+    "src/list.js": "d0b2877bf288548b4be53f42491a920d92e8619addae8f86ff908b68fc438d61",
+    "src/list-values.js": "447abb410ca2fd97197e263663fbb8c26eacacf814bfa24129c72850d312f6d2",
+    "src/string-admission.js": "e393c482768ae2e105c01be398988ecd56bcea7d0cd9c041ae52a48b5a903caa",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf",
+    "resources/list/lexical.json": "f21ea90226bf19f21e1b3c3b030d6e8d17cb459ad60a6a16e6b9dfcfc60fa4e3",
+    "scripts/list-cts.mjs": "3756f62b7c54c88fad9536ac80cddcd2b056f06438b45664e6a3006a66b5ed21",
+    "scripts/run-list-cts.py": "65d7ded09561f68121450fbb33b3b2234a16be94262a8b721ea0c7e48c75cbfd",
+    "implementations/python/list_operations.py": "803502a3e302e97213ef5968c830b2bcdb4ae3d604fcc6155bc52e97cf012f3d",
+    "implementations/python/list_values.py": "445eb266e08c0ca628999587f34336f838bc580ecdbe1423f40b2b4104353648",
+    "implementations/python/string_operations.py": "37be2bc89fd0dd873f619ce8535fe3a08faa8f40806eb17c2bcfbe0714f508dc",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "implementations/python/test_list_operations.py": "d2f3ee556600e955027ec47744a8b051f308db5c5f2120b51ba7bbb5eb5969fa",
+    "test/list.test.js": "cfa06b23abc8772688750511bc10e6e12a6cbb007393be8c2a5ecaef058dd3f8",
+    "test/list-values.json": "813a859bb444eeb4744f0f0d5f0035b837808cd42b9002bc04d45530959166ae",
+    "test/list-snapshot.test.js": "72425f03f6ebdc1ea13892b5b90da8124f4b87ed869efbe2b033469d2464e514",
+    ".github/workflows/list.yml": "f1eb37147bfc030f349b56b1a31c15e87e9f9ffc35548dd7c9db82808f34a361",
+    "package.json": "af867c8d90771b090fe8b9acf0d4831074158e46c8c2e705ad5ce76590299cd6",
+    "tools/playground/lists.html": "f5aa095f23624a5856f59e029cac6fd93e9f7c9c51d7f02e4565ea9abe8368c4",
+    "tools/playground/lists.mjs": "490bbd247badc1c17d027932e0328907581243b73be00916b9e3d6e1f03952fa",
+    "docs/list.md": "58ffc2e159ee9f1545882f3454cbfd7baca6662465de3a63194760317108de0c"
+  },
+  "report_sha256": {
+    "results/list/node20-next-0.2.json": "57c389f5fac561b92df5ea655bf1212a593a7993103920bfac9531eaf49ed6e4",
+    "results/list/node20-snapshot-0.1.json": "cbae38a49ff6c67e540fbc91258dfe0cf3d3fde3af692b17579c27a2ebda8ec6",
+    "results/list/node24-next-0.2.json": "57c389f5fac561b92df5ea655bf1212a593a7993103920bfac9531eaf49ed6e4",
+    "results/list/node24-snapshot-0.1.json": "cbae38a49ff6c67e540fbc91258dfe0cf3d3fde3af692b17579c27a2ebda8ec6",
+    "results/list/python314-next-0.2.json": "57c389f5fac561b92df5ea655bf1212a593a7993103920bfac9531eaf49ed6e4",
+    "results/list/python314-snapshot-0.1.json": "cbae38a49ff6c67e540fbc91258dfe0cf3d3fde3af692b17579c27a2ebda8ec6",
+    "results/list/python39-next-0.2.json": "57c389f5fac561b92df5ea655bf1212a593a7993103920bfac9531eaf49ed6e4",
+    "results/list/python39-snapshot-0.1.json": "cbae38a49ff6c67e540fbc91258dfe0cf3d3fde3af692b17579c27a2ebda8ec6"
+  }
+}

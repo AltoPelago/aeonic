@@ -6,7 +6,7 @@ Run from the Aeonic checkout with Node 20 or newer:
 npm run playground
 ```
 
-Open **Lists** for [five list operations](../../docs/list.md). Edit typed rows, select an index, add operands to concat or choose Value JSON to supply a complete descriptor. Request JSON accepts the full binding. Reset example restores the composer.
+Open **Lists** for [five snapshot 0.1 list operations](../../docs/list.md). Edit typed rows, select an index, add operands to concat or choose Value JSON to supply a complete descriptor. Request JSON accepts the full binding. Reset example restores the composer.
 
 Open **Strings** to try all six snapshot 0.1 [string operations](../../docs/string.md). Select a scalar tile to set a charAt index. Use Request JSON for numerical bundles or escaped carriage returns. Switching back to JSON after editing the composer replaces the previous JSON draft.
 

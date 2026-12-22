@@ -95,3 +95,15 @@ class ListValidation(unittest.TestCase):
         for x in [num("1"), dict(number=num("1"))]:
             self.assertEqual(limited(x)["reason"], "resource_limit")
         self.assertEqual(limited(seq(num("1")))["outcome"], "value")
+
+
+class Snapshot(unittest.TestCase):
+    def test_frozen_defaults_and_identity(self):
+        from list_operations import CAPABILITY, PROFILE, LIMITS
+
+        root = Path(__file__).resolve().parents[2]
+        defaults = root / "resources/list/list-resource-defaults.json"
+        self.assertEqual(json.loads(defaults.read_bytes()), LIMITS)
+        self.assertEqual(PROFILE, "aeon.list.v1")
+        self.assertEqual(CAPABILITY, "ListOperations")
+        self.assertEqual(BINDING, "aeonic.operations.list.v1")
