@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { exceedsJsonDepth, parseStrictJson } from '../src/json.js';
 import { evaluateJavaScript, evaluatePython, PLAYGROUND_LIMITS, pythonStatus } from './playground-evaluator.mjs';
 
-const assets = new Map(['index.html', 'strings.html', 'strings.mjs', 'wtc.html', 'wtc.mjs', 'app.mjs', 'model.mjs', 'examples.mjs', 'playground.css']
+const assets = new Map(['index.html', 'lists.html', 'lists.mjs', 'strings.html', 'strings.mjs', 'wtc.html', 'wtc.mjs', 'app.mjs', 'model.mjs', 'examples.mjs', 'playground.css']
   .map(name => [`/tools/playground/${name}`, new URL(`../tools/playground/${name}`, import.meta.url)]));
 // Only this pure helper is shared with the browser; the source directory stays closed.
 assets.set('/src/json.js', new URL('../src/json.js', import.meta.url));
@@ -72,7 +72,7 @@ export function createPlaygroundServer({ python = process.env.AEONIC_PLAYGROUND_
         const body = parseStrictJson(text);
         if (!body || typeof body !== 'object' || Array.isArray(body) ||
             Object.keys(body).some(k => !['lane', 'runtime', 'requestText', 'outputPolicyText'].includes(k)) ||
-            !['string', 'wtc', 'offsetMaterialization', 'offsetArithmetic', 'offset', 'comparison', 'finite', 'rational', 'temporal', 'datetime', 'clock', 'anchor'].includes(body.lane) || !['javascript', 'python', 'both'].includes(body.runtime) ||
+            !['list', 'string', 'wtc', 'offsetMaterialization', 'offsetArithmetic', 'offset', 'comparison', 'finite', 'rational', 'temporal', 'datetime', 'clock', 'anchor'].includes(body.lane) || !['javascript', 'python', 'both'].includes(body.runtime) ||
             typeof body.requestText !== 'string') return reply(400, { error: 'Expected lane, runtime and requestText.' });
         const combined = Object.hasOwn(body, 'outputPolicyText');
         if (combined && (!['finite', 'rational'].includes(body.lane) || typeof body.outputPolicyText !== 'string')) return reply(400, { error: 'Output policy text is available only for arithmetic.' });
