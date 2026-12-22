@@ -33,7 +33,7 @@ adds exact division, rational chaining and seven quantization modes through
 is independent of comparison and finite arithmetic; the finite default is unchanged.
 Radix arithmetic remains deferred. Civil dates, clocks and known offsets have
 separate profiles below. [Named-zone civil-day shifts](wtc-civil-day.md),
-[elapsed arithmetic](wtc-elapsed.md)
+[elapsed arithmetic](wtc-elapsed.md), [exact elapsed materialization](wtc-elapsed-materialization.md)
 and [Sun-dial resolution](temporal-wtc-binding.md) have independent snapshot
 0.1 bindings in JavaScript and Python. The [earlier experiments](temporal-wtc-zone-resolution.md)
 remain Python-only.

@@ -1,6 +1,6 @@
 # Exact output for a named-zone instant
 
-Use this working capability after [elapsed arithmetic](wtc-elapsed.md).
+Use this independent capability after [elapsed arithmetic](wtc-elapsed.md).
 Run `npm run playground`, open WTC, run **Into an inserted second** and
 choose **Materialize this instant**. The synthetic mapping lets you try
 `2024-06-30T23:59:60.25+00:00&Etc/UTC` locally or
@@ -81,11 +81,29 @@ timezone queries. Output limits cover literal characters and the full portable
 envelope. Diagnostics carry no output or new handle. Use the same synchronous
 cancellation and monotonic deadline controls as elapsed arithmetic.
 
-## Working conformance
+## Snapshot 0.1 and working 0.2
 
-Set AEONIC_SPECS_ROOT and AEONIC_CTS_ROOT to the checkouts pinned in the
-[workflow](../.github/workflows/elapsed-materialization.yml). Run
-`npm run cts:wtc:elapsed:materialize` and
-`npm run cts:wtc:elapsed:materialize:python`. Append `:integration` to each
-command to run the arithmetic chains separately. Both targets are mutable.
-Their controlled verifiers and synthetic authorities are test fixtures only.
+The [unpublished specification](https://github.com/aeonite-org/aeonite-specs/blob/889dab49e5d39a1c349349fb41980b25a73a02be/docs/aeonic-temporal-wtc-elapsed-materialization-snapshot-0.1.md)
+and [CTS](https://github.com/aeonite-org/aeonite-cts/blob/3b392053c11d546a09ab898c98882a62bdb3aad6/cts/aeonic-temporal-wtc-elapsed-materialization/v1/README.md)
+freeze both output forms under one profile. Set AEONIC_SPECS_ROOT and
+AEONIC_CTS_ROOT to checkouts at the revisions pinned in the
+[workflow](../.github/workflows/elapsed-materialization.yml).
+Run from the repository root with the CTS runner dependencies installed.
+
+```sh
+npm run cts:wtc:elapsed:materialize
+npm run cts:wtc:elapsed:materialize:python
+npm run cts:wtc:elapsed:materialize:integration
+npm run cts:wtc:elapsed:materialize:python:integration
+```
+
+These commands select frozen 0.1. Append `:next` to any command for working
+0.2, for example `npm run cts:wtc:elapsed:materialize:python:integration:next`.
+The first two commands test standalone formatting. Integration separately
+checks arithmetic handle chains through ordinary and inserted seconds.
+
+The [qualification record](../conformance/wtc-elapsed-materialization-claims.json)
+binds reviewed JavaScript and Python sources, native controls and standalone
+frozen executions. Integration and working results are separate evidence.
+A protocol report alone cannot qualify an implementation. The controlled
+verifiers and synthetic authorities establish no production authority trust.

@@ -16,7 +16,13 @@ from `resources/aeonic-operations/v1/snapshots/0.1/` in aeonite-org/aeonite-spec
 at b18246ef915f5e7a58efe7aeac5b29dd5f4a4112 (CC-BY-4.0). They serve as
 verification inputs. Neither civil-day engine loads a timezone authority.
 
-The three `wtc-elapsed-*.json` files are byte copies of the operation
+The elapsed arithmetic files are byte copies of the operation
 schema, authority schema and defaults in the [unpublished elapsed 0.1 snapshot](https://github.com/aeonite-org/aeonite-specs/tree/f3070620496194fe5630502acf6b6752984d59b5/resources/aeonic-operations/v1/snapshots/0.1).
 The playground's `demo-elapsed.json` is a synthetic mapping. Production
 applications supply their own pinned mapping and trusted timezone authority.
+
+The two `wtc-elapsed-materialization-*.json` files are exact copies of the
+contract schema and resource defaults in the [unpublished materialization
+0.1 snapshot](https://github.com/aeonite-org/aeonite-specs/tree/889dab49e5d39a1c349349fb41980b25a73a02be/resources/aeonic-operations/v1/snapshots/0.1)
+(CC-BY-4.0). The [materialization claim](../../conformance/wtc-elapsed-materialization-claims.json)
+records the individual digests and provider evidence.

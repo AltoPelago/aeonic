@@ -19,6 +19,7 @@ to those commits before running commands from the [profile guide](../docs/profil
 | Known-offset arithmetic | [0.1](known-offset-arithmetic-claims.json) | [Arithmetic](../.github/workflows/temporal-known-offset-arithmetic.yml) |
 | Known-offset materialization | [0.1](known-offset-materialization-claims.json) | [Materialization](../.github/workflows/temporal-known-offset-materialization.yml) |
 | Named-zone elapsed arithmetic | [0.1](wtc-elapsed-claims.json) | [Elapsed snapshot and next](../.github/workflows/elapsed.yml) |
+| Exact elapsed materialization | [0.1](wtc-elapsed-materialization-claims.json) | [Materialization snapshot and next](../.github/workflows/elapsed-materialization.yml) |
 | Named-zone civil-day shifts | [0.1](wtc-civil-day-claims.json) | [WTC civil-day job](../.github/workflows/temporal-wtc.yml) |
 | Portable Sun-dial WTC | [0.1](wtc-claims.json) | [WTC](../.github/workflows/temporal-wtc.yml) |
 

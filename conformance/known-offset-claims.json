@@ -130,7 +130,7 @@
     "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
     "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
-    "package.json": "33831e19fab54036e15a81b6b2eff0517f85a6b3dfa9af52323d7c291be34133",
+    "package.json": "8e5e0a400757bc58fcd37dbab8550a7b0cf92abadbd1c01765553cf6bef9ced6",
     "scripts/playground-worker.mjs": "3e91996c80be67fc68d4d8309e8d8495df3655414695222474864c85ee275a73",
     "scripts/playground-evaluator.mjs": "1c9bb74f9c28e13a3861f649501dcbda143e1a58098cc36436a71ba5bb06553a",
     "scripts/playground.mjs": "079a58c13c41e5a2862d2a03dc1c50959aad5f45fc09a4f2b38eb26e0ffc82cf",
@@ -144,8 +144,8 @@
     "test/playground.test.js": "a461ac4065b47dd76b56d77003366ad700fe4f45b79e52504fd933031e1b4ef2",
     ".github/workflows/temporal-known-offset.yml": "08825ece84489dea6a7d8e6033f18a1f01d7502f9f5dccf9fdba98c5dbce5dae",
     "docs/temporal-known-offset.md": "01bcd11ef5071fcda32d00ca42327101ca9a18b6ecaeb208a54f24f3cea6102f",
-    "README.md": "58953720235d2489b80253f3153a88d1656e17d24d1e52a58c6f025c168e6297",
-    "tools/playground/README.md": "ca0873104f8a796040148a98d0caac0782da5a370d585774f9df1f7c3e6c167a"
+    "README.md": "b53c731b7c1e0a98bd36f19c6a30542e17886a77581613397f04294c0506a684",
+    "tools/playground/README.md": "3410899976731026885fc68b11cb402fc6de7425283a0e097173bf34d83cfe7b"
   },
   "calibrator_sha256": "4dea7ad38d1afae263905ef4acb5aa482836f11a95a91ecdc82dea309e236945",
   "artifact_sha256": {

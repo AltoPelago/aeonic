@@ -128,9 +128,9 @@
     "runner_sha256": "c7e4bf43b617b9e33ccd7678bc42cdaecc8e9cd7a95ac2821b19a93df0ec1340"
   },
   "implementation_files_sha256": {
-    ".gitattributes": "4281379e33dd51a3290f9cce5cac42aea72b2892248f320f6f8901a2fd27852d",
+    ".gitattributes": "c7a8f50088c4e9dbaad13daaeaef0bdb96d783ccf9b0440f1c34cedbd085488b",
     ".github/workflows/elapsed.yml": "0c6c97d22c482b8ae73b04a9f10ea126cbaf71caae3aec0e84e1b3fab2d7ecbe",
-    "package.json": "33831e19fab54036e15a81b6b2eff0517f85a6b3dfa9af52323d7c291be34133",
+    "package.json": "8e5e0a400757bc58fcd37dbab8550a7b0cf92abadbd1c01765553cf6bef9ced6",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
     "src/temporal-wtc-elapsed.js": "e52f16eeb7a234400556dc13747b5ecd5f3182f992f0871ff4a2649a4cb26ee9",
     "src/temporal-wtc.js": "eb7904448d447f1341f3a3582bbd4246340499002f14794837f6bf5efbb79fd2",
@@ -158,10 +158,10 @@
     "scripts/run-wtc-elapsed-cts.py": "aee4df124bdfb9af61e9b7f5c417567fabf4bd4682ab1ee30e27f7a005e9be33",
     "scripts/wtc-playground-program.mjs": "23b8ca5e7603f3ab4aa496095ee854c02384404477be205c809561a1e3b75fba",
     "scripts/wtc-playground-program.py": "6d8249ca0e6146e3b07f6ade5df552ada4ee050a62f4fcf6b2c3eb7983ad093b",
-    "tools/playground/wtc.html": "556ef5cab13a50b645b4f68fb275724160158eb714bc914ae6942342433476e7",
+    "tools/playground/wtc.html": "19a5245ab23fd0ba588f8fd495825c08d947b7ffd7979957cf7610fcb98388fc",
     "tools/playground/wtc.mjs": "ccc92ee1a46dd7bfcb97f69ce46fde871bbe8b0c56e3daf2abe51ca630ca150e",
     "docs/wtc-elapsed.md": "35f15dddbc438e874e3fa0f0cf6e08c3742fd1e55130a5e9ccff73a1f8573aee",
-    "resources/wtc/wtc-elapsed-materialization-contract.schema.json": "53b6cde1e8ae8c35afc52427e984fa7e7451eeb06918e2f8491a31bb98ae64df",
+    "resources/wtc/wtc-elapsed-materialization-contract.schema.json": "c25b3700d02fd1fd77234a7b1a39a0b16dbef218a9f170e85e97ebcb3e0a58ab",
     "resources/wtc/wtc-elapsed-materialization-resource-defaults.json": "da9d60b8b19dc843e9b4586d35f2ac3ec0fac33057638d4e6017955f618c36b5"
   },
   "implementations": {
