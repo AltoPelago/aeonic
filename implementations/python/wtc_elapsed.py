@@ -1485,16 +1485,6 @@ class _MaterializationRun(Run):
                 self.need(prior[key] != x["current"][key], bad)
             else:
                 self.need(all(pos[key] == x["current"][key] for pos in positions), bad)
-        # A joint replacement saves one prior position twice. In a sequence
-        # the later replacement already carries the other current identity.
-        pm, pt = x["previousMapping"], x["previousTimezone"]
-        if pm and pt:
-            self.need(
-                pm == pt
-                or pm["timezoneAuthority"] == x["current"]["timezoneAuthority"]
-                or pt["mappingAuthority"] == x["current"]["mappingAuthority"],
-                bad,
-            )
         lim = self.lim
         size = lim["logicalRequestBytes"]
         self.lim = dict(lim, assessmentBytes=size, fractionDigits=size)
@@ -1539,7 +1529,9 @@ class _MaterializationRun(Run):
             day = seconds // 86400
             delta = parts(pos["tai"])[0] - int(pos["leap"] == "inserted") - seconds
             can_be_origin = index != len(positions) - 1 or not (
-                x["lastShift"] or x["utcMappingReassessment"] or x["timezoneReassessment"]
+                x["lastShift"]
+                or x["utcMappingReassessment"]
+                or x["timezoneReassessment"]
             )
             query = (
                 coordinate(pos["local"])
@@ -1579,6 +1571,36 @@ class _MaterializationRun(Run):
                     and pos["timezoneAuthority"] == other["timezoneAuthority"]
                 ):
                     self.need(pos["offsetSeconds"] == other["offsetSeconds"], bad)
+        # The later replacement must consume a projection, even if its
+        # input looks identical to the original local mapping.
+        pm, pt, current = x["previousMapping"], x["previousTimezone"], x["current"]
+        if pm or pt:
+            joint = pm == pt
+            zone = current["timezoneAuthority"]
+            mapping = current["mappingAuthority"]
+            # A timezone-only replacement preserves the UTC coordinate.
+            timezone_last = (
+                pt
+                and pt["mappingAuthority"] == mapping
+                and (not pm or w.covers(pt["timezoneAuthority"], coordinate(pt["utc"])))
+                and w.covers(zone, coordinate(pt["utc"]))
+            )
+            # For a mapping change, only check the new UTC if retained.
+            mapping_last = (
+                pm
+                and (joint or pm["timezoneAuthority"] == zone)
+                and (
+                    not pt
+                    or joint
+                    or w.covers(pm["timezoneAuthority"], coordinate(pm["utc"]))
+                )
+                and all(
+                    w.covers(zone, coordinate(pos["utc"]))
+                    for pos in positions
+                    if pos["tai"] == pm["tai"] and pos["mappingAuthority"] == mapping
+                )
+            )
+            self.need(timezone_last or mapping_last, bad)
         self.checking = False
         self.lim = lim
         self.ordered("instantRecord", x)

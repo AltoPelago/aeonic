@@ -304,3 +304,57 @@ test('a temporal conflict still requires coverage at the authored local reading'
   assert.equal(result.reason, 'invalid_operand');
   assert.equal(result.work.verification, '0');
 });
+
+test('a later shift cannot hide an uncovered reassessment projection', () => {
+  const table = JSON.parse(read('demo-authority'));
+  table.coverage.from = '2024-01-02';
+  const artifact = new TextEncoder().encode(JSON.stringify(table));
+  const authority = createWtcTransitionAuthority({
+    artifact,
+    expectedDigest: createHash('sha256').update(artifact).digest('hex'),
+  });
+  const restricted = createElapsedContext({ ...options, authority, trustStore });
+  function check(record, valid) {
+    const { mappingAuthority, timezoneAuthority } = record.current;
+    const f = create({
+      ...base,
+      allow: [{ mappingAuthority, timezoneAuthority }],
+      verify: () => ({ verified: false }),
+    });
+    const result = f.materializeElapsed(record, utc).result;
+    assert.equal(result.reason, valid ? 'untrusted_provenance' : 'invalid_operand');
+    assert.equal(result.work.verification, valid ? '1' : '0');
+  }
+  for (const [time, valid] of [
+    ['00:30', false],
+    ['01:30', true],
+  ]) {
+    const source = { datatype: 'wtc', text: '2024-01-02T' + time + ':00&Test/Constant' };
+    const x = ctx.shiftElapsed(source, amount('3600')).result.value;
+    check(
+      {
+        ...x,
+        previousTimezone: x.original,
+        timezoneReassessment: true,
+        current: { ...x.current, timezoneAuthority: authority.pin },
+      },
+      valid,
+    );
+    const y = restricted.shiftElapsed(source, amount('3600')).result.value;
+    const changed = { ...mappingAuthority, release: '2', sha256: '1'.repeat(64) };
+    const record = {
+      ...y,
+      previousMapping: y.original,
+      previousTimezone: { ...y.current, timezoneAuthority },
+      utcMappingReassessment: true,
+      timezoneReassessment: true,
+      current: { ...y.current, mappingAuthority: changed },
+    };
+    check(record, valid);
+    // Joint replacement can start from the actual local origin.
+    check(
+      { ...record, previousTimezone: y.original, current: { ...record.current, timezoneAuthority } },
+      true,
+    );
+  }
+});

@@ -1142,15 +1142,6 @@ class MaterializationRun extends Run {
           badRecord,
         );
     }
-    // A joint replacement records the same prior position twice. Otherwise
-    // the more recent replacement must already carry the other current pin.
-    if (x.previousMapping && x.previousTimezone)
-      this.need(
-        same(x.previousMapping, x.previousTimezone) ||
-          same(x.previousMapping.timezoneAuthority, x.current.timezoneAuthority) ||
-          same(x.previousTimezone.mappingAuthority, x.current.mappingAuthority),
-        badRecord,
-      );
     // Check consistency before applying the arithmetic field budgets.
     const limits = this.lim;
     this.lim = {
@@ -1195,7 +1186,8 @@ class MaterializationRun extends Run {
         day = seconds / 86400n;
       const delta = parts(pos.tai)[0] - BigInt(pos.leap === 'inserted') - seconds;
       const canBeOrigin =
-        index !== positions.length - 1 || !(x.lastShift || x.utcMappingReassessment || x.timezoneReassessment);
+        index !== positions.length - 1 ||
+        !(x.lastShift || x.utcMappingReassessment || x.timezoneReassessment);
       const query = mappedOrigin && canBeOrigin && same(pos, x.original) ? coordinate(pos.local) : at;
       this.need(
         covers(pos.timezoneAuthority, query) &&
@@ -1226,6 +1218,32 @@ class MaterializationRun extends Run {
         if (pos.utc === other.utc && same(pos.timezoneAuthority, other.timezoneAuthority))
           this.need(pos.offsetSeconds === other.offsetSeconds, badRecord);
       }
+    }
+    // Check each possible last replacement. Earlier replacements force its
+    // input to be a projection, even if its fields equal the original.
+    const { previousMapping: pm, previousTimezone: pt, current } = x;
+    const projected = (pos) => covers(pos.timezoneAuthority, coordinate(pos.utc));
+    if (pm || pt) {
+      const joint = pm && pt && same(pm, pt);
+      // A timezone-only replacement projects the same UTC coordinate.
+      const timezoneLast =
+        pt &&
+        same(pt.mappingAuthority, current.mappingAuthority) &&
+        (!pm || projected(pt)) &&
+        covers(current.timezoneAuthority, coordinate(pt.utc));
+      // After a mapping change UTC may be unknown. Check it only if a
+      // retained position supplies that TAI instant under the new mapping.
+      const mappingLast =
+        pm &&
+        (joint || same(pm.timezoneAuthority, current.timezoneAuthority)) &&
+        (!pt || joint || projected(pm)) &&
+        positions.every(
+          (pos) =>
+            !same(pos.tai, pm.tai) ||
+            !same(pos.mappingAuthority, current.mappingAuthority) ||
+            covers(current.timezoneAuthority, coordinate(pos.utc)),
+        );
+      this.need(timezoneLast || mappingLast, badRecord);
     }
     this.checking = false;
     this.lim = limits;

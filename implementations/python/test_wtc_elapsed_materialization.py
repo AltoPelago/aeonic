@@ -386,3 +386,41 @@ class MaterializationTests(unittest.TestCase):
         for name in ["original", "current"]:
             changed[name]["timezoneAuthority"] = pin
         self.check_trust_boundary(changed, False)
+
+    def test_shift_after_reassessment(self):
+        restricted, pin = self.restricted_context()
+        zone = self.x["current"]["timezoneAuthority"]
+        changed = dict(
+            self.x["current"]["mappingAuthority"], release="2", sha256="1" * 64
+        )
+        for time, valid in [("00:30", False), ("01:30", True)]:
+            source = dict(datatype="wtc", text=f"2024-01-02T{time}:00&Test/Constant")
+            x = self.elapsed.shift_elapsed(source, amount("3600")).result["value"]
+            self.check_trust_boundary(
+                dict(
+                    x,
+                    previousTimezone=x["original"],
+                    timezoneReassessment=True,
+                    current=dict(x["current"], timezoneAuthority=pin),
+                ),
+                valid,
+            )
+            y = restricted.shift_elapsed(source, amount("3600")).result["value"]
+            record = dict(
+                y,
+                previousMapping=y["original"],
+                previousTimezone=dict(y["current"], timezoneAuthority=zone),
+                utcMappingReassessment=True,
+                timezoneReassessment=True,
+                current=dict(y["current"], mappingAuthority=changed),
+            )
+            self.check_trust_boundary(record, valid)
+            # Joint replacement can start from the actual mapped origin.
+            self.check_trust_boundary(
+                dict(
+                    record,
+                    previousTimezone=y["original"],
+                    current=dict(record["current"], timezoneAuthority=zone),
+                ),
+                True,
+            )
