@@ -430,14 +430,16 @@ class MaterializationTests(unittest.TestCase):
             self.x["current"]["mappingAuthority"], release="2", sha256="1" * 64
         )
         for day, seconds, first, end, valid in [
-            ("01", "86400", "02", "04", False),
-            ("01", "86400", "01", "04", True),
+            ("01T23:59:59", "86402", "02", "04", False),
+            ("02T00:00:00", "86402", "02", "04", True),
+            ("01T00:00:00", "86400", "02", "04", False),
+            ("01T00:00:00", "86400", "01", "04", True),
             # A positive adjustment could place this prior instant just before midnight.
-            ("03", "-86400", "01", "03", True),
-            ("03", "-86401", "01", "02", False),
+            ("03T00:00:00", "-86400", "01", "03", True),
+            ("03T00:00:00", "-86401", "01", "02", False),
         ]:
             x = self.elapsed.shift_elapsed(
-                dict(datatype="wtc", text=f"2024-01-{day}T00:00:00Z&Etc/UTC"),
+                dict(datatype="wtc", text=f"2024-01-{day}Z&Etc/UTC"),
                 amount(seconds),
             ).result["value"]
             zone = dict(
@@ -449,14 +451,22 @@ class MaterializationTests(unittest.TestCase):
                     "untilExclusive": "2024-01-" + end,
                 },
             )
+            # Returning to the original mapping preserves the observed last second.
+            returning = seconds == "86402"
+            previous = (
+                dict(x["original"], mappingAuthority=mapping)
+                if returning
+                else x["original"]
+            )
+            target = x["current"]["mappingAuthority"] if returning else mapping
             record = dict(
                 x,
-                previousMapping=x["original"],
-                previousTimezone=x["original"],
+                previousMapping=previous,
+                previousTimezone=previous,
                 utcMappingReassessment=True,
                 timezoneReassessment=True,
                 current=dict(
-                    x["current"], mappingAuthority=mapping, timezoneAuthority=zone
+                    x["current"], mappingAuthority=target, timezoneAuthority=zone
                 ),
             )
             self.check_trust_boundary(record, valid)

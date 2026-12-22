@@ -1208,18 +1208,13 @@ class MaterializationRun extends Run {
       if (!x.lastShift) this.need(same(pos.tai, x.original.tai), badRecord);
       return { pos, day, delta };
     });
+    // An insertion requires +1. An observed 23:59:59 rules out -1.
+    const correctionAfter = (pos) => (pos.leap === 'inserted' ? 2n : pos.utc.endsWith('23:59:59Z') ? 1n : 0n);
     for (const { pos, day, delta } of facts) {
       for (const { pos: other, day: next, delta: later } of facts) {
         if (day <= next && same(pos.mappingAuthority, other.mappingAuthority)) {
           const span = next - day;
-          // An insertion requires +1. An observed 23:59:59 rules out -1.
-          const correction = !span
-            ? 0n
-            : pos.leap === 'inserted'
-              ? 2n
-              : pos.utc.endsWith('23:59:59Z')
-                ? 1n
-                : 0n;
+          const correction = span ? correctionAfter(pos) : 0n;
           this.need(later - delta <= span && later - delta >= correction - span, badRecord);
         }
         if (pos.utc === other.utc && same(pos.timezoneAuthority, other.timezoneAuthority))
@@ -1249,7 +1244,9 @@ class MaterializationRun extends Run {
         return facts.every(({ pos, day, delta }) => {
           if (!same(pos.mappingAuthority, current.mappingAuthority)) return true;
           const span = (d) => (d > day ? d - day : day - d);
-          return second >= start * 86400n + delta - span(start) && second < end * 86400n + delta + span(end);
+          const correction = start > day ? correctionAfter(pos) : 0n;
+          const earliest = start * 86400n + delta - span(start) + correction;
+          return second >= earliest && second < end * 86400n + delta + span(end);
         });
       };
       const mappingLast =

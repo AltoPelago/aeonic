@@ -1550,6 +1550,15 @@ class _MaterializationRun(Run):
             if not x["lastShift"]:
                 self.need(pos["tai"] == x["original"]["tai"], bad)
             facts.append((pos, day, delta))
+
+        def correction_after(pos):
+            # Insertion requires +1. Ordinary 23:59:59 excludes -1.
+            return (
+                2
+                if pos["leap"] == "inserted"
+                else int(pos["utc"].endswith("23:59:59Z"))
+            )
+
         for pos, day, delta in facts:
             for other, following, later in facts:
                 if (
@@ -1557,14 +1566,7 @@ class _MaterializationRun(Run):
                     and pos["mappingAuthority"] == other["mappingAuthority"]
                 ):
                     span = following - day
-                    # Insertion requires +1. Ordinary 23:59:59 excludes -1.
-                    correction = 0
-                    if span:
-                        correction = (
-                            2
-                            if pos["leap"] == "inserted"
-                            else int(pos["utc"].endswith("23:59:59Z"))
-                        )
+                    correction = correction_after(pos) if span else 0
                     self.need(correction - span <= later - delta <= span, bad)
                 if (
                     pos["utc"] == other["utc"]
@@ -1594,7 +1596,10 @@ class _MaterializationRun(Run):
                 start = (w.date_point(coverage["from"]) - _EPOCH) // DAY
                 end = (w.date_point(coverage["untilExclusive"]) - _EPOCH) // DAY
                 return all(
-                    start * 86400 + delta - abs(start - day)
+                    start * 86400
+                    + delta
+                    - abs(start - day)
+                    + (correction_after(pos) if start > day else 0)
                     <= second
                     < end * 86400 + delta + abs(end - day)
                     for pos, day, delta in facts

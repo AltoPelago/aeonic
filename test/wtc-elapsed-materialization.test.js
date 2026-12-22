@@ -362,27 +362,30 @@ test('a later shift cannot hide an uncovered reassessment projection', () => {
 test('joint replacement respects UTC midnight bounds even after another shift', () => {
   const m = { ...mappingAuthority, release: '2', sha256: '1'.repeat(64) };
   for (const [day, seconds, first, end, valid] of [
-    ['01', '86400', '02', '04', false],
-    ['01', '86400', '01', '04', true],
+    ['01T23:59:59', '86402', '02', '04', false],
+    ['02T00:00:00', '86402', '02', '04', true],
+    ['01T00:00:00', '86400', '02', '04', false],
+    ['01T00:00:00', '86400', '01', '04', true],
     // A positive adjustment could place this prior instant just before midnight.
-    ['03', '-86400', '01', '03', true],
-    ['03', '-86401', '01', '02', false],
+    ['03T00:00:00', '-86400', '01', '03', true],
+    ['03T00:00:00', '-86401', '01', '02', false],
   ]) {
-    const x = ctx.shiftElapsed(
-      { datatype: 'wtc', text: '2024-01-' + day + 'T00:00:00Z&Etc/UTC' },
-      amount(seconds),
-    ).result.value;
+    const x = ctx.shiftElapsed({ datatype: 'wtc', text: '2024-01-' + day + 'Z&Etc/UTC' }, amount(seconds))
+      .result.value;
     const t = {
       ...timezoneAuthority,
       release: '2',
       sha256: '2'.repeat(64),
       coverage: { from: '2024-01-' + first, untilExclusive: '2024-01-' + end },
     };
-    const pair = { mappingAuthority: m, timezoneAuthority: t };
+    // A return to the original mapping must respect its observed final second.
+    const returning = seconds === '86402';
+    const previous = returning ? { ...x.original, mappingAuthority: m } : x.original;
+    const pair = { mappingAuthority: returning ? mappingAuthority : m, timezoneAuthority: t };
     const record = {
       ...x,
-      previousMapping: x.original,
-      previousTimezone: x.original,
+      previousMapping: previous,
+      previousTimezone: previous,
       utcMappingReassessment: true,
       timezoneReassessment: true,
       current: { ...x.current, ...pair },
