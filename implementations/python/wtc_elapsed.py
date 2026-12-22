@@ -1485,12 +1485,26 @@ class _MaterializationRun(Run):
                 self.need(prior[key] != x["current"][key], bad)
             else:
                 self.need(all(pos[key] == x["current"][key] for pos in positions), bad)
+        # A joint replacement saves one prior position twice. In a sequence
+        # the later replacement already carries the other current identity.
+        pm, pt = x["previousMapping"], x["previousTimezone"]
+        if pm and pt:
+            self.need(
+                pm == pt
+                or pm["timezoneAuthority"] == x["current"]["timezoneAuthority"]
+                or pt["mappingAuthority"] == x["current"]["mappingAuthority"],
+                bad,
+            )
         lim = self.lim
         size = lim["logicalRequestBytes"]
         self.lim = dict(lim, assessmentBytes=size, fractionDigits=size)
         self.checking = True
         self.need(self.inspect(x, {}), bad)
         claim = parse_claim(x["assessment"]["claim"]["text"])
+        # Check the original lookup even if a gap or conflict selected
+        # another reading. A Z claim already specifies a UTC clock.
+        assessment = x["assessment"]
+        self.need(w.covers(assessment["authority"], claim["position"]), bad)
         resolution = x["resolution"]
         if claim["anchor"] == "Z":
             self.need(
@@ -1508,14 +1522,33 @@ class _MaterializationRun(Run):
 
         # M(D) gives one offset per UTC day. Only compare retained
         # coordinates, without looking up any actual leap events.
+        # A mapped origin uses its local wall reading. Intrinsic choices,
+        # reassessments and shift projections use the UTC base second.
+        mapped_origin = (
+            claim["anchor"] != "Z"
+            and (assessment["selected"] or {}).get("origin") != "intrinsic"
+            and not (
+                assessment["offsetAgreement"] == "nonmatching"
+                and resolution["conflictAuthority"] == "temporal"
+            )
+        )
         facts = []
-        for pos in positions:
+        for index, pos in enumerate(positions):
             at = coordinate(pos["utc"])
             seconds = (at - _EPOCH) // NS
             day = seconds // 86400
             delta = parts(pos["tai"])[0] - int(pos["leap"] == "inserted") - seconds
+            can_be_origin = index != len(positions) - 1 or not (
+                x["lastShift"] or x["utcMappingReassessment"] or x["timezoneReassessment"]
+            )
+            query = (
+                coordinate(pos["local"])
+                if mapped_origin and can_be_origin and pos == x["original"]
+                else at
+            )
             self.need(
-                at >= coordinate("1972-01-01T00:00:00")
+                w.covers(pos["timezoneAuthority"], query)
+                and at >= coordinate("1972-01-01T00:00:00")
                 and -2147483648 <= delta <= 2147483647
                 and day * 86400 + delta > 0,
                 bad,

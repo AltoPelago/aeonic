@@ -1,3 +1,4 @@
+import hashlib, json
 from copy import deepcopy
 from wtc_authority import create_wtc_trust_store
 from wtc_elapsed import (
@@ -259,3 +260,129 @@ class MaterializationTests(unittest.TestCase):
             )
             out = f(record, policy=self.utc).result
             self.assertEqual(out.get("reason", out["outcome"]), expected)
+
+    def check_trust_boundary(self, record, valid):
+        pair = {
+            k: record["current"][k] for k in ("mappingAuthority", "timezoneAuthority")
+        }
+        calls = []
+
+        def verify(request):
+            calls.append(request)
+            return dict(verified=False)
+
+        ctx = create(**dict(self.base, allow=[pair], verify=verify))
+        result = ctx.materialize_elapsed(record, policy=self.utc).result
+        self.assertEqual(
+            result["reason"], "untrusted_provenance" if valid else "invalid_operand"
+        )
+        self.assertEqual(result["work"]["verification"], "1" if valid else "0")
+        self.assertEqual(len(calls), int(valid))
+
+    def test_replacement_order(self):
+        x = self.x
+        m, t = x["current"]["mappingAuthority"], x["current"]["timezoneAuthority"]
+        other = dict(
+            mappingAuthority=dict(m, release="2", sha256="1" * 64),
+            timezoneAuthority=dict(t, release="2", sha256="2" * 64),
+        )
+        pm, pt = dict(x["current"], **other), dict(x["original"], **other)
+        record = dict(
+            x,
+            previousMapping=pm,
+            previousTimezone=pt,
+            utcMappingReassessment=True,
+            timezoneReassessment=True,
+        )
+        for valid in [
+            dict(record, previousTimezone=pm),
+            dict(record, previousTimezone=dict(pt, mappingAuthority=m)),
+            dict(record, previousMapping=dict(pm, timezoneAuthority=t)),
+        ]:
+            self.check_trust_boundary(valid, True)
+        self.check_trust_boundary(record, False)
+
+    def test_projection_coverage(self):
+        x = self.x
+        for first, end, valid in [
+            ("2024-06-30", "2024-07-01", True),
+            ("2024-07-01", "2025-01-01", False),
+            ("2024-01-01", "2024-06-30", False),
+        ]:
+            with self.subTest(first=first, end=end):
+                pin = dict(
+                    x["current"]["timezoneAuthority"],
+                    release="2",
+                    sha256="2" * 64,
+                    coverage={"from": first, "untilExclusive": end},
+                )
+                self.check_trust_boundary(
+                    dict(
+                        x,
+                        timezoneReassessment=True,
+                        previousTimezone=x["current"],
+                        current=dict(x["current"], timezoneAuthority=pin),
+                    ),
+                    valid,
+                )
+
+    def restricted_context(self):
+        table = json.loads((ROOT / "resources/wtc/demo-authority.json").read_bytes())
+        table["coverage"]["from"] = "2024-01-02"
+        artifact = json.dumps(table).encode()
+        digest = hashlib.sha256(artifact).hexdigest()
+        authority = create_wtc_transition_authority(
+            artifact=artifact, expected_digest=digest
+        )
+        pin = dict(
+            self.x["current"]["timezoneAuthority"],
+            coverage=table["coverage"],
+            sha256=digest,
+        )
+        return (
+            create_elapsed_context(
+                **dict(
+                    self.options,
+                    authority=authority,
+                    trust_store=self.base["trust_store"],
+                )
+            ),
+            pin,
+        )
+
+    def test_local_origin_at_coverage_start(self):
+        ctx, pin = self.restricted_context()
+        source = dict(datatype="wtc", text="2024-01-02T00:30:00&Test/Constant")
+        shifted = ctx.shift_elapsed(source, amount("3600"))
+        x = shifted.result["value"]
+        self.assertEqual(x["original"]["utc"], "2024-01-01T23:30:00Z")
+        fmt = create(
+            **dict(
+                self.base, allow=[dict(self.base["allow"][0], timezoneAuthority=pin)]
+            )
+        )
+        result = fmt.materialize_elapsed(
+            x, policy=self.local, handles=dict(instant=shifted.handle)
+        ).result
+        self.assertEqual(
+            result["value"]["literal"]["text"],
+            "2024-01-02T01:30:00+01:00&Test/Constant",
+        )
+
+    def test_conflict_requires_original_mapping_coverage(self):
+        ctx, pin = self.restricted_context()
+        source = dict(datatype="wtc", text="2024-01-01T23:30:00-01:00&Test/Constant")
+        policy = dict(source=dict(conflictAuthority="temporal"))
+        self.assertEqual(
+            ctx.shift_elapsed(source, amount("3600"), policy=policy).result["reason"],
+            "authority_coverage_unavailable",
+        )
+        record = self.elapsed.shift_elapsed(
+            source, amount("3600"), policy=policy
+        ).result["value"]
+        self.check_trust_boundary(record, True)
+        changed = deepcopy(record)
+        changed["assessment"]["authority"] = pin
+        for name in ["original", "current"]:
+            changed[name]["timezoneAuthority"] = pin
+        self.check_trust_boundary(changed, False)

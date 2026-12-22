@@ -1142,6 +1142,15 @@ class MaterializationRun extends Run {
           badRecord,
         );
     }
+    // A joint replacement records the same prior position twice. Otherwise
+    // the more recent replacement must already carry the other current pin.
+    if (x.previousMapping && x.previousTimezone)
+      this.need(
+        same(x.previousMapping, x.previousTimezone) ||
+          same(x.previousMapping.timezoneAuthority, x.current.timezoneAuthority) ||
+          same(x.previousTimezone.mappingAuthority, x.current.mappingAuthority),
+        badRecord,
+      );
     // Check consistency before applying the arithmetic field budgets.
     const limits = this.lim;
     this.lim = {
@@ -1152,6 +1161,9 @@ class MaterializationRun extends Run {
     this.checking = true;
     this.need(this.inspect(x, {}), badRecord);
     const claim = parseClaim(x.assessment.claim.text);
+    // The original lookup must fit even when a conflict or gap selected
+    // a different reading. For Z the authored clock already denotes UTC.
+    this.need(covers(x.assessment.authority, claim.position), badRecord);
     if (claim.anchor === 'Z') {
       const resolution = x.resolution;
       this.need(
@@ -1170,13 +1182,24 @@ class MaterializationRun extends Run {
     // Under one mapping, M(D) is constant within a UTC date. Its
     // cumulative offset can change by at most one per midnight. We can
     // reject contradictions without consulting the actual leap schedule.
-    const facts = positions.map((pos) => {
+    // Local mapping queries are covered at the wall reading. Z anchors,
+    // intrinsic overrides and subsequent projections use the UTC instant.
+    // A retained prior position may be the original before the first shift.
+    const mappedOrigin =
+      claim.anchor !== 'Z' &&
+      x.assessment.selected?.origin !== 'intrinsic' &&
+      !(x.assessment.offsetAgreement === 'nonmatching' && x.resolution.conflictAuthority === 'temporal');
+    const facts = positions.map((pos, index) => {
       const at = coordinate(pos.utc);
       const seconds = (at - EPOCH) / NS,
         day = seconds / 86400n;
       const delta = parts(pos.tai)[0] - BigInt(pos.leap === 'inserted') - seconds;
+      const canBeOrigin =
+        index !== positions.length - 1 || !(x.lastShift || x.utcMappingReassessment || x.timezoneReassessment);
+      const query = mappedOrigin && canBeOrigin && same(pos, x.original) ? coordinate(pos.local) : at;
       this.need(
-        at >= coordinate('1972-01-01T00:00:00') &&
+        covers(pos.timezoneAuthority, query) &&
+          at >= coordinate('1972-01-01T00:00:00') &&
           delta >= -2147483648n &&
           delta <= 2147483647n &&
           day * 86400n + delta > 0n,
