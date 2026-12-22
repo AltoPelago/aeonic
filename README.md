@@ -10,6 +10,8 @@ marked private and no npm or PyPI installation is required. Each operation
 profile has its own compatibility target. A frozen test target fixes the
 behaviour being checked while the wider specification can still evolve.
 
+Explore [string operations](docs/string.md) in JavaScript, Python or the local playground.
+
 ## Try exact arithmetic
 
 From the repository root, run either example. Both add the same decimal

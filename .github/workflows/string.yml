@@ -1,0 +1,67 @@
+name: String operations (working)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  strings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - node: 20
+            python: '3.9'
+          - node: 24
+            python: '3.14'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: b21ad38d6506811437a08545d2ebc5c287da934b
+          path: .specs
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          repository: aeonite-org/aeonite-cts
+          ref: 4f630f2816d9b73228c67c133bcf82c78c5c029e
+          path: .cts
+      - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
+      - name: Verify native controls and defaults
+        run: |
+          node --test test/string.test.js
+          python3 -m unittest discover -s implementations/python -p test_string_operations.py
+          node --input-type=module <<'JS'
+          import { LIMITS } from './src/string.js';
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          assert.deepEqual(LIMITS, JSON.parse(readFileSync('.specs/resources/aeonic-operations/v1/string-resource-defaults.json')));
+          JS
+          PYTHONPATH=implementations/python python3 - <<'PY'
+          import json
+          from string_operations import LIMITS
+          assert LIMITS == json.load(open('.specs/resources/aeonic-operations/v1/string-resource-defaults.json'))
+          PY
+      - name: Run both working providers
+        env:
+          AEONIC_SPECS_ROOT: .specs
+          AEONIC_CTS_ROOT: .cts
+        run: |
+          npm run --silent cts:string > javascript.json
+          npm run --silent cts:string:python > python.json
+          python3 - <<'PY'
+          import json
+          for provider in ('javascript', 'python'):
+              report = json.load(open(provider + '.json'))
+              print(provider, report)
+              assert report['manifest_sha256'] == '4ef3f084f6fad3067601cb259b411f1de01553e5aee91ffce44c97c03a2793ea'
+              assert report['cases'] == report['executions'] == 181
+              assert report['complete_passing_execution'] and not report['stable_conformance_claim']
+          PY

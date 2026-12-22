@@ -31,3 +31,12 @@ footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; 
 @media(max-width:1120px) { .workspace { grid-template-columns:180px minmax(0,1fr); }.result-panel { grid-column:2; }.examples { grid-row:span 2; }.intro { align-items:flex-start; }.panel { padding:18px; } }
 @media(max-width:700px) { main { padding:22px 14px; }.site-header { height:60px; padding:0 14px; gap:14px; }.brand { font-size:21px; }.repo-link { display:none; }.intro { display:block; }.runtime-picker { margin-top:22px; min-width:0; max-width:100%; }.runtime-picker small { max-width:none; }.capabilities { align-items:flex-start; flex-wrap:wrap; }.lane-buttons { width:100%; flex-wrap:wrap; }.lane-buttons button { flex:1; padding:9px 10px; font-size:11px; }.workspace { display:flex; flex-direction:column; }.workspace>* { width:100%; }.examples { order:0; }.examples>p,.aside-note { display:none; }#example-list { display:flex; overflow-x:auto; gap:5px; padding-bottom:8px; }.example-button { flex:0 0 170px; background:#e7eade; }.input-panel { order:1; }.result-panel { order:2; }.operands { gap:10px; }.panel { padding:16px; }.result-panel { min-height:300px; } }
 @media(max-width:390px) { .operands { grid-template-columns:1fr; }.input-modes button { padding:6px; }.source-badge { font-size:10px; } }
+
+/* The string inspector shows scalar positions without grouping combining marks. */
+#scalars { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0; }
+#scalars > * { display:grid; text-align:center; padding:6px 8px; border:1px solid var(--line); border-radius:6px; min-width:58px; }
+#scalars strong { font: 20px/1.7 ui-monospace,monospace; white-space:pre; }
+#scalars small { font: 10px/1.4 ui-monospace,monospace; }
+#fields textarea { min-height:66px; }
+#fields .remove { margin:0 0 14px; font-size:11px; }
+#workspace .string-result { white-space:pre-wrap; font-family:ui-monospace,monospace; font-size:22px; }

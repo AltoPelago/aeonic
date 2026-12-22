@@ -130,7 +130,7 @@
   "implementation_files_sha256": {
     ".gitattributes": "c7a8f50088c4e9dbaad13daaeaef0bdb96d783ccf9b0440f1c34cedbd085488b",
     ".github/workflows/elapsed.yml": "0c6c97d22c482b8ae73b04a9f10ea126cbaf71caae3aec0e84e1b3fab2d7ecbe",
-    "package.json": "8e5e0a400757bc58fcd37dbab8550a7b0cf92abadbd1c01765553cf6bef9ced6",
+    "package.json": "4957c47af42787cea0b7690bd15ac5cb39a9845984a84320d1f9f92cc66987bd",
     "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
     "src/temporal-wtc-elapsed.js": "0e4427fb96df2e378ab3a667d6d6be2844bf8074ba06c12d4bc922c48c3245dd",
     "src/temporal-wtc.js": "eb7904448d447f1341f3a3582bbd4246340499002f14794837f6bf5efbb79fd2",
