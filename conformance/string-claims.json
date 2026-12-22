@@ -101,7 +101,7 @@
     "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
     "implementations/python/test_string_operations.py": "a96080eb39a7332eb15c514c89861843c35649949e6e0b0fa54b8928b22d7a53",
     "test/string.test.js": "aa47998837d459c132ff2a9fc2066e395ea71ecae55029f04be0fc4a5fbd39da",
-    "test/string-snapshot.test.js": "503e19558744eb56c414660d0033a0354dc3215152e56005c5eda7761f60f148",
+    "test/string-snapshot.test.js": "7bac13d9bc94759f48c31fe46009951219a13a017d303729478a78829ad0b25c",
     ".github/workflows/string.yml": "4780d72694d7366d5b530f38685839c35f638d0521a2c8fd0408af9d064334ba",
     "package.json": "4957c47af42787cea0b7690bd15ac5cb39a9845984a84320d1f9f92cc66987bd",
     "tools/playground/strings.html": "6530ab60b1691262624a32f3e7b9d72c4541136ac3e4ee93b7dcc11670d2f2a2",

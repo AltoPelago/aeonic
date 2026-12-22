@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BINDING, PROFILE, CAPABILITY, LIMITS } from '@altopelago/aeonic/string';
 
@@ -109,9 +109,6 @@ test('old working-only runners cannot silently handle frozen requests and explic
       args[args.indexOf('--sut') + 1],
       provider === 'python' ? /string_operations\.py$/ : /string-cts\.mjs$/,
     );
-    assert.equal(
-      args[args.indexOf('--cwd') + 1],
-      fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, ''),
-    );
+    assert.equal(args[args.indexOf('--cwd') + 1], resolve(root));
   }
 });
