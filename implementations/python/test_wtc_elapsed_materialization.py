@@ -424,3 +424,39 @@ class MaterializationTests(unittest.TestCase):
                 ),
                 True,
             )
+
+    def test_joint_replacement_midnight_bounds(self):
+        mapping = dict(
+            self.x["current"]["mappingAuthority"], release="2", sha256="1" * 64
+        )
+        for day, seconds, first, end, valid in [
+            ("01", "86400", "02", "04", False),
+            ("01", "86400", "01", "04", True),
+            # A positive adjustment could place this prior instant just before midnight.
+            ("03", "-86400", "01", "03", True),
+            ("03", "-86401", "01", "02", False),
+        ]:
+            x = self.elapsed.shift_elapsed(
+                dict(datatype="wtc", text=f"2024-01-{day}T00:00:00Z&Etc/UTC"),
+                amount(seconds),
+            ).result["value"]
+            zone = dict(
+                x["current"]["timezoneAuthority"],
+                release="2",
+                sha256="2" * 64,
+                coverage={
+                    "from": "2024-01-" + first,
+                    "untilExclusive": "2024-01-" + end,
+                },
+            )
+            record = dict(
+                x,
+                previousMapping=x["original"],
+                previousTimezone=x["original"],
+                utcMappingReassessment=True,
+                timezoneReassessment=True,
+                current=dict(
+                    x["current"], mappingAuthority=mapping, timezoneAuthority=zone
+                ),
+            )
+            self.check_trust_boundary(record, valid)

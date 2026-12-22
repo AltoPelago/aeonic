@@ -1585,7 +1585,22 @@ class _MaterializationRun(Run):
                 and (not pm or w.covers(pt["timezoneAuthority"], coordinate(pt["utc"])))
                 and w.covers(zone, coordinate(pt["utc"]))
             )
-            # For a mapping change, only check the new UTC if retained.
+
+            # Bound UTC midnights using the maximum one-second daily
+            # change from each retained offset under the new mapping.
+            def possible_projection():
+                second = parts(pm["tai"])[0]
+                coverage = zone["coverage"]
+                start = (w.date_point(coverage["from"]) - _EPOCH) // DAY
+                end = (w.date_point(coverage["untilExclusive"]) - _EPOCH) // DAY
+                return all(
+                    start * 86400 + delta - abs(start - day)
+                    <= second
+                    < end * 86400 + delta + abs(end - day)
+                    for pos, day, delta in facts
+                    if pos["mappingAuthority"] == mapping
+                )
+
             mapping_last = (
                 pm
                 and (joint or pm["timezoneAuthority"] == zone)
@@ -1594,11 +1609,7 @@ class _MaterializationRun(Run):
                     or joint
                     or w.covers(pm["timezoneAuthority"], coordinate(pm["utc"]))
                 )
-                and all(
-                    w.covers(zone, coordinate(pos["utc"]))
-                    for pos in positions
-                    if pos["tai"] == pm["tai"] and pos["mappingAuthority"] == mapping
-                )
+                and possible_projection()
             )
             self.need(timezone_last or mapping_last, bad)
         self.checking = False

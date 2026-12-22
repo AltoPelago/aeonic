@@ -20,7 +20,14 @@ import {
   namedZone,
   parseClaim,
 } from './wtc-data.js';
-import { authorityState, createWtcTrustStore, isTrustStore, validPin, covers } from './wtc-authority.js';
+import {
+  authorityState,
+  createWtcTrustStore,
+  isTrustStore,
+  validPin,
+  covers,
+  datePoint,
+} from './wtc-authority.js';
 import { elapsedQueries, validateElapsedEvidence, elapsedEvidence } from './temporal-wtc.js';
 import { admitElapsed } from './temporal-wtc-civil-day.js';
 
@@ -1231,18 +1238,25 @@ class MaterializationRun extends Run {
         same(pt.mappingAuthority, current.mappingAuthority) &&
         (!pm || projected(pt)) &&
         covers(current.timezoneAuthority, coordinate(pt.utc));
-      // After a mapping change UTC may be unknown. Check it only if a
-      // retained position supplies that TAI instant under the new mapping.
+      // A new mapping can change UTC. Each retained offset on that
+      // mapping bounds midnight by at most one second per intervening
+      // day. Reject impossible projections without inferring leap events.
+      const possibleProjection = () => {
+        const second = parts(pm.tai)[0];
+        const { coverage } = current.timezoneAuthority;
+        const start = (datePoint(coverage.from) - EPOCH) / DAY;
+        const end = (datePoint(coverage.untilExclusive) - EPOCH) / DAY;
+        return facts.every(({ pos, day, delta }) => {
+          if (!same(pos.mappingAuthority, current.mappingAuthority)) return true;
+          const span = (d) => (d > day ? d - day : day - d);
+          return second >= start * 86400n + delta - span(start) && second < end * 86400n + delta + span(end);
+        });
+      };
       const mappingLast =
         pm &&
         (joint || same(pm.timezoneAuthority, current.timezoneAuthority)) &&
         (!pt || joint || projected(pm)) &&
-        positions.every(
-          (pos) =>
-            !same(pos.tai, pm.tai) ||
-            !same(pos.mappingAuthority, current.mappingAuthority) ||
-            covers(current.timezoneAuthority, coordinate(pos.utc)),
-        );
+        possibleProjection();
       this.need(timezoneLast || mappingLast, badRecord);
     }
     this.checking = false;
