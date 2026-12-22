@@ -2,6 +2,14 @@
 
 Run examples from the [Aeonic repository root](../README.md). For each profile, use the dependency revisions in its [workflow](../.github/workflows).
 
+## String operations snapshot 0.1
+
+The [string API](string.md) implements all six operations under
+`aeon.string.scalar.v1`. Run `npm run cts:string` and `npm run cts:string:python`
+for the frozen target. Append `-- --next` to either command for working 0.2.
+See the [evidence](../conformance/string-claims.json) and
+[dependency pins](../.github/workflows/string.yml).
+
 ## Exact arithmetic and convenience API
 
 The [combined convenience API](convenience.md) calculates and materializes

@@ -71,3 +71,19 @@ scripts/elapsed-materialization-cts.* text eol=lf
 scripts/run-wtc-elapsed-materialization-cts.py text eol=lf
 .github/workflows/elapsed-materialization.yml text eol=lf
 docs/wtc-elapsed-materialization.md text eol=lf
+
+# Preserve the exact string snapshot resources, source and report bytes.
+resources/string/*.json text eol=lf
+conformance/results/string/*.json text eol=lf
+conformance/string-claims.json text eol=lf
+src/string*.js text eol=lf
+src/arithmetic-binding.js text eol=lf
+implementations/python/aeonic.py text eol=lf
+implementations/python/rational_json.py text eol=lf
+implementations/python/*string_operations.py text eol=lf
+scripts/string-cts.mjs text eol=lf
+scripts/run-string-cts.py text eol=lf
+test/string*.test.js text eol=lf
+tools/playground/strings.* text eol=lf
+.github/workflows/string.yml text eol=lf
+docs/string.md text eol=lf

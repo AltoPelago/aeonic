@@ -284,14 +284,14 @@
     "resources/wtc/demo-authority.json": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
     "resources/wtc/README.md": "aefeebc1bab1aac16c09dd66b9bc515193181dbe0aa6f64721ced444d87edd8b",
     ".github/workflows/temporal-wtc.yml": "b2ee70e1e9d706866bb51b0b49f15b66d732704396682a82ed62314ca6f1f7ac",
-    ".gitattributes": "c7a8f50088c4e9dbaad13daaeaef0bdb96d783ccf9b0440f1c34cedbd085488b",
+    ".gitattributes": "fa56027c88becaf5f35307bd58f18f822417fcddc77439a0330741424433b0b7",
     "test/wtc-target.test.js": "5babe42b2851b943096dd63fd282723b563720017f4d44ce0f4a393a11506915",
     "test/wtc-binding.test.js": "b8f2017f04b76181daf57b546ffc12b589f614bb30aaf46d748b8c1c14e1c957",
     "test/wtc-playground.test.js": "696db77fabe4e77bee355e99c51719400b104519d09e3d6280e5f95838abc280",
     "implementations/python/test_wtc_binding.py": "d05fa08e773a6d9f2da09fdd7a3da1a96599944ff6c6e7bae486939599ba8924",
-    "README.md": "a0b2570442b02c50234854720aa79fbd10393c80f6ea6596ef477e43997102c7",
+    "README.md": "a7c050bd6e961442047639e75853ffe355fea9a2dc705518cb9b92e87f8d13a2",
     "docs/temporal-wtc-binding.md": "be3abd70897f2ae4e1f4af39606207fe15e9bdb12bb37eb56e1bb40d0dd97870",
-    "conformance/README.md": "49a9545f7a28ca22d692d3c7fa79c2b170364579d1addd04126cbbce64a38ad0"
+    "conformance/README.md": "6f2e772247d7186ae31bbe145f793a9190d98d6895385c966f736ca06a5d57d9"
   },
   "report_sha256": {
     "results/wtc-adoption-javascript-all-snapshot-0.1.json": "84485139f521f5acc64077ab8a8aea26acd16a4d675241620a9da47989a04289",

@@ -10,7 +10,7 @@ marked private and no npm or PyPI installation is required. Each operation
 profile has its own compatibility target. A frozen test target fixes the
 behaviour being checked while the wider specification can still evolve.
 
-Explore [string operations](docs/string.md) in JavaScript, Python or the local playground.
+Explore [string operations snapshot 0.1](docs/string.md) in JavaScript, Python or the local playground.
 
 ## Try exact arithmetic
 
@@ -68,6 +68,7 @@ for example requests and Python support.
 
 | Task | Start here |
 | --- | --- |
+| Count, index, slice, join, search or trim strings | [String operations](docs/string.md) |
 | Compare numbers, strings, Booleans and symbols | [Comparison](docs/profiles.md#comparison-snapshot-01) |
 | Add, subtract, multiply and select an output format | [Exact arithmetic](docs/profiles.md#exact-arithmetic-and-convenience-api) and [combined API](docs/convenience.md) |
 | Divide exactly or choose a rounding rule | [Rational arithmetic](docs/rational-arithmetic.md) |
@@ -83,7 +84,7 @@ for example requests and Python support.
 
 **Earlier experiments, Python only.** [WTC named-zone resolution and civil-day shifts](docs/temporal-wtc-zone-resolution.md)
 explore how local times behave around zone transitions. These experiments
-are separate from the ten frozen profiles above.
+are separate from the frozen profiles above.
 
 ## How Aeonic fits into Aeonite
 

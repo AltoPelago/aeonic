@@ -1,0 +1,121 @@
+{
+  "verified_on": "2026-12-22",
+  "target": "aeonic-string-cts-v1-snapshot-0.1",
+  "specification_snapshot_id": "aeonic-string-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "stable_conformance_claim": true,
+  "binding": "aeonic.operations.string.v1",
+  "profile": "aeon.string.scalar.v1",
+  "capabilities": [
+    "StringOperations"
+  ],
+  "specification_commit": "29dfe6444c4db43d671560db6189fd5a9a37b7a9",
+  "specification_revision": "c65ba2321adf34793bf26d08e7ae9d345f1ef6a9",
+  "cts_commit": "cfe21d72dcc3582bda3de14a92b77359d525662d",
+  "implementation_base_commit": "e938dbf0158cf771b02d5f6f406bdf151b58b97f",
+  "previous_native_review": "https://github.com/AltoPelago/aeonic/pull/11#issuecomment-7943919667",
+  "qualification_scope": "Aeonic source qualification for all six StringOperations operations on frozen 0.1. Uses the native regression tests and real providers below. Protocol reports alone cannot establish native conformance. Working 0.2 is recorded separately.",
+  "resource_limits": {
+    "rawInputBytes": 65536,
+    "logicalRequestBytes": 65536,
+    "depth": 32,
+    "nodes": 8192,
+    "textBytes": 65536,
+    "numericBytes": 4096,
+    "inputScalars": 32768,
+    "outputScalars": 32768,
+    "concatOperands": 256,
+    "stringWork": 65536,
+    "resultBytes": 262144
+  },
+  "owning_resources": {
+    "source": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-string-v1.aeon",
+      "sha256": "09fe161c4093b238d033e8af709bbe547751766e179337b7e02b5c596693f1ab"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/string-contract.schema.json",
+      "sha256": "06d7718820df85eadd73ecce4f36d445dc2593fc2a8ef1c2fa349a4c8415aa55"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/string-resource-defaults.json",
+      "sha256": "b5970ce07a77f17947766048d29ff80b61a483641c8d41d905cccc80c633aa0b"
+    }
+  },
+  "manifest_sha256": "40bde55ed28fd44248f0830646e02ef10f19da99e954442f90519aa9e5774501",
+  "runner_sha256": "b2eccb4996ffd77c0435cd33c0ada0189243dc722ce52adc1f89c5d03f5df081",
+  "suites": [
+    {
+      "id": "operations",
+      "file": "snapshots/0.1/suites/operations.json",
+      "content_sha256": "8e47e1a3c69de9b1c806ee787f732dcf7ca0f66d278dcc9a72fec0e7198a7414"
+    },
+    {
+      "id": "diagnostics",
+      "file": "snapshots/0.1/suites/diagnostics.json",
+      "content_sha256": "21e02a7fa917e5404a5c9e87257407b9546f1c68f271ceb52b2cd7f687f1f88b"
+    },
+    {
+      "id": "resources",
+      "file": "snapshots/0.1/suites/resources.json",
+      "content_sha256": "07d76f88b2ff49a7f8394f63eee1a2d6d87c752f28bb6ab9db8898206c7e1ea6"
+    }
+  ],
+  "working": {
+    "target": "aeonic-string-v1-next",
+    "manifest_sha256": "ea37881de32f65b129cc9467ba8eec06c97bc857d0cd904d800fe9f424d6ccf0",
+    "stable_conformance_claim": false
+  },
+  "runtimes": {
+    "node20": {
+      "provider": "v20.20.2",
+      "controller": "Python 3.9.6",
+      "jsonschema": "4.25.1"
+    },
+    "node24": {
+      "provider": "v24.22.2",
+      "controller": "Python 3.14.3",
+      "jsonschema": "4.26.0"
+    },
+    "python39": {
+      "provider": "Python 3.9.6",
+      "controller": "Python 3.9.6",
+      "jsonschema": "4.25.1"
+    },
+    "python314": {
+      "provider": "Python 3.14.3",
+      "controller": "Python 3.14.3",
+      "jsonschema": "4.26.0"
+    }
+  },
+  "implementation_files_sha256": {
+    ".gitattributes": "fa56027c88becaf5f35307bd58f18f822417fcddc77439a0330741424433b0b7",
+    "src/string.js": "9282c415c14ab271fe8cae8502ae99be648b6b041eacc80ffb7ce6d9ffba4697",
+    "src/string-admission.js": "e393c482768ae2e105c01be398988ecd56bcea7d0cd9c041ae52a48b5a903caa",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/arithmetic-binding.js": "caeea6bd7f88097dd4906e7e58fb2cca64e2b63fd72c19d08d011e6d01bcdbdf",
+    "scripts/string-cts.mjs": "ea197b9aa21df75d7532477d1f855807e029f5e1449efc42f4897c566a3ca47b",
+    "scripts/run-string-cts.py": "6f9f54a992506b1ca5057fd033dbc322cdb1d392008d1afb18e1f11a10244f2b",
+    "implementations/python/string_operations.py": "37be2bc89fd0dd873f619ce8535fe3a08faa8f40806eb17c2bcfbe0714f508dc",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "implementations/python/test_string_operations.py": "a96080eb39a7332eb15c514c89861843c35649949e6e0b0fa54b8928b22d7a53",
+    "test/string.test.js": "aa47998837d459c132ff2a9fc2066e395ea71ecae55029f04be0fc4a5fbd39da",
+    "test/string-snapshot.test.js": "7bac13d9bc94759f48c31fe46009951219a13a017d303729478a78829ad0b25c",
+    ".github/workflows/string.yml": "4780d72694d7366d5b530f38685839c35f638d0521a2c8fd0408af9d064334ba",
+    "package.json": "4957c47af42787cea0b7690bd15ac5cb39a9845984a84320d1f9f92cc66987bd",
+    "tools/playground/strings.html": "6530ab60b1691262624a32f3e7b9d72c4541136ac3e4ee93b7dcc11670d2f2a2",
+    "tools/playground/strings.mjs": "9a69e5f6013d1c4115600a8a3c067befa030caaaabf6edb00976504215c573a2",
+    "docs/string.md": "1935e814f58f6be2778237a73feaa97bbf25ff473cd1591cec021cc0b3de3c58"
+  },
+  "report_sha256": {
+    "results/string/node20-next-0.2.json": "ab87c0d7ddc388de6cbc8f71296e2b5cbcc818b1daf84e6ac2ddf383080ef644",
+    "results/string/node20-snapshot-0.1.json": "5f4aecfc6bab064fbe139d0166805ed946a9d561a372e001e30b731bea8af9f5",
+    "results/string/node24-next-0.2.json": "ab87c0d7ddc388de6cbc8f71296e2b5cbcc818b1daf84e6ac2ddf383080ef644",
+    "results/string/node24-snapshot-0.1.json": "5f4aecfc6bab064fbe139d0166805ed946a9d561a372e001e30b731bea8af9f5",
+    "results/string/python314-next-0.2.json": "ab87c0d7ddc388de6cbc8f71296e2b5cbcc818b1daf84e6ac2ddf383080ef644",
+    "results/string/python314-snapshot-0.1.json": "5f4aecfc6bab064fbe139d0166805ed946a9d561a372e001e30b731bea8af9f5",
+    "results/string/python39-next-0.2.json": "ab87c0d7ddc388de6cbc8f71296e2b5cbcc818b1daf84e6ac2ddf383080ef644",
+    "results/string/python39-snapshot-0.1.json": "5f4aecfc6bab064fbe139d0166805ed946a9d561a372e001e30b731bea8af9f5"
+  }
+}

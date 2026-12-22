@@ -1,4 +1,4 @@
-name: String operations (working)
+name: String operations (snapshot 0.1 and next 0.2)
 on:
   pull_request:
   workflow_dispatch:
@@ -26,42 +26,36 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           repository: aeonite-org/aeonite-specs
-          ref: b21ad38d6506811437a08545d2ebc5c287da934b
+          ref: 29dfe6444c4db43d671560db6189fd5a9a37b7a9
           path: .specs
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           repository: aeonite-org/aeonite-cts
-          ref: 4f630f2816d9b73228c67c133bcf82c78c5c029e
+          ref: cfe21d72dcc3582bda3de14a92b77359d525662d
           path: .cts
       - run: python3 -m pip install -r .cts/runners/requirements-aeonic-operations.txt
-      - name: Verify native controls and defaults
+      - name: Verify adopted resources and native controls
         run: |
-          node --test test/string.test.js
+          for file in resources/string/*.json; do
+            cmp "$file" ".specs/resources/aeonic-operations/v1/snapshots/0.1/$(basename "$file")"
+          done
+          node --test test/string*.test.js
           python3 -m unittest discover -s implementations/python -p test_string_operations.py
-          node --input-type=module <<'JS'
-          import { LIMITS } from './src/string.js';
-          import { readFileSync } from 'node:fs';
-          import assert from 'node:assert/strict';
-          assert.deepEqual(LIMITS, JSON.parse(readFileSync('.specs/resources/aeonic-operations/v1/string-resource-defaults.json')));
-          JS
-          PYTHONPATH=implementations/python python3 - <<'PY'
-          import json
-          from string_operations import LIMITS
-          assert LIMITS == json.load(open('.specs/resources/aeonic-operations/v1/string-resource-defaults.json'))
-          PY
-      - name: Run both working providers
+      - name: Reproduce frozen and working reports independently
         env:
           AEONIC_SPECS_ROOT: .specs
           AEONIC_CTS_ROOT: .cts
         run: |
-          npm run --silent cts:string > javascript.json
-          npm run --silent cts:string:python > python.json
-          python3 - <<'PY'
-          import json
-          for provider in ('javascript', 'python'):
-              report = json.load(open(provider + '.json'))
-              print(provider, report)
-              assert report['manifest_sha256'] == '4ef3f084f6fad3067601cb259b411f1de01553e5aee91ffce44c97c03a2793ea'
-              assert report['cases'] == report['executions'] == 181
-              assert report['complete_passing_execution'] and not report['stable_conformance_claim']
-          PY
+          set -eu
+          for provider in node python; do
+            suffix=''
+            runtime=node${{ matrix.node }}
+            if [ "$provider" = python ]; then
+              suffix=:python
+              runtime=python$(python3 -c 'import sys; print("%d%d" % sys.version_info[:2])')
+            fi
+            npm run --silent "cts:string$suffix" > frozen.json
+            cmp frozen.json "conformance/results/string/$runtime-snapshot-0.1.json"
+            npm run --silent "cts:string$suffix" -- --next > working.json
+            cmp working.json "conformance/results/string/$runtime-next-0.2.json"
+          done

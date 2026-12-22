@@ -1,4 +1,4 @@
-"""Working scalar operations. Keeps the comparison and arithmetic bindings independent."""
+"""Scalar string operations, snapshot 0.1. Keeps the comparison and arithmetic bindings independent."""
 
 from types import MappingProxyType
 from dataclasses import dataclass

@@ -1,7 +1,10 @@
 # String operations
 
-The working `StringOperations` capability uses `aeon.string.scalar.v1` by default.
-It targets the mutable string contract and makes no stable conformance claim.
+JavaScript and Python implement all six `StringOperations` operations under
+the default profile `aeon.string.scalar.v1` in [snapshot 0.1](https://github.com/aeonite-org/aeonite-specs/blob/29dfe6444c4db43d671560db6189fd5a9a37b7a9/docs/aeonic-string-snapshot-0.1.md).
+The [schema](../resources/string/string-contract.schema.json) and
+[limits](../resources/string/string-resource-defaults.json) are exact frozen copies.
+Run `npm run playground` and choose **Strings** to compare the providers.
 
 ## Try it
 
@@ -77,17 +80,35 @@ raise TypeError. The exported `LIMITS` gives all defaults. Each call charges
 one plus the total input string scalar count after the work guard passes.
 A later bounds or output failure keeps that charge.
 
-## Working checks
+## Verify the providers
 
-The [workflow](../.github/workflows/string.yml) pins the Specs and CTS
-revisions and checks both providers against the same 181 cases. Set
-`AEONIC_SPECS_ROOT` and `AEONIC_CTS_ROOT` to those checkouts, install
-the CTS runner requirements and run `npm run cts:string` and
-`npm run cts:string:python`. Shared package and playground files also appear
-in temporal source fingerprints. Updates to these files leave the earlier
-temporal execution reports and their dates unchanged.
+Set `AEONIC_SPECS_ROOT` and `AEONIC_CTS_ROOT` to checkouts of the commits
+in the [workflow](../.github/workflows/string.yml). Install the runner dependencies
+from `runners/requirements-aeonic-operations.txt` in the CTS checkout.
+From Aeonic, run the following commands for frozen 0.1.
 
-### Native JavaScript boundary
+```sh
+npm run cts:string
+npm run cts:string:python
+```
+
+Frozen execution checks the pinned CTS runner before dispatch. To exercise
+working 0.2 separately, use the following commands with the same checkouts.
+
+```sh
+npm run cts:string -- --next
+npm run cts:string:python -- --next
+```
+
+Each recorded run covers 181 cases. Only the frozen reports set
+`frozen_artifact_execution`. The runner always leaves `stable_conformance_claim`
+false because it can only observe protocol responses. The
+[Aeonic qualification](../conformance/string-claims.json) binds the frozen
+results to actual provider sources, independent review and native regression
+tests. The working reports record the selected revisions only. Updating
+shared documentation fingerprints leaves prior temporal reports unchanged.
+
+## Native JavaScript boundary
 
 Supply plain objects and dense arrays. JavaScript has no general predicate
 for private fields or host slots after prototype replacement. The provider

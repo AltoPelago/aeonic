@@ -100,3 +100,16 @@ class Strings(unittest.TestCase):
         args = [s("é" * 32709)]
         self.assertEqual(run("length", args)["value"], n("32709"))
         self.assertEqual(run("length", args, {})["reason"], "resource_limit")
+
+
+class Snapshot(unittest.TestCase):
+    def test_frozen_defaults_and_identity(self):
+        from pathlib import Path
+        from string_operations import CAPABILITY, PROFILE, LIMITS
+
+        root = Path(__file__).resolve().parents[2]
+        defaults = root / "resources/string/string-resource-defaults.json"
+        self.assertEqual(json.loads(defaults.read_bytes()), LIMITS)
+        self.assertEqual(PROFILE, "aeon.string.scalar.v1")
+        self.assertEqual(CAPABILITY, "StringOperations")
+        self.assertEqual(BINDING, "aeonic.operations.string.v1")
