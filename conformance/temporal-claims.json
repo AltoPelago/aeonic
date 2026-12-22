@@ -73,7 +73,7 @@
     "scripts/temporal-civil-date-cts-adapter.mjs": "0af7d1f53d5af4643553b15bc4398b36dc2f87d8b45635e010ca33cd2eb096f7",
     "scripts/run-temporal-civil-date-cts.py": "5e685061c9fb3670e78a472c48ee059ee7764419a989e4fd60d11310d1373dd4",
     "scripts/calibrate-temporal-civil-date-capacity.py": "f07262a4520608a693a00837a6118a2b92f58241bdc2135d16db33061f48fa76",
-    "package.json": "8e5e0a400757bc58fcd37dbab8550a7b0cf92abadbd1c01765553cf6bef9ced6"
+    "package.json": "4957c47af42787cea0b7690bd15ac5cb39a9845984a84320d1f9f92cc66987bd"
   },
   "verification_limits": [
     "Each frozen combined report passes 181 operation cases, two actual-result chains and one law group: 296 SUT executions / 310 assertions. Artifact-only checks, mutable runs and failures cannot establish this claim.",

@@ -6,6 +6,8 @@ Run from the Aeonic checkout with Node 20 or newer:
 npm run playground
 ```
 
+Open **Strings** to try all six [string operations](../../docs/string.md). Select a scalar tile to set a charAt index. Use Request JSON for numerical bundles or escaped carriage returns. Switching back to JSON after editing the composer replaces the previous JSON draft.
+
 Open **http://127.0.0.1:4176/tools/playground/**. `--port 4180` selects another
 port; `--port 0` chooses a free port and prints its URL. There are no npm
 dependencies, build step, CDN assets or AEON checkout requirements.

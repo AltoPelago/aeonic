@@ -7,6 +7,7 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.js",
+    "./string": "./src/string.js",
     "./arithmetic": "./src/arithmetic.js",
     "./rational-arithmetic": "./src/rational-arithmetic.js",
     "./convenience": "./src/convenience.js",
@@ -25,6 +26,8 @@
     "node": ">=20.0.0"
   },
   "scripts": {
+    "cts:string": "python3 scripts/run-string-cts.py --provider javascript",
+    "cts:string:python": "python3 scripts/run-string-cts.py --provider python",
     "playground": "node scripts/playground.mjs",
     "test": "node --test test/*.test.js",
     "audit:sansa": "python3 scripts/audit-sansa-comparison.py",

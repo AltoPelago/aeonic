@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aeonic · String playground</title>
+    <link rel="stylesheet" href="/tools/playground/playground.css" />
+    <script type="module" src="/tools/playground/strings.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">Skip to strings</a>
+    <header class="site-header">
+      <a class="brand" href="/tools/playground/">Aeonic <span>Playground</span></a>
+      <span class="source-badge">Strings · Working v1</span>
+      <a class="repo-link" href="/tools/playground/">← Other operations</a>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">STRING OPERATIONS</p>
+          <h1>Explore Unicode strings</h1>
+          <p>Count, select and combine Unicode scalars. Compare the same request in both runtimes.</p>
+        </div>
+        <div class="runtime-picker">
+          <label for="runtime">Implementation</label>
+          <select id="runtime">
+            <option value="javascript">JavaScript</option>
+            <option value="python" disabled>Python</option>
+            <option value="both" disabled>Compare both</option>
+          </select>
+          <small id="runtime-info">Checking local runtimes…</small>
+        </div>
+      </section>
+      <div class="workspace" id="workspace">
+        <aside class="examples">
+          <h2>Operations</h2>
+          <p>Select a starting example.</p>
+          <div id="example-list"></div>
+          <div class="aside-note">
+            <strong>Scalar profile v1</strong>
+            <p>Positions start at 0. A negative index counts back from the end.</p>
+            <p>No normalization or case conversion.</p>
+          </div>
+        </aside>
+        <section class="panel">
+          <div class="panel-heading">
+            <h2 id="title">charAt</h2>
+            <div class="input-modes">
+              <button id="compose" aria-pressed="true">Composer</button
+              ><button id="raw" aria-pressed="false">Request JSON</button>
+            </div>
+          </div>
+          <p id="help" class="description"></p>
+          <div id="editor">
+            <div id="fields"></div>
+            <button id="add" hidden>Add string</button>
+            <section id="inspection" class="result-note">
+              <strong id="count"></strong>
+              <p id="tip"></p>
+              <div id="scalars"></div>
+            </section>
+          </div>
+          <label id="raw-panel" hidden
+            >Operation request<textarea id="json" class="code-editor" spellcheck="false"></textarea>
+          </label>
+          <div class="run-bar">
+            <button class="primary" id="run">Run operation</button><button id="reset">Reset example</button>
+          </div>
+        </section>
+        <section class="panel result-panel">
+          <div class="panel-heading"><h2>Result</h2></div>
+          <p id="status" class="result-state" role="status">Run an operation to see the result.</p>
+          <div id="results"></div>
+          <details id="sent" hidden>
+            <summary>Request used for this result</summary>
+            <pre id="sent-text"></pre>
+          </details>
+          <div class="result-note">
+            String results use JSON quotes to show empty values and boundary whitespace. Diagnostics produce
+            no value.
+          </div>
+        </section>
+      </div>
+      <footer><span>Working contract · No snapshot claim</span><code>aeon.string.scalar.v1</code></footer>
+    </main>
+  </body>
+</html>

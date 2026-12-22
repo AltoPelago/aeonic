@@ -85,14 +85,14 @@
     "scripts/temporal-civil-clock-cts-adapter.mjs": "fd0c968db9c9508e26a7f52023f693023e6b008ea521078770d385f340dbb56d",
     "scripts/run-temporal-civil-clock-cts.py": "43b91ad20ac728b0b0fb4753985a10a3550987c059b3502a31bf44e11bf84924",
     "scripts/calibrate-temporal-civil-clock-capacity.py": "6b2929e7c9c026ad973ef3cebb3a114ecc0121a4f3402a34b83627abf8c5eb0b",
-    "scripts/playground-worker.mjs": "3e91996c80be67fc68d4d8309e8d8495df3655414695222474864c85ee275a73",
-    "scripts/playground-evaluator.mjs": "1c9bb74f9c28e13a3861f649501dcbda143e1a58098cc36436a71ba5bb06553a",
-    "scripts/playground.mjs": "079a58c13c41e5a2862d2a03dc1c50959aad5f45fc09a4f2b38eb26e0ffc82cf",
+    "scripts/playground-worker.mjs": "4767adcc6746fa3488a59bdb3929ab282165c568b1c3f13f1dfdecedf1213349",
+    "scripts/playground-evaluator.mjs": "67790fa2284f76d041672f3a8a4fa349f8b2d31fb652fa176843588c9e1488e0",
+    "scripts/playground.mjs": "e749f5eb0fa8024fe8bc02c435aee75493bd84163ab0b024a96252b21c0ac53c",
     "tools/playground/model.mjs": "d7af7e35e00793322cd69cba15b2a8caa5ee70a11dde162db117d1e1fcfb4dfc",
     "tools/playground/app.mjs": "abd2c26d599c8237716e2f1273ed5a42aecb2ae4971a0a016d11c3f40d4b60a6",
     "tools/playground/examples.mjs": "9eb694a0e274a796ffe349596b0c2d859a2885fb91f7a1ffa2081bd33222b87b",
-    "tools/playground/index.html": "488968a3291c39bc9f1d54c5af9f65afbc799595d5ef63b6d7a901772ceb2d8b",
-    "package.json": "8e5e0a400757bc58fcd37dbab8550a7b0cf92abadbd1c01765553cf6bef9ced6"
+    "tools/playground/index.html": "8c6bd20dd555e21d54d83e51f0e145ae167ef00cda8751ac0656272d89e67c08",
+    "package.json": "4957c47af42787cea0b7690bd15ac5cb39a9845984a84320d1f9f92cc66987bd"
   },
   "verification_limits": [
     "Frozen combined reports pass180 operation cases,2 actual-result chains and1 law group:378 SUT executions/420 assertions. Failed, artifact-only or mutable results cannot establish this claim.",
