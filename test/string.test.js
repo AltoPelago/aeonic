@@ -100,11 +100,25 @@ test('omitted policy preserves request size at the exact byte boundary', () => {
 test('native host slots survive prototype replacement and remain ineligible', () => {
   const target = {};
   for (const proto of [Object.prototype, null]) {
-    for (const obj of [new WeakRef(target), new Intl.Collator()]) {
+    for (const obj of [new WeakRef(target), new Intl.Collator(), new AbortController()]) {
       const request = Object.assign(Object.setPrototypeOf(obj, proto), req);
       assert.equal(evaluateString(request).reason, 'invalid_request');
       assert.equal(evaluateString({ ...req, input: { operands: [request] } }).reason, 'invalid_request');
     }
     assert.equal(evaluateString(Object.assign(Object.create(proto), req)).outcome, 'value');
+  }
+});
+
+test('raised native depth cannot hide a host object behind a deep sibling', () => {
+  let deep = null;
+  for (let i = 0; i < 4000; i++) deep = [deep];
+  const check = (host) =>
+    evaluateString(
+      { ...req, input: { operands: [{ category: 'other', deep, host }] } },
+      { resourceLimits: { depth: 7000 } },
+    );
+  assert.equal(check({}).reason, 'incompatible_operand');
+  for (const obj of [new WeakRef({}), new Intl.Collator(), new AbortController()]) {
+    assert.equal(check(Object.setPrototypeOf(obj, null)).stage, 'admission');
   }
 });

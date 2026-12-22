@@ -113,15 +113,18 @@ function decode(raw, limit) {
   return root;
 }
 
-// Node 20 can clone these two built-ins as ordinary records after their
-// prototypes are stripped. Check private slots with the built-in accessors
-// directly, without reading any caller-supplied protocol or size property.
-const urlBrands = [
+// Some internal slots vanish during cloning, and a very deep sibling
+// can exceed the host clone stack. Check these brands per node using
+// intrinsic readers, without looking up methods on caller-owned values.
+const brandReaders = [
+  Object.getOwnPropertyDescriptor(AbortController.prototype, 'signal').get,
+  WeakRef.prototype.deref,
+  Intl.Collator.prototype.resolvedOptions,
   Object.getOwnPropertyDescriptor(URL.prototype, 'protocol').get,
   Object.getOwnPropertyDescriptor(URLSearchParams.prototype, 'size').get,
 ];
-function hasUrlBrand(value) {
-  for (const read of urlBrands) {
+function hasHostBrand(value) {
+  for (const read of brandReaders) {
     try {
       read.call(value);
       return true;
@@ -155,7 +158,7 @@ function* members(obj, decoded) {
     }
   }
   if (Reflect.ownKeys(obj).length !== count + (array ? 1 : 0)) throw invalid;
-  if (!array && hasUrlBrand(obj)) throw invalid;
+  if (!array && hasHostBrand(obj)) throw invalid;
 }
 
 // Only pending siblings and active ancestors are retained. Each shared

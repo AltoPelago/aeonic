@@ -86,3 +86,13 @@ the CTS runner requirements and run `npm run cts:string` and
 `npm run cts:string:python`. Shared package and playground files also appear
 in temporal source fingerprints. Updates to these files leave the earlier
 temporal execution reports and their dates unchanged.
+
+### Native JavaScript boundary
+
+Supply plain objects and dense arrays. JavaScript has no general predicate
+for private fields or host slots after prototype replacement. The provider
+checks descriptors, known host brands and cloneability after admission.
+With a raised depth limit beyond the platform clone stack, only the
+iterative descriptor and brand checks are available. For a strict portable
+data boundary, use JSON text. Native handles and class instances are outside
+the supported input model.
