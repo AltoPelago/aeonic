@@ -118,7 +118,13 @@ test('raised native depth cannot hide a host object behind a deep sibling', () =
       { resourceLimits: { depth: 7000 } },
     );
   assert.equal(check({}).reason, 'incompatible_operand');
-  for (const obj of [new WeakRef({}), new Intl.Collator(), new AbortController()]) {
+  for (const obj of [
+    new WeakRef({}),
+    new Intl.Collator(),
+    new AbortController(),
+    new Intl.DateTimeFormat(),
+    new FinalizationRegistry(() => {}),
+  ]) {
     assert.equal(check(Object.setPrototypeOf(obj, null)).stage, 'admission');
   }
 });

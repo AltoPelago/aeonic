@@ -91,8 +91,7 @@ temporal execution reports and their dates unchanged.
 
 Supply plain objects and dense arrays. JavaScript has no general predicate
 for private fields or host slots after prototype replacement. The provider
-checks descriptors, known host brands and cloneability after admission.
-With a raised depth limit beyond the platform clone stack, only the
-iterative descriptor and brand checks are available. For a strict portable
+checks descriptors and known host brands, then tests cloneability in
+child-first order so deep inputs can share previously checked children. For a strict portable
 data boundary, use JSON text. Native handles and class instances are outside
 the supported input model.

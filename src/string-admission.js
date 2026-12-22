@@ -113,8 +113,7 @@ function decode(raw, limit) {
   return root;
 }
 
-// Some internal slots vanish during cloning, and a very deep sibling
-// can exceed the host clone stack. Check these brands per node using
+// Some internal slots vanish during cloning. Check these brands using
 // intrinsic readers, without looking up methods on caller-owned values.
 const brandReaders = [
   Object.getOwnPropertyDescriptor(AbortController.prototype, 'signal').get,
@@ -191,6 +190,7 @@ export function admit(root, limits, decoded) {
     }
     sizes.set(s, { text: startText - text, bytes: startBytes - bytes });
   }
+  const postorder = [];
   const active = new Set(),
     stack = [];
   function enter(v) {
@@ -215,6 +215,7 @@ export function admit(root, limits, decoded) {
     const frame = stack.at(-1),
       step = frame.iterator.next();
     if (step.done) {
+      if (!decoded) postorder.push(frame.v);
       active.delete(frame.v);
       stack.pop();
       continue;
@@ -233,26 +234,12 @@ export function admit(root, limits, decoded) {
     else frame.out[key] = child;
   }
   if (bytes < 0 || text < 0) throw exceeded;
-  // Non-cloneable internal slots (including WeakRef and Intl.Collator)
-  // can survive prototype replacement. Only ask the platform to check
-  // after rejecting accessors, proxies and oversized native graphs.
-  if (!decoded && root && typeof root === 'object') {
-    try {
-      const pending = [structuredClone(root)];
-      const seen = new Set();
-      while (pending.length) {
-        const node = pending.pop();
-        if (seen.has(node)) continue;
-        seen.add(node);
-        if (!Array.isArray(node) && Object.getPrototypeOf(node) !== Object.prototype) throw invalid;
-        for (const child of Object.values(node)) {
-          if (child && typeof child === 'object') pending.push(child);
-        }
-      }
-    } catch (error) {
-      // Raised depth limits may exceed the platform clone stack. The
-      // descriptor-only traversal above remains the source of the data.
-      if (!(error instanceof RangeError)) throw invalid;
+  // Check non-cloneable internal slots after descriptor and size checks.
+  // Children precede parents, so a clone visits already registered children
+  // by reference even when native depth exceeds the host recursion stack.
+  if (postorder.length) {
+    for (const node of structuredClone(postorder)) {
+      if (!Array.isArray(node) && Object.getPrototypeOf(node) !== Object.prototype) throw invalid;
     }
   }
   return result;
