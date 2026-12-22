@@ -77,3 +77,21 @@ class ListOperations(unittest.TestCase):
         a = []
         a.append(a)
         self.assertEqual(evaluate_list(a)["reason"], "invalid_request")
+
+
+class ListValidation(unittest.TestCase):
+    def test_budget_and_datatype(self):
+        def reverse(t):
+            return run("reverse", [seq(dict(num("1"), metadata=dict(datatype=t)))])
+
+        for t in ["string<number>", "custom<int32<n>>", "list<string<number>>"]:
+            self.assertEqual(reverse(t)["reason"], "invalid_operand")
+        for t in ["string", "custom<number>", "list</* note */number>"]:
+            self.assertEqual(reverse(t)["outcome"], "value")
+
+        def limited(x):
+            return run("length", [x], resource_limits={"numericBytes": 0})
+
+        for x in [num("1"), dict(number=num("1"))]:
+            self.assertEqual(limited(x)["reason"], "resource_limit")
+        self.assertEqual(limited(seq(num("1")))["outcome"], "value")

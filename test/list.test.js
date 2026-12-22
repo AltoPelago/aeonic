@@ -82,3 +82,14 @@ test('both playground workers run the list API', async () => {
   for (const r of [await evaluateJavaScript('list', q), await evaluatePython('list', q, 'python3')])
     assert.deepEqual(r.result, expected);
 });
+test('datatype grammar and numeric operand precedence', () => {
+  const reverse = (datatype) => run('reverse', [list({ ...num('1'), metadata: { datatype } })]);
+  for (const t of ['string<number>', 'custom<int32<n>>', 'list<string<number>>'])
+    assert.equal(reverse(t).reason, 'invalid_operand');
+  for (const t of ['string', 'custom<number>', 'list</* note */number>'])
+    assert.equal(reverse(t).outcome, 'value');
+  const limited = (operand) => run('length', [operand], {}, { resourceLimits: { numericBytes: 0 } });
+  for (const operand of [num('1'), { number: num('1') }])
+    assert.equal(limited(operand).reason, 'resource_limit');
+  assert.equal(limited(list(num('1'))).outcome, 'value');
+});

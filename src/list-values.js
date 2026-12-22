@@ -43,13 +43,13 @@ function datatype(text, qualifier = false) {
     const t = token.exec(text)?.[0];
     if (!t) bad();
     i += t.length;
-    if (/^[ \t\r\n]/.test(t)) {
+    if (t[0] === '/' || /^[ \t\r\n]/.test(t)) {
       if (qualifier || i === t.length || i === text.length) bad();
       continue;
     }
     if (state === 'name') {
       if (!rules.name.test(t)) bad();
-      state = 'generic';
+      state = !qualifier && rules.nonGeneric.test(t) ? 'clarifier' : 'generic';
     } else if (state === 'arg') {
       if (!(rules.finiteNumber.test(t) || (qualifier ? rules.double : rules.quoted).test(t))) bad();
       state = 'close';

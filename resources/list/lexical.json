@@ -25,12 +25,14 @@
   "symbol": "\\|(?:[^|\\\\\\r\\n]|{escape}|\\\\\\|)+\\|",
   "sep": "\\^(?:[A-Za-z0-9!#$%&*+.:;=?@^_|~<>-]|{quoted})+",
   "null": "!(?:none|notSet|notApplicable|tombstone|{quoted})",
-  "gap": "[ \\t\\r\\n]*",
+  "trivia": "[ \\t\\r\\n]|//[^\\n]*\\n|/\\*(?:[^*]|\\*(?!/))*\\*/|/#(?:[^#]|#(?!/))*#/|/@(?:[^@]|@(?!/))*@/|/\\?(?:[^?]|\\?(?!/))*\\?/|/\\{(?:[^}]|\\}(?!/))*\\}/|/\\[(?:[^\\]]|\\](?!/))*\\]/|/\\((?:[^)]|\\)(?!/))*\\)/",
+  "gap": "{trivia}*",
   "bracket": "\\[{gap}{quoted}{gap}\\]",
   "index": "0|[1-9][0-9]*",
   "refPart": "\\.{gap}(?:@{gap}\\.{gap})?(?:{name}|{bracket})|\\[{gap}{index}{gap}\\]",
   "reference": "~>?{gap}(?:\\$|{name}|{quoted}|{bracket})(?:{gap}{refPart})*",
-  "selector": "\\.(?:{name}|\\[{double}\\]|@|\\^|\\*\\*?|<{double}>|\\({double}\\))|\\[(?:{index}(?:\\.\\.{index}?)?|\\.\\.{index})\\]|[#%]{name}",
+  "selector": "\\.(?:{name}|\\[{double}\\]|@|\\^|\\*\\*?|<(?!\"\"){double}>|\\({double}\\))|\\[(?:{index}(?:\\.\\.{index}?)?|\\.\\.{index})\\]|[#%]{name}",
   "address": "[$?]{selector}*",
-  "typeToken": "{name}|{quoted}|{finiteNumber}|[<>,\\[\\]|]|[ \\t\\r\\n]+"
+  "typeToken": "{name}|{quoted}|{finiteNumber}|[<>,\\[\\]|]|{trivia}",
+  "nonGeneric": "string|trimtick|prose|number|n|u?int(?:8|16|32|64)?|float(?:32|64)?|boolean|bool|toggle|hex|radix(?:2|6|8|12|16)?|decimal|encoding|base64|embed|inline|date|time|datetime|wtc|sep|kadot|symbol|sansa"
 }

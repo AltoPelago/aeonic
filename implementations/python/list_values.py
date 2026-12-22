@@ -52,14 +52,18 @@ def _datatype(text, qualifier=False):
             bad()
         t = match[0]
         i = match.end()
-        if t[0] in " \t\r\n":
+        if t[0] in "/ \t\r\n":
             if qualifier or i == len(t) or i == len(text):
                 bad()
             continue
         if state == "name":
             if not _RULES["name"].fullmatch(t):
                 bad()
-            state = "generic"
+            state = (
+                "clarifier"
+                if not qualifier and _RULES["nonGeneric"].fullmatch(t)
+                else "generic"
+            )
         elif state == "arg":
             if not (
                 _RULES["finiteNumber"].fullmatch(t)

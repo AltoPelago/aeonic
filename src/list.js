@@ -104,7 +104,7 @@ function operand(x, index, budget) {
   }
   if (!bundled || x.category === 'finiteNumber') {
     const { duplicate } = inspect(x);
-    if (index && x.category === 'finiteNumber') {
+    if (x.category === 'finiteNumber') {
       budget.numericBytes -= x.value.length;
       if (budget.numericBytes < 0) throw exceeded;
     }

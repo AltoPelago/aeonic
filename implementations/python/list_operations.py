@@ -59,7 +59,7 @@ def _operand(x, index, budget):
             bad()
         x = x["number"]
     duplicate, _ = inspect_value(x)
-    if index and x["category"] == "finiteNumber":
+    if x["category"] == "finiteNumber":
         budget["numericBytes"] -= len(x["value"])
         if budget["numericBytes"] < 0:
             raise _Exceeded

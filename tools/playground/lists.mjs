@@ -346,7 +346,7 @@ for (const [name, [description]] of Object.entries(examples)) {
 }
 $('add').onclick = () => {
   addList([]);
-  edit();
+  refresh();
 };
 $('compose').onclick = () => mode(false);
 $('raw').onclick = () => mode(true);
