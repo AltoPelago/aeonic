@@ -103,7 +103,7 @@
     "test/string.test.js": "aa47998837d459c132ff2a9fc2066e395ea71ecae55029f04be0fc4a5fbd39da",
     "test/string-snapshot.test.js": "7bac13d9bc94759f48c31fe46009951219a13a017d303729478a78829ad0b25c",
     ".github/workflows/string.yml": "4780d72694d7366d5b530f38685839c35f638d0521a2c8fd0408af9d064334ba",
-    "package.json": "4957c47af42787cea0b7690bd15ac5cb39a9845984a84320d1f9f92cc66987bd",
+    "package.json": "af867c8d90771b090fe8b9acf0d4831074158e46c8c2e705ad5ce76590299cd6",
     "tools/playground/strings.html": "6530ab60b1691262624a32f3e7b9d72c4541136ac3e4ee93b7dcc11670d2f2a2",
     "tools/playground/strings.mjs": "9a69e5f6013d1c4115600a8a3c067befa030caaaabf6edb00976504215c573a2",
     "docs/string.md": "1935e814f58f6be2778237a73feaa97bbf25ff473cd1591cec021cc0b3de3c58"

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.js",
     "./string": "./src/string.js",
+    "./list": "./src/list.js",
     "./arithmetic": "./src/arithmetic.js",
     "./rational-arithmetic": "./src/rational-arithmetic.js",
     "./convenience": "./src/convenience.js",
@@ -26,6 +27,8 @@
     "node": ">=20.0.0"
   },
   "scripts": {
+    "cts:list": "python3 scripts/run-list-cts.py --provider javascript",
+    "cts:list:python": "python3 scripts/run-list-cts.py --provider python",
     "cts:string": "python3 scripts/run-string-cts.py --provider javascript",
     "cts:string:python": "python3 scripts/run-string-cts.py --provider python",
     "playground": "node scripts/playground.mjs",

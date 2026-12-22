@@ -10,6 +10,8 @@ marked private and no npm or PyPI installation is required. Each operation
 profile has its own compatibility target. A frozen test target fixes the
 behaviour being checked while the wider specification can still evolve.
 
+Try [list operations](docs/list.md) in JavaScript, Python or the local playground. This target is mutable.
+
 Explore [string operations snapshot 0.1](docs/string.md) in JavaScript, Python or the local playground.
 
 ## Try exact arithmetic
