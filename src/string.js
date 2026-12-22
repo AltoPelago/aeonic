@@ -259,6 +259,8 @@ export function evaluateString(request, options) {
 export function evaluateStringText(text, options) {
   return createStringContext(options).evaluateText(text);
 }
-export function stringOperation(operation, operands, policy = {}, options) {
-  return evaluateString({ binding: BINDING, operation, input: { operands }, policy }, options);
+export function stringOperation(operation, operands, policy, options) {
+  const request = { binding: BINDING, operation, input: { operands } };
+  if (policy !== undefined) request.policy = policy;
+  return evaluateString(request, options);
 }

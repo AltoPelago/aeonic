@@ -92,3 +92,19 @@ test('playground routes scalar text and duplicate keys to both providers', async
     assert.deepEqual(py.result, js.result);
   }
 });
+test('omitted policy preserves request size at the exact byte boundary', () => {
+  const args = [s('é'.repeat(32709))];
+  assert.deepEqual(run('length', args).value, n('32709'));
+  assert.equal(run('length', args, {}).reason, 'resource_limit');
+});
+test('native host slots survive prototype replacement and remain ineligible', () => {
+  const target = {};
+  for (const proto of [Object.prototype, null]) {
+    for (const obj of [new WeakRef(target), new Intl.Collator()]) {
+      const request = Object.assign(Object.setPrototypeOf(obj, proto), req);
+      assert.equal(evaluateString(request).reason, 'invalid_request');
+      assert.equal(evaluateString({ ...req, input: { operands: [request] } }).reason, 'invalid_request');
+    }
+    assert.equal(evaluateString(Object.assign(Object.create(proto), req)).outcome, 'value');
+  }
+});

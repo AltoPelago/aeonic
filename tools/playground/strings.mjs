@@ -1,3 +1,7 @@
+import { stableJson } from './model.mjs';
+
+const maxRequest = 262144;
+const encoder = new TextEncoder();
 const $ = (id) => document.getElementById(id);
 const examples = {
   charAt: ['Select one scalar', 'Choose a position below or enter an exact integer.', ['A😀e\u0301B', '1']],
@@ -45,6 +49,11 @@ function inputType(i) {
   return op === 'slice' || op === 'charAt' ? 'finiteNumber' : 'string';
 }
 function request() {
+  let remaining = maxRequest;
+  for (const field of controls) {
+    remaining -= field.value.length;
+    if (remaining < 0) throw new RangeError('Playground logical request exceeds 256 KiB.');
+  }
   const operands = [],
     policy = {};
   controls.forEach((field, i) => {
@@ -65,13 +74,24 @@ function edit() {
     ? 'Edit the complete request, including derived number bundles. Composer keeps its own inputs.'
     : examples[op][1];
   if (raw) return;
-  const scalars = Array.from(controls[0].value);
-  $('count').textContent = 'First string · ' + scalars.length + ' scalar' + (scalars.length === 1 ? '' : 's');
+  const scalars = [];
+  let count = 0;
+  if (controls[0].value.length > maxRequest) {
+    $('scalars').replaceChildren();
+    $('tip').textContent = '';
+    $('count').textContent = 'Input exceeds the playground limit.';
+    return;
+  }
+  for (const ch of controls[0].value) {
+    if (count < 32) scalars.push(ch);
+    count++;
+  }
+  $('count').textContent = 'First string · ' + count + ' scalar' + (count === 1 ? '' : 's');
   const pick = op === 'charAt';
   $('tip').textContent =
-    (pick ? 'Select a scalar to set its index. ' : '') + (scalars.length > 32 ? 'Showing the first 32.' : '');
+    (pick ? 'Select a scalar to set its index. ' : '') + (count > 32 ? 'Showing the first 32.' : '');
   $('scalars').replaceChildren();
-  scalars.slice(0, 32).forEach((ch, i) => {
+  scalars.forEach((ch, i) => {
     const tile = node(pick ? 'button' : 'div', '');
     const cp = 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
     tile.append(
@@ -115,6 +135,7 @@ function draw(values) {
     );
     if (type === 'mode') for (const m of ['both', 'start', 'end']) field.append(new Option(m, m));
     if (type === 'string') field.rows = 2;
+    if (type !== 'mode') field.maxLength = maxRequest;
     field.spellcheck = false;
     field.id = 'operand-' + i;
     field.value = value;
@@ -136,9 +157,21 @@ function draw(values) {
   edit();
 }
 let lastComposer;
+function checkedText() {
+  const text = raw ? $('json').value : JSON.stringify(request());
+  if (text.length > maxRequest || encoder.encode(text).length > maxRequest)
+    throw new RangeError('Playground logical request exceeds 256 KiB.');
+  return text;
+}
 function mode(useRaw) {
   if (useRaw && !raw) {
-    const draft = JSON.stringify(request());
+    let draft;
+    try {
+      draft = checkedText();
+    } catch (error) {
+      $('status').textContent = error.message;
+      return;
+    }
     if (draft !== lastComposer) $('json').value = draft;
     lastComposer = draft;
   }
@@ -179,7 +212,7 @@ function render(run) {
   $('results').append(card);
 }
 async function run() {
-  const requestText = raw ? $('json').value : JSON.stringify(request());
+  if ($('run').disabled) return;
   const current = revision,
     id = ++requestId;
   $('run').disabled = true;
@@ -187,6 +220,7 @@ async function run() {
   $('results').replaceChildren();
   $('status').textContent = 'Running…';
   try {
+    const requestText = checkedText();
     const response = await fetch('/api/evaluate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -200,7 +234,7 @@ async function run() {
       ? 'Runtime error'
       : runs.length === 1
         ? 'Completed'
-        : JSON.stringify(runs[0].result) === JSON.stringify(runs[1].result)
+        : stableJson(runs[0].result) === stableJson(runs[1].result)
           ? 'Both providers agree'
           : 'Providers differ';
     runs.forEach(render);
@@ -228,7 +262,14 @@ $('raw').onclick = () => mode(true);
 $('reset').onclick = () => select(op);
 $('runtime').onchange = edit;
 $('json').oninput = edit;
+$('json').maxLength = maxRequest;
 $('run').onclick = run;
+document.addEventListener('keydown', (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+    event.preventDefault();
+    run();
+  }
+});
 select(op);
 try {
   const { python } = await (await fetch('/api/info')).json();

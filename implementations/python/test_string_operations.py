@@ -95,3 +95,8 @@ class Strings(unittest.TestCase):
         cycle.append(cycle)
         for bad in [cycle, Other("test"), {1: "a"}]:
             self.assertEqual(evaluate_string(bad)["reason"], "invalid_request")
+
+    def test_omitted_policy_at_exact_request_limit(self):
+        args = [s("é" * 32709)]
+        self.assertEqual(run("length", args)["value"], n("32709"))
+        self.assertEqual(run("length", args, {})["reason"], "resource_limit")

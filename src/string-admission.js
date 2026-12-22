@@ -230,5 +230,27 @@ export function admit(root, limits, decoded) {
     else frame.out[key] = child;
   }
   if (bytes < 0 || text < 0) throw exceeded;
+  // Non-cloneable internal slots (including WeakRef and Intl.Collator)
+  // can survive prototype replacement. Only ask the platform to check
+  // after rejecting accessors, proxies and oversized native graphs.
+  if (!decoded && root && typeof root === 'object') {
+    try {
+      const pending = [structuredClone(root)];
+      const seen = new Set();
+      while (pending.length) {
+        const node = pending.pop();
+        if (seen.has(node)) continue;
+        seen.add(node);
+        if (!Array.isArray(node) && Object.getPrototypeOf(node) !== Object.prototype) throw invalid;
+        for (const child of Object.values(node)) {
+          if (child && typeof child === 'object') pending.push(child);
+        }
+      }
+    } catch (error) {
+      // Raised depth limits may exceed the platform clone stack. The
+      // descriptor-only traversal above remains the source of the data.
+      if (!(error instanceof RangeError)) throw invalid;
+    }
+  }
   return result;
 }
