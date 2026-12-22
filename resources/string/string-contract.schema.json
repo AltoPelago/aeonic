@@ -1,0 +1,907 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aeonic-operations:string-contract:v1:snapshot-0.1",
+  "title": "String operations v1 snapshot 0.1 request and result",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "scalarString": {
+      "type": "string",
+      "pattern": "^(?:[^\\uD800-\\uDFFF]|[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])*(?![\\s\\S])"
+    },
+    "string": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/scalarString"
+        }
+      },
+      "required": [
+        "category",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "boolean": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "boolean"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "category",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "finiteNumber": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "finiteNumber"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[+-]?(?:(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "category",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "const": "aeon.string.scalar.v1"
+    },
+    "coefficient": {
+      "type": "string",
+      "pattern": "^(-?[1-9]([0-9]*[1-9])?)(?![\\s\\S])"
+    },
+    "exponent": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]*)(?![\\s\\S])"
+    },
+    "exactNumber": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "category": {
+              "const": "exactNumber"
+            },
+            "coefficient": {
+              "const": "0"
+            },
+            "exponent": {
+              "const": "0"
+            }
+          },
+          "required": [
+            "category",
+            "coefficient",
+            "exponent"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "category": {
+              "const": "exactNumber"
+            },
+            "coefficient": {
+              "$ref": "#/$defs/coefficient"
+            },
+            "exponent": {
+              "$ref": "#/$defs/exponent"
+            }
+          },
+          "required": [
+            "category",
+            "coefficient",
+            "exponent"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "exactRational": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "exactRational"
+        },
+        "coefficient": {
+          "$ref": "#/$defs/coefficient"
+        },
+        "exponent": {
+          "$ref": "#/$defs/exponent"
+        },
+        "denominator": {
+          "type": "string",
+          "pattern": "^([379]|[1-9][0-9]*[1379])(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "category",
+        "coefficient",
+        "exponent",
+        "denominator"
+      ],
+      "additionalProperties": false
+    },
+    "history": {
+      "enum": [
+        "none-declared",
+        "approximation-declared"
+      ]
+    },
+    "index": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/finiteNumber"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "number": {
+              "$ref": "#/$defs/finiteNumber"
+            },
+            "history": {
+              "$ref": "#/$defs/history"
+            }
+          },
+          "required": [
+            "number"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "number": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/exactNumber"
+                },
+                {
+                  "$ref": "#/$defs/exactRational"
+                }
+              ]
+            },
+            "history": {
+              "$ref": "#/$defs/history"
+            }
+          },
+          "required": [
+            "number",
+            "history"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/profile"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "trimPolicy": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "mode": {
+          "enum": [
+            "both",
+            "start",
+            "end"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "request": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/concat"
+        },
+        {
+          "$ref": "#/$defs/length"
+        },
+        {
+          "$ref": "#/$defs/charAt"
+        },
+        {
+          "$ref": "#/$defs/slice"
+        },
+        {
+          "$ref": "#/$defs/contains"
+        },
+        {
+          "$ref": "#/$defs/trim"
+        }
+      ]
+    },
+    "concat": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.string.v1"
+        },
+        "operation": {
+          "const": "concat"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "operands": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/string"
+              }
+            }
+          },
+          "required": [
+            "operands"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "$ref": "#/$defs/context"
+        }
+      },
+      "required": [
+        "binding",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "length": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.string.v1"
+        },
+        "operation": {
+          "const": "length"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/string"
+                }
+              ],
+              "items": false
+            }
+          },
+          "required": [
+            "operands"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "$ref": "#/$defs/context"
+        }
+      },
+      "required": [
+        "binding",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "charAt": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.string.v1"
+        },
+        "operation": {
+          "const": "charAt"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "operands": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/string"
+                },
+                {
+                  "$ref": "#/$defs/index"
+                }
+              ],
+              "items": false
+            }
+          },
+          "required": [
+            "operands"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "$ref": "#/$defs/context"
+        }
+      },
+      "required": [
+        "binding",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "slice": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.string.v1"
+        },
+        "operation": {
+          "const": "slice"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "operands": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/string"
+                },
+                {
+                  "$ref": "#/$defs/index"
+                },
+                {
+                  "$ref": "#/$defs/index"
+                }
+              ],
+              "items": false
+            }
+          },
+          "required": [
+            "operands"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "$ref": "#/$defs/context"
+        }
+      },
+      "required": [
+        "binding",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "contains": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.string.v1"
+        },
+        "operation": {
+          "const": "contains"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "operands": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/string"
+                },
+                {
+                  "$ref": "#/$defs/string"
+                }
+              ],
+              "items": false
+            }
+          },
+          "required": [
+            "operands"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "$ref": "#/$defs/context"
+        }
+      },
+      "required": [
+        "binding",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "trim": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "const": "aeonic.operations.string.v1"
+        },
+        "operation": {
+          "const": "trim"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "operands": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/string"
+                }
+              ],
+              "items": false
+            }
+          },
+          "required": [
+            "operands"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "$ref": "#/$defs/trimPolicy"
+        }
+      },
+      "required": [
+        "binding",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "lengthValue": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "finiteNumber"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "category",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "character": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "const": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/scalarString",
+          "minLength": 1,
+          "maxLength": 1
+        }
+      },
+      "required": [
+        "category",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "success": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "value"
+            },
+            "operation": {
+              "enum": [
+                "length"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/lengthValue"
+            },
+            "work": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "outcome",
+            "operation",
+            "value",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "value"
+            },
+            "operation": {
+              "enum": [
+                "contains"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/boolean"
+            },
+            "work": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "outcome",
+            "operation",
+            "value",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "value"
+            },
+            "operation": {
+              "enum": [
+                "charAt"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/character"
+            },
+            "work": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "outcome",
+            "operation",
+            "value",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "value"
+            },
+            "operation": {
+              "enum": [
+                "trim",
+                "concat",
+                "slice"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/string"
+            },
+            "work": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "outcome",
+            "operation",
+            "value",
+            "work"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "diagnostic": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "admission"
+            },
+            "reason": {
+              "enum": [
+                "invalid_request",
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "const": "0"
+            }
+          },
+          "required": [
+            "outcome",
+            "stage",
+            "reason",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "shape"
+            },
+            "reason": {
+              "enum": [
+                "invalid_request",
+                "unsupported_binding",
+                "unsupported_operation",
+                "unsupported_capability"
+              ]
+            },
+            "work": {
+              "const": "0"
+            }
+          },
+          "required": [
+            "outcome",
+            "stage",
+            "reason",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "policy"
+            },
+            "reason": {
+              "enum": [
+                "invalid_policy",
+                "unsupported_profile"
+              ]
+            },
+            "work": {
+              "const": "0"
+            }
+          },
+          "required": [
+            "outcome",
+            "stage",
+            "reason",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "operand"
+            },
+            "reason": {
+              "enum": [
+                "invalid_operand",
+                "incompatible_operand",
+                "invalid_index",
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "const": "0"
+            }
+          },
+          "required": [
+            "outcome",
+            "stage",
+            "reason",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "work"
+            },
+            "reason": {
+              "enum": [
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "const": "0"
+            }
+          },
+          "required": [
+            "outcome",
+            "stage",
+            "reason",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "bounds"
+            },
+            "reason": {
+              "enum": [
+                "index_out_of_range"
+              ]
+            },
+            "work": {
+              "type": "string",
+              "pattern": "^([1-9][0-9]*)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "outcome",
+            "stage",
+            "reason",
+            "work"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "diagnostic"
+            },
+            "stage": {
+              "const": "output"
+            },
+            "reason": {
+              "enum": [
+                "resource_limit"
+              ]
+            },
+            "work": {
+              "type": "string",
+              "pattern": "^([1-9][0-9]*)(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "outcome",
+            "stage",
+            "reason",
+            "work"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/success"
+        },
+        {
+          "$ref": "#/$defs/diagnostic"
+        }
+      ]
+    },
+    "resourceLimits": {
+      "type": "object",
+      "properties": {
+        "rawInputBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "logicalRequestBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "textBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "numericBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "inputScalars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "outputScalars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "concatOperands": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "stringWork": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "resultBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+}

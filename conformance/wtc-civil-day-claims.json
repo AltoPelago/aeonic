@@ -137,7 +137,7 @@
     "implementations/python/test_wtc_civil_day.py": "e2f42c20ee8ec5c6d6eb495f151a4c4a70beffc9d3138e785da0d809b9652d39",
     "package.json": "4957c47af42787cea0b7690bd15ac5cb39a9845984a84320d1f9f92cc66987bd",
     ".github/workflows/temporal-wtc.yml": "b2ee70e1e9d706866bb51b0b49f15b66d732704396682a82ed62314ca6f1f7ac",
-    ".gitattributes": "c7a8f50088c4e9dbaad13daaeaef0bdb96d783ccf9b0440f1c34cedbd085488b",
+    ".gitattributes": "fa56027c88becaf5f35307bd58f18f822417fcddc77439a0330741424433b0b7",
     "tools/playground/wtc.html": "19a5245ab23fd0ba588f8fd495825c08d947b7ffd7979957cf7610fcb98388fc"
   },
   "implementations": {

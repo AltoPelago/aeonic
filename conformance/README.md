@@ -8,6 +8,7 @@ to those commits before running commands from the [profile guide](../docs/profil
 
 | Profile | Frozen claim | Workflow |
 | --- | --- | --- |
+| String operations | [0.1](string-claims.json) | [String snapshot and next](../.github/workflows/string.yml) |
 | Comparison | [0.1](claims.json) | [Comparison](../.github/workflows/comparison.yml) |
 | Finite arithmetic | [0.1](arithmetic-claims.json) | [Arithmetic](../.github/workflows/arithmetic.yml) |
 | Rational arithmetic | [0.2](rational-claims.json) | [Rational](../.github/workflows/rational-arithmetic.yml) |
