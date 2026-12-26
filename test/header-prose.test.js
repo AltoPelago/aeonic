@@ -27,3 +27,24 @@ test('an invalid nested occurrence is not repaired, even if not selected', () =>
   for (const text of ['', 'a ', ' a\n\tb', 'x\n\ny', '😀']) assert.ok(establishedProse(text));
   for (const text of ['\r', '\na', ' a\n b', 'a\n \nb', 'a\n']) assert.ok(!establishedProse(text));
 });
+
+test('comparison checks reached limits and the left operand first', () => {
+  const left = { category: 'prose', value: 'a\na\n' };
+  const right = { category: 'prose', value: ' x' };
+  const compare = (a, b) => evaluateComparison({ operation: 'compare', input: { left: a, right: b } },
+    { resourceLimits: { maxStringScalars: 1 } });
+  assert.equal(compare(left, right).reason, 'resource_limit');
+  assert.equal(compare({ category: 'boolean', value: 0 }, right).context.path, '/input/left/value');
+  assert.equal(compare({ category: 'prose', value: '😀' }, left).context.path, '/input/right/value');
+  assert.equal(compare({ category: 'prose', value: '😀' }, { category: 'string', value: '😀' }).value.value, 'equal');
+});
+
+test('invalid prose at the exact admitted shape does not cost a synthetic value field', () => {
+  for (const operand of [{ category: 'prose' }, { category: 'prose', value: ' ' }]) {
+    const request = { binding: 'aeonic.operations.string.v1', operation: 'length', input: { operands: [operand] } };
+    const bytes = Buffer.byteLength(JSON.stringify(request));
+    const resourceLimits = { logicalRequestBytes: bytes, nodes: 'value' in operand ? 8 : 7 };
+    assert.equal(evaluateString(request, { resourceLimits }).reason, 'invalid_operand');
+    assert.equal(evaluateString(request, { resourceLimits: { logicalRequestBytes: bytes - 1 } }).reason, 'resource_limit');
+  }
+});

@@ -6,17 +6,33 @@ import { establishedProse } from './prose.js';
 
 function textView(operand) {
   if (operand?.category !== 'prose') return operand;
-  // The engine diagnoses malformed values in operand order, before index
-  // compatibility. Never repair, trim, or replace a caller's established text.
-  return { ...operand, category: 'string', value: establishedProse(operand.value) ? operand.value : null };
+  // Invalid categories fail in the operand phase. Keep the admitted shape
+  // intact even if the original descriptor lacks a value altogether.
+  return { ...operand, category: establishedProse(operand.value) ? 'string' : '' };
 }
 
 export function evaluateComparison(request, options) {
-  const initial = compare(request, options);
-  if (initial.context?.stage !== 4 || initial.reason !== 'invalid_operand') return initial;
-  const { left, right } = request.input;
-  if (left?.category !== 'prose' && right?.category !== 'prose') return initial;
-  return compare({ ...request, input: { ...request.input, left: textView(left), right: textView(right) } }, options);
+  let result = compare(request, options);
+  let view = request;
+  for (const side of ['left', 'right']) {
+    if (result.reason !== 'invalid_operand' || result.context?.stage !== 4 ||
+        result.context.path !== '/input/' + side + '/category') continue;
+    const operand = view.input[side];
+    if (operand?.category !== 'prose') return result;
+    const mapped = { ...operand, category: 'string' };
+    // Let the engine check descriptor shape and scalar budgets on this
+    // operand before inspecting layout or touching a later prose operand.
+    const input = { ...view.input, [side]: mapped };
+    const probe = side === 'left' ? { ...input, right: { category: 'boolean', value: false } } : input;
+    result = compare({ ...view, input: probe }, options);
+    if (result.context?.stage <= 4) return result;
+    if (!establishedProse(mapped.value)) {
+      return compare({ ...view, input: { ...input, [side]: { ...mapped, value: null } } }, options);
+    }
+    view = { ...view, input };
+    if (side === 'left') result = compare(view, options);
+  }
+  return result;
 }
 
 export function evaluateString(request, options) {
