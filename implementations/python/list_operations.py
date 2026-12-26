@@ -42,7 +42,7 @@ _ARITY = {
 }
 
 
-def _operand(x, index, budget):
+def _operand(x, index, budget, revised=False):
     if type(x) is not dict:
         bad()
     if "category" not in x:
@@ -58,7 +58,7 @@ def _operand(x, index, budget):
         ):
             bad()
         x = x["number"]
-    duplicate, _ = inspect_value(x)
+    duplicate, _ = inspect_value(x, revised)
     if x["category"] == "finiteNumber":
         budget["numericBytes"] -= len(x["value"])
         if budget["numericBytes"] < 0:
@@ -95,7 +95,7 @@ def _copy(value):
     return root
 
 
-def _run(r, raw, profile, available, limit):
+def _run(r, raw, profile, available, limit, revised):
     work = "0"
 
     def fail(stage, reason="resource_limit"):
@@ -150,7 +150,7 @@ def _run(r, raw, profile, available, limit):
     budget = dict(limit)
     try:
         values = [
-            _operand(x, i > 0 and op in ("at", "slice"), budget)
+            _operand(x, i > 0 and op in ("at", "slice"), budget, revised)
             for i, x in enumerate(args)
         ]
     except _Exceeded:
@@ -186,7 +186,7 @@ def _run(r, raw, profile, available, limit):
         else:
             elements = items[::-1]
         value = dict(category="list", elements=elements)
-    duplicate, refs = inspect_value(value)
+    duplicate, refs = inspect_value(value, revised)
     if duplicate:
         return fail("identity", "duplicate_identity")
     if value["category"] == "list" and len(value["elements"]) > limit["outputElements"]:
@@ -214,9 +214,10 @@ class ListContext:
     profile: str
     available: bool
     limits: MappingProxyType
+    revised: bool
 
     def __init__(
-        self, *, profile=PROFILE, capabilities=(CAPABILITY,), resource_limits=_MISSING
+        self, *, profile=PROFILE, capabilities=(CAPABILITY,), resource_limits=_MISSING, target=None
     ):
         if (
             type(profile) is not str
@@ -228,6 +229,9 @@ class ListContext:
             )
         ):
             raise TypeError("Invalid list context")
+        if target not in (None, "header-prose"):
+            raise TypeError("Unknown target")
+        object.__setattr__(self, "revised", target == "header-prose")
         object.__setattr__(self, "profile", profile)
         object.__setattr__(self, "available", bool(capabilities))
         object.__setattr__(self, "limits", _settings(LIMITS, resource_limits))
@@ -239,6 +243,7 @@ class ListContext:
             self.profile,
             self.available,
             _settings(self.limits, resource_limits),
+            self.revised,
         )
 
     def evaluate_text(self, text, *, resource_limits=_MISSING):
@@ -248,6 +253,7 @@ class ListContext:
             self.profile,
             self.available,
             _settings(self.limits, resource_limits),
+            self.revised,
         )
 
 

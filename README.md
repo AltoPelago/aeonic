@@ -1,5 +1,7 @@
 # Aeonic
 
+See [prose operands](docs/header-prose.md) for the revised comparison, string and list entry points.
+
 Aeonic provides JavaScript and Python implementations of portable value
 operations. Compare large numbers, calculate with exact decimals and fractions,
 or shift a civil date using explicit rules. You can use these operations on
