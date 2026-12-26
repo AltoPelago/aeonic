@@ -6,6 +6,7 @@ import re
 from calendar import monthrange
 
 from string_operations import _Operand
+from prose import established_prose
 
 _SOURCE = json.loads(
     (Path(__file__).resolve().parents[2] / "resources/list/lexical.json").read_text(
@@ -101,14 +102,14 @@ def _unescape(m):
     return chr(int(a or b, 16))
 
 
-def _scalar(k, v):
+def _scalar(k, v, revised):
     if k == "boolean":
         if type(v) is not bool:
             bad()
         return
     if type(v) is not str:
         bad()
-    if k in ("string", "trimtick"):
+    if k == "string" or (not revised and k == "trimtick") or (revised and k == "prose" and established_prose(v)):
         return
     if k == "sansa":
         prefix = _RULES["address"].match(v)
@@ -143,7 +144,7 @@ def _scalar(k, v):
             bad()
 
 
-def inspect_value(root):
+def inspect_value(root, revised=False):
     """Inspect the entire descriptor before reporting identity collisions."""
     pending = [root]
     ids = set()
@@ -205,7 +206,7 @@ def inspect_value(root):
             pending.extend(x[field])
         else:
             fields.add("value")
-            _scalar(k, x.get("value"))
+            _scalar(k, x.get("value"), revised)
             if k == "reference":
                 if x.get("kind") != (
                     "pointer" if x["value"].startswith("~>") else "clone"

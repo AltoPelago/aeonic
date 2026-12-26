@@ -84,7 +84,7 @@ function coprime(a, b) {
 
 // Validate the whole operand before family selection. As in String 0.1,
 // only a bounded magnitude is needed after proving exact integrality.
-function operand(x, index, budget) {
+function operand(x, index, budget, revised) {
   const bad = () => {
     throw 'invalid_operand';
   };
@@ -103,7 +103,7 @@ function operand(x, index, budget) {
     if (!['finiteNumber', 'exactNumber', 'exactRational'].includes(x.category)) bad();
   }
   if (!bundled || x.category === 'finiteNumber') {
-    const { duplicate } = inspect(x);
+    const { duplicate } = inspect(x, revised);
     if (x.category === 'finiteNumber') {
       budget.numericBytes -= x.value.length;
       if (budget.numericBytes < 0) throw exceeded;
@@ -167,7 +167,7 @@ function outputBytes(root) {
   }
   return bytes;
 }
-function run(request, raw, profile, available, limit) {
+function run(request, raw, profile, available, limit, revised) {
   let work = '0';
   const fail = (stage, reason = 'resource_limit') => ({ outcome: 'diagnostic', stage, reason, work });
   let r;
@@ -201,7 +201,7 @@ function run(request, raw, profile, available, limit) {
   const budget = { ...limit };
   let values;
   try {
-    values = args.map((a, i) => operand(a, i > 0 && (op === 'slice' || op === 'at'), budget));
+    values = args.map((a, i) => operand(a, i > 0 && (op === 'slice' || op === 'at'), budget, revised));
   } catch (e) {
     if (e === exceeded) return fail('operand');
     if (typeof e === 'string') return fail('operand', e);
@@ -231,7 +231,7 @@ function run(request, raw, profile, available, limit) {
       op === 'reverse' ? items.slice().reverse() : op === 'concat' ? values.flat(1) : items.slice(start, end);
     value = { category: 'list', elements };
   }
-  const { duplicate, referencesPresent } = inspect(value);
+  const { duplicate, referencesPresent } = inspect(value, revised);
   if (duplicate) return fail('identity', 'duplicate_identity');
   if (value.category === 'list' && value.elements.length > limit.outputElements) return fail('output');
   const result = { outcome: 'value', operation: op, value, metadata: { referencesPresent }, work };
@@ -241,8 +241,9 @@ export function createListContext(options = {}) {
   const {
     profile = PROFILE,
     capabilities = [CAPABILITY],
-    resourceLimits,
-  } = settings(options, ['profile', 'capabilities', 'resourceLimits']);
+    resourceLimits, target,
+  } = settings(options, ['profile', 'capabilities', 'resourceLimits', 'target']);
+  if (target !== undefined && target !== 'header-prose') throw new TypeError('Unknown target');
   if (
     typeof profile !== 'string' ||
     types.isProxy(capabilities) ||
@@ -255,7 +256,7 @@ export function createListContext(options = {}) {
   const base = limits(LIMITS, resourceLimits);
   function evaluate(request, raw, options = {}) {
     const overrides = settings(options, ['resourceLimits']);
-    return run(request, raw, profile, available, limits(base, overrides.resourceLimits));
+    return run(request, raw, profile, available, limits(base, overrides.resourceLimits), target === 'header-prose');
   }
   return Object.freeze({
     evaluate: (request, options) => evaluate(request, false, options),

@@ -1,3 +1,4 @@
+import { establishedProse } from './prose.js';
 import { readFileSync } from 'node:fs';
 import { record, shape } from './string-admission.js';
 
@@ -70,13 +71,14 @@ function datatype(text, qualifier = false) {
   if (depth || !['generic', 'clarifier', 'done'].includes(state)) bad();
 }
 
-function scalar(k, v) {
+function scalar(k, v, revised) {
   if (k === 'boolean') {
     if (typeof v !== 'boolean') bad();
     return;
   }
   if (typeof v !== 'string') bad();
-  if (k === 'string' || k === 'trimtick') return;
+  if (k === 'string' || (!revised && k === 'trimtick')) return;
+  if (revised && k === 'prose' && establishedProse(v)) return;
   if (k === 'sansa') {
     const prefix = address.exec(v)?.[0];
     if (!prefix) bad();
@@ -108,7 +110,7 @@ function scalar(k, v) {
 }
 
 // Defer identity errors until every branch has passed syntax checks.
-export function inspect(root) {
+export function inspect(root, revised = false) {
   const pending = [root],
     ids = new Set();
   let duplicate = false,
@@ -159,7 +161,7 @@ export function inspect(root) {
       for (const item of x[field]) pending.push(item);
     } else {
       keys.push('value');
-      scalar(k, x.value);
+      scalar(k, x.value, revised);
       if (k === 'reference') {
         if (x.kind !== (x.value.startsWith('~>') ? 'pointer' : 'clone')) bad();
         keys.push('kind');
