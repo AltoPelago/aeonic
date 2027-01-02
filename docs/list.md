@@ -1,7 +1,10 @@
-# List operations · working 0.1
+# List operations · snapshot 0.1
 
-This source preview targets the [unpublished list proposal](https://github.com/aeonite-org/aeonite-specs/blob/815dac853bc6e25bac2232e57445e0e73fd96c9d/sources/aes/v1/aeonic-list-v1.aeon)
-and mutable CTS. There is no stable claim. Both providers use binding
+JavaScript and Python implement all five operations in
+[snapshot 0.1](https://github.com/aeonite-org/aeonite-specs/blob/c1431b2bdfbe3fcadaa291ac4f9c8c6ee1c8220b/docs/aeonic-list-snapshot-0.1.md).
+The [schema](../resources/list/list-contract.schema.json) and
+[limits](../resources/list/list-resource-defaults.json) are frozen copies.
+Both providers use binding
 `aeonic.operations.list.v1`, default profile `aeon.list.v1` and capability
 `ListOperations`.
 
@@ -74,8 +77,30 @@ composer has its own draft. Editing it replaces the JSON draft on the next
 switch. Reverse this result creates a compact JSON request from the full
 returned list, subject to fresh admission limits.
 
-For verification, point AEONIC_SPECS_ROOT and AEONIC_CTS_ROOT at the
-[workflow revisions](../.github/workflows/list.yml). Install the CTS
-runner requirements from runners/requirements-aeonic-operations.txt.
-Run `npm run cts:list` and `npm run cts:list:python`. Each run exercises
-129 fixtures and ten further calls for four list laws.
+## Reproduce the qualification
+
+Point AEONIC_SPECS_ROOT and AEONIC_CTS_ROOT at checkouts of the
+[workflow revisions](../.github/workflows/list.yml). Install the Python
+requirements in the CTS checkout from runners/requirements-aeonic-operations.txt.
+Run these commands from the Aeonic repository root.
+
+```sh
+npm run cts:list
+npm run cts:list:python
+```
+
+Both select frozen 0.1 and check the runner digest before launching it.
+Use these commands for the separate working 0.2 target at the pinned revisions.
+
+```sh
+npm run cts:list -- --next
+npm run cts:list:python -- --next
+```
+
+Each recorded execution checks 129 fixtures and ten additional calls for
+four list laws. Only complete frozen runs set `frozen_artifact_execution`.
+The runner leaves `stable_conformance_claim` false because protocol responses
+alone cannot establish native behavior. The [Aeonic qualification](../conformance/list-claims.json)
+covers the frozen providers using the recorded source hashes, native tests,
+independent review and genuine adapter executions. Working results are
+retained separately. Destination validation remains an application responsibility.

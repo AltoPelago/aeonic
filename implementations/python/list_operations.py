@@ -1,4 +1,4 @@
-"""Working ListOperations v1. No document or reference resolution."""
+"""ListOperations v1 snapshot 0.1. No document or reference resolution."""
 
 from types import MappingProxyType
 from dataclasses import dataclass

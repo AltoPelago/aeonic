@@ -2,6 +2,14 @@
 
 Run examples from the [Aeonic repository root](../README.md). For each profile, use the dependency revisions in its [workflow](../.github/workflows).
 
+## List operations snapshot 0.1
+
+The [list API](list.md) covers length, at, slice, reverse and concat under
+`aeon.list.v1`. Run `npm run cts:list` and `npm run cts:list:python`
+for frozen 0.1. Append `-- --next` to either command for working 0.2.
+See the [qualification](../conformance/list-claims.json) and
+[dependency pins](../.github/workflows/list.yml).
+
 ## String operations snapshot 0.1
 
 The [string API](string.md) implements all six operations under
